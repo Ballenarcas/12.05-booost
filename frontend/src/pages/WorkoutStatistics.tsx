@@ -525,7 +525,7 @@ function WorkoutStatisticsPage() {
               </section>
             )}
 
-            {userId && <AdvancedWorkoutStats userId={userId} range={range} />}
+            {userId && workoutsEnabled && <AdvancedWorkoutStats userId={userId} range={range} />}
           </div>
         )}
       </section>
