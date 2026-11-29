@@ -18,7 +18,11 @@ from app.schemas.workout import (
     WarmupRecommendationResponse,
 )
 from app.schemas.workout_log import WorkoutHistoryResponse, WorkoutLogCreate, WorkoutLogResponse, WorkoutLogUpdate
-from app.schemas.workout_statistics import WorkoutStatisticsRange, WorkoutStatisticsResponse
+from app.schemas.workout_statistics import (
+    AdvancedWorkoutStatisticsResponse,
+    WorkoutStatisticsRange,
+    WorkoutStatisticsResponse,
+)
 
 router = APIRouter(prefix="/workouts", tags=["workouts"])
 
@@ -96,6 +100,21 @@ def get_workout_statistics(
     ),
 ) -> WorkoutStatisticsResponse:
     return workout_facade.get_statistics(user_id, range_key, timezone_offset_minutes)
+
+
+@router.get("/statistics/advanced", response_model=AdvancedWorkoutStatisticsResponse)
+def get_advanced_workout_statistics(
+    user_id: UUID = Depends(current_user),
+    range_key: WorkoutStatisticsRange = Query("1M", alias="range"),
+    timezone_offset_minutes: int = Query(
+        0,
+        ge=-840,
+        le=840,
+        description="Client getTimezoneOffset() value used for local date buckets",
+    ),
+) -> AdvancedWorkoutStatisticsResponse:
+    """Estimated 1RM, plateaus, weekly hard sets and cardio progression. Premium only."""
+    return workout_facade.get_advanced_statistics(user_id, range_key, timezone_offset_minutes)
 
 
 @router.put("/history/{workout_id}", response_model=WorkoutLogResponse)

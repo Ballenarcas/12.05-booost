@@ -18,6 +18,7 @@ const adjustmentRequests = new Map<string, Promise<CalorieAdjustmentData>>()
 const workoutStatisticsCache = new Map<string, { data: WorkoutStatistics; expiresAt: number }>()
 const nutritionStatisticsCache = new Map<string, { data: NutritionStatistics; expiresAt: number }>()
 const WORKOUT_STATISTICS_CACHE_TTL_MS = 30_000
+const advancedWorkoutStatisticsCache = new Map<string, { data: AdvancedWorkoutStatistics; expiresAt: number }>()
 const NUTRITION_CACHE_PREFIX = 'booost_nutrition:'
 const NUTRITION_CACHE_TTL_MS = 60_000
 import type { BodyMeasurement, BodyMeasurementSave, BodyMeasurementSaved } from '../types/body'
@@ -34,6 +35,7 @@ import type {
   SocialMe,
 } from '../types/social'
 import type {
+  AdvancedWorkoutStatistics,
   LiveWorkoutAdjustmentRequest,
   LiveWorkoutAdjustmentResponse,
   Routine,
@@ -172,6 +174,7 @@ export function clearSession({ keepWorkouts = false } = {}): void {
   nutritionRequests.clear()
   adjustmentRequests.clear()
   workoutStatisticsCache.clear()
+  advancedWorkoutStatisticsCache.clear()
   nutritionStatisticsCache.clear()
   routinesRequests.clear()
   exerciseListCache.clear()
@@ -662,6 +665,9 @@ function invalidateWorkoutStatisticsCache(userId: string): void {
   for (const key of workoutStatisticsCache.keys()) {
     if (key.startsWith(prefix)) workoutStatisticsCache.delete(key)
   }
+  for (const key of advancedWorkoutStatisticsCache.keys()) {
+    if (key.startsWith(prefix)) advancedWorkoutStatisticsCache.delete(key)
+  }
   forgetSavedStatistics(userId)
 }
 
@@ -722,6 +728,39 @@ export async function fetchWorkoutStatistics(
   } catch {
     // The fresh response is still shown when storage is unavailable or full.
   }
+  return data
+}
+
+/** Premium statistics (estimated 1RM, plateaus, hard sets, cardio). Throws PremiumRequiredError on a 403. */
+export async function fetchAdvancedWorkoutStatistics(
+  userId: string,
+  range: WorkoutStatisticsRange,
+  signal?: AbortSignal,
+): Promise<AdvancedWorkoutStatistics> {
+  const timezoneOffsetMinutes = new Date().getTimezoneOffset()
+  const cacheKey = `${userId}:${range}:${timezoneOffsetMinutes}`
+  const cached = advancedWorkoutStatisticsCache.get(cacheKey)
+  if (cached && cached.expiresAt > Date.now()) return cached.data
+  if (cached) advancedWorkoutStatisticsCache.delete(cacheKey)
+
+  const query = new URLSearchParams({
+    user_id: userId,
+    range,
+    timezone_offset_minutes: String(timezoneOffsetMinutes),
+  })
+  const timeout = AbortSignal.timeout(DASHBOARD_TIMEOUT_MS)
+  const response = await apiFetch(`${API_URL}/api/v1/workouts/statistics/advanced?${query}`, {
+    cache: 'no-store',
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+  })
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as { detail?: unknown } | null
+    const detail = typeof body?.detail === 'string' ? body.detail : null
+    if (response.status === 403) throw new PremiumRequiredError(detail ?? t('advStats.locked'))
+    throw new Error(t('advStats.error'))
+  }
+  const data = await response.json() as AdvancedWorkoutStatistics
+  advancedWorkoutStatisticsCache.set(cacheKey, { data, expiresAt: Date.now() + WORKOUT_STATISTICS_CACHE_TTL_MS })
   return data
 }
 

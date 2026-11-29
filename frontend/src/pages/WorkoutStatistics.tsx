@@ -1,6 +1,7 @@
 import { Dumbbell, HeartPulse, Utensils } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import AdvancedWorkoutStats from '../components/stats/AdvancedWorkoutStats'
 import StatsBreakdown, { type BreakdownItem } from '../components/stats/StatsBreakdown'
 import StatsCalendar, { type CalendarDayData } from '../components/stats/StatsCalendar'
 import StatsProgressionChart, { type ProgressionDatum } from '../components/stats/StatsProgressionChart'
@@ -510,6 +511,8 @@ function WorkoutStatisticsPage() {
                 </p>
               </section>
             )}
+
+            {userId && <AdvancedWorkoutStats userId={userId} range={range} />}
           </div>
         )}
       </section>

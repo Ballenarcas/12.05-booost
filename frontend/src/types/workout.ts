@@ -172,6 +172,70 @@ export interface WorkoutStatistics {
   fatigue_latest: number | null
 }
 
+export interface ExerciseOneRepMax {
+  exercise_id: string
+  name: string
+  sessions: number
+  current_e1rm_kg: number
+  best_weight_kg: number
+  best_reps: number
+  previous_e1rm_kg: number | null
+  change_pct: number | null
+  history: Array<{ date: string; e1rm_kg: number }>
+}
+
+export interface ExercisePlateau {
+  exercise_id: string
+  name: string
+  best_e1rm_kg: number
+  last_e1rm_kg: number
+  last_improvement_date: string
+  last_session_date: string
+  sessions_since_improvement: number
+  days_since_improvement: number
+}
+
+export interface MuscleHardSets {
+  muscle_group: string
+  total_sets: number
+  weekly_average: number
+}
+
+export interface CardioPeriodTotals {
+  sessions: number
+  duration_seconds: number
+  distance_km: number
+}
+
+export interface CardioExerciseProgress {
+  exercise_id: string
+  name: string
+  sessions: number
+  duration_seconds: number
+  distance_km: number
+  pace_seconds_per_km: number | null
+  previous_pace_seconds_per_km: number | null
+}
+
+export interface AdvancedWorkoutStatistics {
+  range: WorkoutStatisticsRange
+  start_date: string
+  end_date: string
+  progression_granularity: 'day' | 'week'
+  one_rep_maxes: ExerciseOneRepMax[]
+  plateau_window_days: number
+  plateaus: ExercisePlateau[]
+  hard_set_min_rpe: number
+  weeks_in_range: number
+  hard_sets: MuscleHardSets[]
+  cardio: {
+    current: CardioPeriodTotals
+    previous: CardioPeriodTotals
+    points: Array<{ date: string; duration_seconds: number; distance_km: number }>
+    exercises: CardioExerciseProgress[]
+  }
+}
+
 export type LiveWorkoutAdjustmentAction = 'reduce_load' | 'reduce_reps' | 'drop_set' | 'stop_exercise'
 
 export interface LiveWorkoutAdjustmentSuggestion {

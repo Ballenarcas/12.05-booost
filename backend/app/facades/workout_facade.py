@@ -26,8 +26,18 @@ from app.schemas.workout import (
     WarmupRecommendationResponse,
 )
 from app.schemas.workout_log import WorkoutHistoryResponse, WorkoutLogCreate, WorkoutLogResponse, WorkoutLogUpdate
-from app.schemas.workout_statistics import WorkoutStatisticsRange, WorkoutStatisticsResponse
-from app.services import overtraining_service, weekly_routine_service, workout_service, workout_statistics_service
+from app.schemas.workout_statistics import (
+    AdvancedWorkoutStatisticsResponse,
+    WorkoutStatisticsRange,
+    WorkoutStatisticsResponse,
+)
+from app.services import (
+    advanced_workout_statistics_service,
+    overtraining_service,
+    weekly_routine_service,
+    workout_service,
+    workout_statistics_service,
+)
 from app.services.exercise_guide_service import guide_for
 from app.services.premium_service import has_premium_flag
 from app.services.warmup_service import build_warmup_recommendation
@@ -141,6 +151,20 @@ class WorkoutFacade:
         timezone_offset_minutes: int = 0,
     ) -> WorkoutStatisticsResponse:
         return workout_statistics_service.get_workout_statistics(
+            user_id, range_key, timezone_offset_minutes
+        )
+
+    def get_advanced_statistics(
+        self,
+        user_id: UUID,
+        range_key: WorkoutStatisticsRange,
+        timezone_offset_minutes: int = 0,
+    ) -> AdvancedWorkoutStatisticsResponse:
+        self._require_premium(
+            user_id,
+            "Advanced workout statistics are a Premium feature. Upgrade to Premium to unlock them.",
+        )
+        return advanced_workout_statistics_service.get_advanced_workout_statistics(
             user_id, range_key, timezone_offset_minutes
         )
 

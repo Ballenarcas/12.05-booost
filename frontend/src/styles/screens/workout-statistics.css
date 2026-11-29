@@ -862,6 +862,206 @@
   justify-self: center;
 }
 
+/* Advanced statistics (Premium): estimated 1RM, plateaus, weekly hard sets, cardio */
+.adv-stats {
+  display: grid;
+  gap: 16px;
+}
+.adv-stats-grid {
+  display: grid;
+  gap: 16px;
+}
+.adv-stats-card {
+  gap: 14px;
+}
+.adv-stats-card h3,
+.adv-stats-gate h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+.adv-stats-gate {
+  gap: 14px;
+  padding: 20px;
+}
+.adv-stats-gate .primary-button {
+  justify-self: start;
+}
+.adv-stats-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.adv-stats-gate-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--hifi-muted);
+  font-size: 14px;
+}
+.adv-stats-gate-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.adv-stats-gate-list svg {
+  color: var(--primary);
+}
+.adv-stats-loading {
+  text-align: center;
+}
+.adv-stats-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.adv-stats-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.adv-stats-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.adv-stats-row-main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+.adv-stats-row-name {
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adv-stats-row-sub,
+.adv-stats-tile-note {
+  color: var(--hifi-muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.adv-stats-row-value {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  gap: 2px;
+  font-family: var(--hifi-mono);
+  font-variant-numeric: tabular-nums;
+}
+.adv-stats-row-value strong {
+  font-size: 15px;
+  font-weight: 500;
+}
+.adv-stats-spark {
+  flex: none;
+}
+.adv-stats-spark polyline {
+  fill: none;
+  stroke: var(--data);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.adv-stats-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  width: fit-content;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-family: var(--hifi-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.adv-stats-chip.is-up {
+  background: var(--green-tint);
+  color: var(--green);
+}
+.adv-stats-chip.is-down {
+  background: var(--negative-tint);
+  color: var(--negative);
+}
+.adv-stats-chip.is-flat {
+  background: var(--surface-raised);
+  color: var(--hifi-muted);
+}
+:root[data-theme="dark"] .adv-stats-chip.is-up {
+  background: rgba(26, 143, 69, 0.22);
+  color: #6fd394;
+}
+:root[data-theme="dark"] .adv-stats-chip.is-down {
+  background: rgba(198, 47, 69, 0.22);
+  color: #f08a99;
+}
+.adv-stats-bars {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.adv-stats-bars li {
+  display: grid;
+  gap: 6px;
+}
+.adv-stats-bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+.adv-stats-bar-value {
+  flex: none;
+  font-family: var(--hifi-mono);
+  font-variant-numeric: tabular-nums;
+}
+.adv-stats-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.adv-stats-tile {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--hifi-well);
+}
+.adv-stats-tile-label {
+  color: var(--hifi-muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.adv-stats-tile-value {
+  font-family: var(--hifi-mono);
+  font-size: 17px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 340px) {
+  .adv-stats-spark {
+    display: none;
+  }
+}
+
 @media (max-width: 340px) {
   .stats-breakdown-grid {
     grid-template-columns: minmax(0, 1fr);
