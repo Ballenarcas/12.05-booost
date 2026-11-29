@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
 import { usePageNavigate } from '../utils/usePageNavigate'
 import { Crown, Loader2, Sparkles, X } from 'lucide-react'
 import {
@@ -45,15 +46,39 @@ function mealTypeForNow(): string {
   return 'Dinner'
 }
 
+const MAX_DAYS_BACK = 7
+
+/** The past day Nutrition was showing (YYYY-MM-DD, up to a week ago), or null for today. */
+function pastDayFrom(state: unknown): string | null {
+  const value = (state as { date?: unknown } | null)?.date
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
+  const [year, month, day] = value.split('-').map(Number)
+  const date = new Date(year, month - 1, day)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const oldest = new Date(today)
+  oldest.setDate(oldest.getDate() - MAX_DAYS_BACK)
+  return date < today && date >= oldest ? value : null
+}
+
+/** That day at the current time of day, which is always in the past for an earlier day. */
+function consumedAtFor(day: string): string {
+  const [year, month, date] = day.split('-').map(Number)
+  const now = new Date()
+  return new Date(year, month - 1, date, now.getHours(), now.getMinutes()).toISOString()
+}
+
 export function LogMeals() {
   const t = useT()
   const navigate = usePageNavigate()
+  const location = useLocation()
+  const [pastDay, setPastDay] = useState(() => pastDayFrom(location.state))
   const currentUser = getCurrentUser()
 
-  // 1. Session check: redirect to /login if unauthenticated
+  // 1. Session check: without a session, the same welcome page the other screens send to
   useEffect(() => {
     if (!currentUser?.id) {
-      navigate('/login')
+      navigate('/welcome', { replace: true })
     }
   }, [currentUser, navigate])
 
@@ -285,7 +310,7 @@ export function LogMeals() {
     e.preventDefault()
     if (plateFoods.length === 0) return
     if (!currentUser?.id) {
-      navigate('/login')
+      navigate('/welcome', { replace: true })
       return
     }
 
@@ -302,6 +327,7 @@ export function LogMeals() {
         proteins: Math.round(plateNutrition.protein * 10) / 10,
         carbs: Math.round(plateNutrition.carbs * 10) / 10,
         fats: Math.round(plateNutrition.fat * 10) / 10,
+        ...(pastDay ? { consumed_at: consumedAtFor(pastDay) } : {}),
         ingredients: plateFoods.map((food): MealIngredient => ({
           name: food.name,
           quantity_g: food.quantityGrams,
@@ -312,7 +338,7 @@ export function LogMeals() {
         })),
       })
 
-      navigate('/nutrition', { replace: true })
+      navigate('/nutrition', { replace: true, ...(pastDay ? { state: { date: pastDay } } : {}) })
     } catch (err: unknown) {
       setErrorMessage(describeError(err, t('add.errorSave')))
     } finally {
@@ -341,9 +367,15 @@ export function LogMeals() {
             onClick={() => navigate(isPremiumActive() ? '/scan-meal' : '/premium')}
             aria-label={isPremiumActive() ? t('add.scanAria') : t('add.scanAriaPro')}
           >
-            {t('add.scan')} <Crown size={16} aria-hidden="true" />
+            {t('add.scan')} {!isPremiumActive() && <Crown size={16} aria-hidden="true" />}
           </button>
         </div>
+        {pastDay && (
+          <p className="hifi-caption add-food-day">
+            {t('add.forDay', { date: new Date(`${pastDay}T12:00:00`).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'short' }) })}
+            <button type="button" className="hifi-link-button" onClick={() => setPastDay(null)}>{t('add.useToday')}</button>
+          </p>
+        )}
       </header>
 
       <form onSubmit={handleSaveMeal} className="add-food-form">

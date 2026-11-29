@@ -901,6 +901,8 @@ export const en = {
   'add.errorSearch': 'Food search is not available right now. Please try again.',
   'add.errorSave': 'We couldn\'t save this meal. Please try again.',
   'add.title': 'Add food',
+  'add.forDay': 'For {date}',
+  'add.useToday': 'Log for today',
   'add.scanAria': 'Scan a meal',
   'add.scanAriaPro': 'Scan a meal, available with Pro',
   'add.scan': 'Scan',

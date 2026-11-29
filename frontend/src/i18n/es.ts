@@ -901,6 +901,8 @@ export const es: Record<MessageKey, string> = {
   'add.errorSearch': 'La búsqueda de alimentos no está disponible ahora. Inténtalo de nuevo.',
   'add.errorSave': 'No hemos podido guardar esta comida. Inténtalo de nuevo.',
   'add.title': 'Añadir comida',
+  'add.forDay': 'Para el {date}',
+  'add.useToday': 'Registrar para hoy',
   'add.scanAria': 'Escanear una comida',
   'add.scanAriaPro': 'Escanear una comida, disponible con Pro',
   'add.scan': 'Escanear',

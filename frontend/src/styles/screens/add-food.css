@@ -142,3 +142,9 @@ body:has(.add-food-screen), .add-food-screen { background: #f9f9f9; }
 .add-food-save { justify-self: center; margin-top: 8px; }
 .add-food-tip { justify-self: center; display: inline-flex; align-items: center; gap: 6px; color: var(--hifi-muted); }
 .add-food-type:focus-visible, .add-food-presets button:focus-visible, .add-food-contents button:focus-visible { outline: 2px solid #0052b1; outline-offset: 2px; }
+.add-food-day { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 4px; font-size: 13px; }
+.add-food-day .hifi-link-button { min-height: 44px; font-size: 12px; text-transform: none; text-decoration: underline; }
+
+/* A 44px touch target around the 32px icon, without changing how it looks. */
+.add-food-contents button { position: relative; }
+.add-food-contents button::before { content: ""; position: absolute; inset: -6px; }

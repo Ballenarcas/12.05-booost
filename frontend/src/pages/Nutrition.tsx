@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { AlertTriangle, ChefHat, ChevronDown, ChevronLeft, ChevronRight, Heart, Loader2, Plus, Scale, Search, Trash2, X } from 'lucide-react';
 import Collapse from '../components/ui/Collapse';
 import { usePageNavigate } from '../utils/usePageNavigate';
@@ -57,6 +58,19 @@ type HighQuantityWarning =
 
 const MAX_DAYS_BACK = 7;
 
+/** A YYYY-MM-DD day from today back to MAX_DAYS_BACK, at noon; anything else is null. */
+function dateFromInput(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12);
+  const today = new Date();
+  today.setHours(23, 59, 59, 999);
+  const oldest = new Date();
+  oldest.setHours(0, 0, 0, 0);
+  oldest.setDate(oldest.getDate() - MAX_DAYS_BACK);
+  return date >= oldest && date <= today ? date : null;
+}
+
 /** YYYY-MM-DD in the phone's own time zone. */
 function toInputDate(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -65,9 +79,14 @@ function toInputDate(date: Date): string {
 export default function Nutrition() {
   const t = useT();
   const navigate = usePageNavigate();
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const location = useLocation();
+  // Back from logging a meal for a past day, the list opens on that day.
+  const [selectedDate, setSelectedDate] = useState<Date>(() => {
+    const day = (location.state as { date?: unknown } | null)?.date;
+    return typeof day === 'string' ? dateFromInput(day) ?? new Date() : new Date();
+  });
   // Start from the copy saved earlier in this visit, so the card and list show at once.
-  const [cachedToday] = useState(() => getSavedDayNutrition(getCurrentUser()?.id ?? '', toInputDate(new Date())));
+  const [cachedToday] = useState(() => getSavedDayNutrition(getCurrentUser()?.id ?? '', toInputDate(selectedDate)));
   const [meals, setMeals] = useState<MealLogItem[]>(cachedToday?.meals ?? []);
   const [targets, setTargets] = useState<Pick<TodayNutritionData, 'daily_goal' | 'target_proteins_g' | 'target_carbs_g' | 'target_fats_g'> | null>(cachedToday);
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
@@ -493,7 +512,14 @@ export default function Nutrition() {
     >
       <header className="hifi-page-header">
         <h1 className="hifi-page-title">{t('meals.title')}</h1>
-        <button className="hifi-pill" type="button" onClick={() => navigate('/log-meals')}>{t('meals.addMeal')}</button>
+        <button
+          className="hifi-pill"
+          type="button"
+          // A past day being viewed is the day the new meal is logged to.
+          onClick={() => navigate('/log-meals', sameDay(selectedDate, today) ? {} : { state: { date: toInputDate(selectedDate) } })}
+        >
+          {t('meals.addMeal')}
+        </button>
       </header>
 
       <nav className="meal-day-nav" aria-label={t('meals.day')}>
