@@ -14,7 +14,7 @@ let asked: PageDirection | null = null
 
 /**
  * Drop-in for useNavigate. The page changes at once and the new page animates in by itself
- * (motion.css). A View Transition used to do this, but it froze the screen for about half a
+ * (styles/foundations/motion.css). A View Transition used to do this, but it froze the screen for about half a
  * second while it captured the old page, which made every tap feel late.
  */
 export function usePageNavigate() {

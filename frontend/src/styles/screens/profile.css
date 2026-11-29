@@ -1,3 +1,43 @@
+.settings-card.health-card { padding: 1.25rem 1rem; }
+.health-header { display: flex; align-items: center; gap: 0.7rem; }
+.health-header > svg { flex: none; color: var(--text-muted); }
+.health-header p { flex: 1; min-width: 0; margin: 0; color: var(--text-muted); font-size: 0.875rem; line-height: 1.45; }
+.health-status { flex: none; padding: 0.25rem 0.55rem; border-radius: var(--radius-pill); color: var(--text-muted); background: var(--surface-raised); font-size: 0.75rem; white-space: nowrap; }
+.health-status.is-connected { color: var(--text); }
+.health-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 1rem; }
+.health-stat { display: grid; grid-template-columns: auto 1fr; column-gap: 0.55rem; align-items: center; padding: 0.8rem; border-radius: var(--radius-control); background: var(--surface-raised); }
+.health-stat svg { grid-row: 1 / span 2; color: var(--text-muted); }
+.health-stat strong { font-size: 1.2rem; font-weight: 500; line-height: 1.1; }
+.health-stat span { color: var(--text-muted); font-size: 0.75rem; }
+.health-meta { display: flex; align-items: center; gap: 0.5rem; margin: 0.85rem 0 0; color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; }
+.health-actions { display: flex; gap: 0.6rem; margin-top: 1rem; }
+.health-actions .secondary-action { flex: 1; }
+.health-disconnect { color: var(--negative); }
+.health-connect-btn { width: 100%; margin-top: 1rem; }
+.health-permission-list { display: grid; gap: 0.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.health-permission-list li { display: flex; align-items: center; gap: 0.65rem; padding: 0.7rem 0.8rem; border-radius: var(--radius-control); background: var(--surface); }
+.health-permission-list svg { flex: none; color: var(--text-muted); }
+.health-permission-list strong { display: block; font-size: 0.875rem; }
+.health-permission-list span { display: block; color: var(--text-muted); font-size: 0.75rem; }
+.health-privacy { display: flex; align-items: flex-start; gap: 0.45rem; margin: 1rem 0 0; color: var(--text-muted); font-size: 0.8rem; line-height: 1.45; }
+.health-privacy svg { flex: none; margin-top: 0.1rem; }
+.subscription-value { color: var(--text); font-size: 0.9375rem; font-weight: 500; }
+.subscription-value.is-active { color: var(--green); }
+.subscription-value.is-cancelled { color: var(--negative); }
+.subscription-note { margin: 0; padding: 0.5rem 0 1.25rem; color: var(--text-muted); font-size: 0.875rem; line-height: 1.5; }
+
+.profile-identity { display: flex; align-items: center; gap: 0.85rem; }
+.profile-identity h1 { margin: 0; font-size: 1.5rem; font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; }
+.profile-identity p { margin: 0.15rem 0 0; color: var(--text-muted); font-size: 0.875rem; }
+.profile-avatar { display: grid; flex: none; width: 3.5rem; height: 3.5rem; place-items: center; border-radius: 50%; color: var(--text); background: var(--surface-raised); font-size: 1.125rem; font-weight: 600; }
+.profile-field { display: flex; flex: none; width: 9.5rem; min-height: 2.75rem; align-items: center; gap: 0.35rem; padding: 0 0.75rem; border-radius: var(--radius-control); color: var(--text-muted); background: var(--background); font-size: 1rem; }
+.profile-field .settings-input { width: 100%; min-width: 0; min-height: 2.75rem; flex: 1; padding: 0; background: transparent; box-shadow: none; -moz-appearance: textfield; }
+.profile-field .settings-input::-webkit-inner-spin-button, .profile-field .settings-input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
+.profile-email { min-width: 0; color: var(--text-muted); font-size: 0.875rem; overflow-wrap: anywhere; text-align: right; }
+.profile-save { animation: content-in var(--motion) var(--ease-out); }
+.profile-row-button { display: flex; width: 100%; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 0; border: 0; color: var(--text-muted); background: transparent; cursor: pointer; font-size: 0.9375rem; font-weight: 500; text-align: left; }
+.profile-row-button.is-danger { justify-content: flex-start; gap: 0.5rem; color: var(--negative); }
+.profile-save { display: flex; width: fit-content; min-height: 2.75rem; margin-left: auto; padding: 0 1.5rem; font-size: 0.875rem; }
 /* Profile, Friends ("8/PERFIL", "9/PERFIL"), and Body Measurements preview screens. */
 
 .profile-screen {
@@ -204,7 +244,7 @@
   align-items: baseline;
   justify-content: center;
 }
-/* Exceeds .hifi-theme input specificity in redesign.css so Space Mono stays active while editing. */
+/* Exceeds .hifi-theme input specificity in components/forms.css so Space Mono stays active while editing. */
 .profile-screen .profile-weight-editor input.profile-weight-input {
   width: clamp(108px, 36vw, 156px);
   min-width: 0;

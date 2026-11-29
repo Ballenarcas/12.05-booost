@@ -5,7 +5,6 @@ import { useT } from '../../i18n'
 import { usePageDirection, usePageNavigate } from '../../utils/usePageNavigate'
 import GlassDock from './GlassDock'
 import WorkoutInProgressBar from './WorkoutInProgressBar'
-import '../../styles/global.css'
 
 function MainLayout() {
   const t = useT()

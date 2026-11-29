@@ -25,7 +25,6 @@ import importIcon from '../assets/scan/import.svg'
 import frameImage from '../assets/scan/frame.svg'
 import shutterImage from '../assets/scan/shutter.svg'
 import { locale, t as tr, useT } from '../i18n'
-import '../styles/scan-meal.css'
 import Collapse from '../components/ui/Collapse'
 
 type ScanPhase = 'idle' | 'analyzing' | 'results' | 'saving' | 'error'

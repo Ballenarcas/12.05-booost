@@ -10,8 +10,6 @@ import { OvertrainingBanner } from '../components/workout/OvertrainingBanner'
 import WorkoutPhoto from '../components/workout/WorkoutPhoto'
 import { planWorkoutState } from '../utils/workoutPlan'
 import { locale, t as tr, useT } from '../i18n'
-import '../styles/workouts.css'
-import '../styles/ai-weekly-routine.css'
 import type { ActiveExercise, JointLocation, Routine, WorkoutHistoryEntry } from '../types/workout'
 
 function formatWorkoutDuration(seconds: number): string {

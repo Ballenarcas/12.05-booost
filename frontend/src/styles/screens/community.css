@@ -1,6 +1,3 @@
-/* Community feed, threads, profiles and connections: Twitter/X layout styled with BOOOST's palette and type. */
-@import './heart.css';
-
 /* ---- Shared tokens & ambient Liquid Glass timeline canvas ---- */
 .app-main:has(> :is(.community-screen, .friends-screen)) {
   padding: 0;

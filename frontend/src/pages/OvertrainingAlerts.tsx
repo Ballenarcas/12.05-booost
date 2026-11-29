@@ -13,7 +13,6 @@ import {
 import { describeError } from '../utils/errors.js'
 import { usePageNavigate } from '../utils/usePageNavigate'
 import { t as tr, useT, valueLabel } from '../i18n'
-import '../styles/overtraining.css'
 
 function MuscleBodyMap({ muscles }: { muscles: Array<{ muscle_group: string; status: 'ok' | 'watch' | 'high' }> }) {
   const toneFor = (targets: string[]): string => {

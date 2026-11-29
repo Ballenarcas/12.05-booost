@@ -5,7 +5,6 @@ import { useLocation } from 'react-router-dom'
 import { useT, type MessageKey } from '../../i18n'
 import { usePageNavigate } from '../../utils/usePageNavigate'
 import { prefersStillness } from '../../utils/useSpring'
-import '../../styles/glass-dock.css'
 
 type DockIcon = ComponentType<LucideProps>
 type DockItem = { path: string; label: MessageKey; Icon: DockIcon }

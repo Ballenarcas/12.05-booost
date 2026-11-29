@@ -3,7 +3,6 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { fetchHydrationHistory, type HydrationHistoryWeek } from '../services/api'
 import { locale, t as tr, useT } from '../i18n'
-import '../styles/hydration-history.css'
 
 // Monday first, in the app language (1 Jan 2024 was a Monday).
 const weekdays = () => Array.from({ length: 7 }, (_, index) =>

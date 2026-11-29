@@ -1,3 +1,65 @@
+/* Design tokens: every theme colour, radius, motion curve and glass value, light and dark. Change the look here. */
+
+:root {
+
+  /* Wireframe style: white ground, light grey blocks, black ink. */
+  --background: #fff;
+  --surface: #f2f2f2;
+  --surface-raised: #e6e6e6;
+  --well: #fafafa;
+  --line: #d9d9d9;
+  --control: #c4c4c4;
+
+  --text: #000;
+  --text-muted: #6b6b6b;
+  --text-faint: #8a8a8a;
+
+  /* Green only marks finished states. */
+  --green: #1a8f45;
+  --green-tint: #e3f4e8;
+  --on-green: #fff;
+  --negative: #c62f45;
+  --negative-tint: #fbe7ea;
+  --warning: #a86b00;
+
+  /* The one primary action per screen is a black pill. */
+  --primary: #222;
+  --on-primary: #fff;
+
+  /* Measured data is drawn in ink on grey tracks. */
+  --data: #222;
+
+  /* Feedback is quick and settles without a bounce. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-fast: 120ms;
+  --motion: 200ms;
+
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
+  --radius-chip: 999px;
+  --radius-pill: 999px;
+}
+
+:root[data-theme="dark"] {
+  --background: #0f0f0f;
+  --surface: #1c1c1c;
+  --surface-raised: #2a2a2a;
+  --well: #161616;
+  --line: #333;
+  --control: #4d4d4d;
+  --text: #fff;
+  --text-muted: #a3a3a3;
+  --text-faint: #7a7a7a;
+  --green: #3ccf75;
+  --green-tint: #12301d;
+  --on-green: #000;
+  --negative: #ff6b7f;
+  --negative-tint: #3a1a20;
+  --warning: #e0a83a;
+  --primary: #f2f2f2;
+  --on-primary: #000;
+  --data: #e6e6e6;
+}
 /* Apple iOS 26 Liquid Glass materials & Scroll Edge Effects ported from Figma
    (3RDkw00bf8AiRfX6CebKyf: Liquid Glass Regular Small/Medium/Large, Tab Bar - iPhone,
    Scroll Edge Effect Soft/Hard) into BOOOST's light and dark themes. */
@@ -97,53 +159,80 @@
   --lg-edge-hard-line: rgba(255, 255, 255, 0.12);
 }
 
-/* Reusable Liquid Glass surface utilities */
-.lg-surface-small {
-  border: 1px solid var(--lg-small-border);
-  background: var(--lg-small-bg);
-  -webkit-backdrop-filter: var(--lg-small-blur);
-  backdrop-filter: var(--lg-small-blur);
-  box-shadow: var(--lg-small-shadow);
+.hifi-screen, .hifi-theme,
+.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet {
+  --hifi-ink: #424242;
+  --hifi-muted: #727272;
+  --hifi-faint: #acacac;
+  --hifi-card: #fff;
+  --hifi-track: #f9f9f9;
+  --hifi-fill: #cee2fd;
+  /* Selected buttons (Figma "Button" Variante2): brand/primary fill. The label is a deep navy, not
+     the mockup's white, which reads at only ~1.9:1 on this blue. */
+  --hifi-selected: #8dcfe8;
+  --hifi-on-selected: #0b3a5c;
+  --hifi-fill-edge: rgba(15, 62, 133, 0.25);
+  --hifi-well: #fafafa;
+  --hifi-button: #fff;
+  --hifi-shadow: rgba(0, 0, 0, 0.25);
+  --hifi-sans: "Roboto Variable", Roboto, ui-sans-serif, system-ui, sans-serif;
+  --hifi-mono: "Space Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 
-.lg-surface-medium {
-  border: 1px solid var(--lg-medium-border);
-  background: var(--lg-medium-bg);
-  -webkit-backdrop-filter: var(--lg-medium-blur);
-  backdrop-filter: var(--lg-medium-blur);
-  box-shadow: var(--lg-medium-shadow);
+:root[data-theme="dark"] :is(.hifi-screen, .hifi-theme, .modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet) {
+  --hifi-ink: #ececec;
+  --hifi-muted: #b0b0b0;
+  --hifi-faint: #8a8a8a;
+  --hifi-card: #1c1f24;
+  --hifi-track: #2a2d33;
+  --hifi-fill: #4b78b8;
+  --hifi-selected: #2f6f8f;
+  --hifi-on-selected: #fff;
+  --hifi-fill-edge: rgba(0, 0, 0, 0.4);
+  --hifi-well: #24272d;
+  --hifi-button: #2a2d33;
+  --hifi-shadow: rgba(0, 0, 0, 0.6);
 }
 
-.lg-surface-large {
-  border: 1px solid var(--lg-large-border);
-  background: var(--lg-large-bg);
-  -webkit-backdrop-filter: var(--lg-large-blur);
-  backdrop-filter: var(--lg-large-blur);
-  box-shadow: var(--lg-large-shadow);
+/* ---- Theme for pages without a mockup ----
+   The app's shared classes read these colour variables, so pointing them at the redesign palette
+   restyles cards, inputs, lists and modals without rewriting each page. Home and Workouts get the
+   same mapping for the shared pieces they still use (modals, error cards). */
+:is(.hifi-screen, .hifi-theme, .modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet) {
+  --background: #f6f8fd;
+  --surface: #fff;
+  --surface-raised: #f3f5fa;
+  --well: #fafafa;
+  --line: #e3e6ee;
+  --control: #cfd5e2;
+  --text: #424242;
+  --text-muted: #727272;
+  --text-faint: #acacac;
+  --primary: #1563a6;
+  --on-primary: #fff;
+  --data: #1563a6;
+  --radius-card: 12px;
 }
-
-/* Scroll Edge Effect - Hard (Figma 2:55): crisp frosted header/footer edge. */
-.lg-scroll-edge-hard {
-  background: var(--lg-edge-hard-bg);
-  -webkit-backdrop-filter: blur(30px) saturate(170%);
-  backdrop-filter: blur(30px) saturate(170%);
-  border-bottom: 1px solid var(--lg-edge-hard-line);
+:root[data-theme="dark"] :is(.hifi-screen, .hifi-theme, .modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet) {
+  --background: #0f1115;
+  --surface: #1c1f24;
+  --surface-raised: #24272d;
+  --well: #24272d;
+  --line: #2f333a;
+  --control: #444a54;
+  --text: #ececec;
+  --text-muted: #b0b0b0;
+  --text-faint: #8a8a8a;
+  --primary: #6fb2ec;
+  --on-primary: #0f1115;
+  --data: #6fb2ec;
 }
-
-/* Apply Liquid Glass Regular Large (2:47) to floating modals & sheets. */
-:root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal) {
-  border: 1px solid var(--lg-large-border);
-  border-radius: 28px;
-  background: var(--lg-large-bg);
-  -webkit-backdrop-filter: var(--lg-large-blur);
-  backdrop-filter: var(--lg-large-blur);
-  box-shadow: var(--lg-large-shadow);
+/* Motion curves and durations used by foundations/motion.css. */
+:root {
+  /* The curve iOS sheets and pushes use: a quick start that settles softly. */
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  /* A light spring for releases: a touch of overshoot, then rest. */
+  --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
 }
-:root .date-sheet {
-  border-top: 1px solid var(--lg-large-border);
-  border-radius: 34px 34px 0 0;
-  background: var(--lg-large-bg);
-  -webkit-backdrop-filter: var(--lg-large-blur);
-  backdrop-filter: var(--lg-large-blur);
-  box-shadow: var(--lg-large-shadow);
+:root { --page-slide: 2.5rem; --page-ease: cubic-bezier(0.32, 0.72, 0, 1);
 }

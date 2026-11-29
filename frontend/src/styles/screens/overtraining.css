@@ -1,4 +1,4 @@
-/* Overtraining Detection & 7-Day Deload Week styles matching redesign.css / ui/redesign tokens. */
+/* Overtraining Detection & 7-Day Deload Week styles built on the shared tokens (foundations/tokens.css). */
 
 .app-shell:has(.ot-screen) {
   background: linear-gradient(161.7deg, rgb(0, 59, 210) -10%, rgb(249, 249, 249) 22%, rgb(233, 246, 251) 83%, rgb(0, 59, 210) 125%) fixed;

@@ -25,8 +25,6 @@ import { sameDay } from '../utils/monthGrid';
 import type { FavoriteMeal, FoodSearchItem, MealIngredient, MealLogItem } from '../services/api';
 import HydrationSummary from '../components/home/HydrationSummary';
 import { locale, useT, valueLabel } from '../i18n';
-import '../styles/log-meals.css';
-import '../styles/meals.css';
 
 // Names match ignoring case, like the server's unique rule.
 const favoriteKey = (mealType: string, name: string) => `${mealType}|${name.trim().toLowerCase()}`;

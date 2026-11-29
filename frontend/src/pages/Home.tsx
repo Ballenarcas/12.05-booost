@@ -11,7 +11,6 @@ import { OvertrainingPopup } from '../components/workout/OvertrainingPopup'
 import WorkoutPhoto from '../components/workout/WorkoutPhoto'
 import { planWorkoutState } from '../utils/workoutPlan'
 import { locale, useT } from '../i18n'
-import '../styles/home.css'
 
 
 function ProgressBar({ value }: { value: number }) {

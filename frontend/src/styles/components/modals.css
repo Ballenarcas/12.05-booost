@@ -1,0 +1,222 @@
+/* Pop-ups: backdrops, dialogs, bottom sheets, date picker, rest wheel and RPE sheet. */
+
+/* ---- Pop-ups ----
+   One look for every dialog and bottom sheet in the app, on every page: a dimmed, slightly blurred
+   backdrop, a white card, Roboto titles and the redesign's pill buttons. :root raises the
+   specificity above the base modal rules earlier in this file. */
+:root :is(.modal-backdrop, .ai-tip-backdrop, .quantity-warning-backdrop, .routine-save-backdrop) {
+  background: rgba(16, 32, 56, 0.32);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+:root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal) {
+  border: 0;
+  border-radius: 20px;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 12px 40px rgba(16, 32, 56, 0.18);
+  font-family: var(--hifi-sans);
+}
+/* Bottom sheets keep the AI Insight sheet's large rounded top. */
+:root .date-sheet {
+  border-radius: 28px 28px 20px 20px;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 -4px 24px rgba(16, 32, 56, 0.16);
+  font-family: var(--hifi-sans);
+}
+:root[data-theme="dark"] :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet) { box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55); }
+:root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet) :is(h2, h3, .modal-title) {
+  color: var(--text);
+  font-family: var(--hifi-sans);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+:root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet) p { color: var(--text-muted); }
+:root .confirmation-modal .eyebrow { color: var(--hifi-faint); font-family: var(--hifi-mono); letter-spacing: 0; }
+
+/* Every button in a pop-up is the pill; the main action is tinted, a destructive one is red. */
+:root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet)
+  :is(.primary-button, .secondary-action, .action-button, .danger-action, .btn-modal-submit, .btn-add-food, .tip-accept-btn, .tip-decline-btn, .quantity-warning-accept, .quantity-warning-rollback) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 31px;
+  color: var(--hifi-ink);
+  background: var(--hifi-button);
+  box-shadow: inset 0 0 4px var(--hifi-shadow);
+  filter: none;
+  font-family: var(--hifi-mono);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+:root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet)
+  :is(.primary-button, .btn-modal-submit, .tip-accept-btn, .quantity-warning-accept) {
+  color: var(--hifi-on-selected);
+  background: var(--hifi-selected);
+}
+:root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet) .danger-action { color: var(--negative); }
+:root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet)
+  :is(.primary-button, .secondary-action, .action-button, .danger-action, .btn-modal-submit, .btn-add-food, .tip-accept-btn, .tip-decline-btn, .quantity-warning-accept, .quantity-warning-rollback):disabled {
+  color: var(--hifi-faint);
+  background: var(--hifi-well);
+  box-shadow: none;
+}
+:root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet)
+  :is(.primary-button, .secondary-action, .action-button, .danger-action, .btn-modal-submit, .btn-add-food, .tip-accept-btn, .tip-decline-btn, .quantity-warning-accept, .quantity-warning-rollback):focus-visible {
+  outline: 2px solid #0052b1;
+  outline-offset: 2px;
+}
+/* Close buttons: a plain grey icon in every pop-up. */
+:root :is(.btn-modal-close, .modal-close) {
+  border: 0;
+  color: var(--text-muted);
+  background: transparent;
+  box-shadow: none;
+}
+:root :is(.btn-modal-close, .modal-close):hover { color: var(--text); background: var(--surface-raised); }
+/* The date picker's chosen day uses the redesign's light-blue selection, like the meal-type chips. */
+:root .date-sheet .date-day[aria-pressed="true"] { color: var(--hifi-on-selected); background: var(--hifi-selected); box-shadow: inset 0 0 4px var(--hifi-shadow); }
+:root .date-sheet .icon-button { border: 0; background: transparent; }
+.ai-tip-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgba(0, 0, 0, 0.4); }
+.ai-tip-dialog { width: 100%; max-width: 24rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); color: var(--text); }
+.ai-tip-dialog h3 { margin: 0 0 0.6rem; font-size: 1.05rem; }
+.ai-tip-dialog p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+.confirmation-modal:focus { outline: none; }
+.modal-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: end center; padding: 1rem; background: rgba(0, 0, 0, 0.4); }
+.confirmation-modal { position: relative; width: min(100%, 28rem); max-height: min(90dvh, 46rem); overflow-y: auto; padding: 1.4rem; border: 0; border-radius: 1.25rem; background: var(--background); box-shadow: 0 -0.5rem 2rem rgba(0, 0, 0, 0.12); }
+.confirmation-modal h2 { margin: 0 0 0.5rem; font-size: 1.3rem; }
+.confirmation-modal > p:not(.eyebrow):not(.form-error) { margin: 0; color: var(--text-muted); font-size: 0.85rem; line-height: 1.5; }
+.modal-close { position: absolute; top: 0.8rem; right: 0.8rem; min-width: 2.75rem; min-height: 2.75rem; border-color: transparent; background: transparent; }
+.modal-actions { display: grid; gap: 0.55rem; margin-top: 1.2rem; }
+.modal-actions .primary-button { margin-top: 0; }
+
+/* Meals day picker, after the wireframes' "Dates" calendar. */
+.date-sheet { width: 100%; max-width: 26rem; padding: 1.1rem 1rem calc(1rem + env(safe-area-inset-bottom)); border-radius: 1.25rem; outline: none; color: var(--text); background: var(--background); box-shadow: 0 -0.5rem 2rem rgba(0, 0, 0, 0.12); animation: date-sheet-in var(--motion) var(--ease-out); }
+.date-sheet-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+.date-sheet-heading h2 { margin: 0; font-size: 1.125rem; font-weight: 500; }
+.date-sheet-heading .icon-button:disabled { opacity: 0.3; cursor: default; }
+.date-grid { display: grid; gap: 0.35rem; }
+.date-row { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; }
+.date-weekday { padding-bottom: 0.35rem; color: var(--text-muted); font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.date-day { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--text); background: transparent; font: inherit; font-size: 1rem; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out); }
+.date-day:disabled { color: var(--text-faint); cursor: default; opacity: 0.55; }
+.date-day.is-outside:disabled { opacity: 0.35; }
+.date-day.is-allowed { background: var(--surface); }
+.date-day.is-allowed:hover { background: var(--surface-raised); }
+.date-day.is-allowed:active { transform: scale(0.94); }
+.date-day.is-today { font-weight: 600; }
+.date-day.is-selected { background: var(--background); box-shadow: inset 0 0 0 1.5px var(--text); font-weight: 600; }
+.date-day:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.date-sheet-note { margin: 0.85rem 0 0; color: var(--text-muted); font-size: 0.8125rem; text-align: center; }
+@keyframes date-sheet-in { from { opacity: 0; transform: translateY(1rem); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .date-sheet { animation: none; }
+}
+
+/* Rest timer sheet: a scroll wheel of 40px rows, five visible, the middle one highlighted. */
+.rest-sheet { display: grid; justify-items: center; padding-top: 0.5rem; }
+.rest-sheet-grabber { width: 2.5rem; height: 0.3rem; margin-bottom: 0.9rem; border-radius: 999px; background: var(--control); }
+.rest-sheet h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+.rest-sheet-subtitle { margin: 0.2rem 0 0.75rem; color: var(--text-muted); font-size: 0.875rem; }
+.rest-wheel-frame { position: relative; width: 100%; height: 200px; }
+.rest-wheel-highlight { position: absolute; top: 80px; right: 0.25rem; left: 0.25rem; height: 40px; border-radius: var(--radius-control); background: var(--surface); }
+.rest-wheel-frame:focus-within .rest-wheel-highlight { box-shadow: 0 0 0 2px var(--text); }
+.rest-wheel { position: relative; height: 100%; overflow-y: auto; padding-block: 80px; outline: none; scroll-snap-type: y mandatory; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+.rest-wheel::-webkit-scrollbar { display: none; }
+.rest-wheel-item { display: grid; height: 40px; place-items: center; color: var(--text-faint); cursor: pointer; font-size: 1.05rem; font-variant-numeric: tabular-nums; scroll-snap-align: start; transition: color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out); }
+.rest-wheel-item[data-distance="2"] { transform: scale(0.94); }
+.rest-wheel-item[data-distance="3"] { transform: scale(0.88); }
+.rest-wheel-item.is-selected { color: var(--text); font-size: 1.15rem; font-weight: 500; }
+.rest-sheet-done { width: 100%; margin-top: 0.9rem; }
+
+/* RPE sheet: big number, what it means, then a 6–10 strip in half steps. */
+.rpe-sheet-subtitle { width: 100%; padding-bottom: 0.9rem; border-bottom: 1px solid var(--line); text-align: center; }
+.rpe-sheet-value { display: grid; justify-items: center; gap: 0.3rem; margin: 0.6rem 0 1rem; }
+.rpe-sheet-value strong { font-size: 4rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.rpe-sheet-effort { margin-top: 0.4rem; font-size: 1rem; font-weight: 500; }
+.rpe-sheet-reps { color: var(--text-muted); font-size: 0.9rem; }
+.rpe-strip { display: grid; width: 100%; grid-template-columns: repeat(9, minmax(0, 1fr)); padding: 0.2rem; border-radius: 999px; background: var(--surface); }
+.rpe-strip button { height: 2.6rem; min-width: 0; padding: 0; border: 0; border-radius: 999px; color: var(--text-muted); background: transparent; cursor: pointer; font-size: 0.875rem; font-variant-numeric: tabular-nums; transition: background var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out); }
+.rpe-strip button.is-selected { color: var(--on-primary); background: var(--primary); font-weight: 600; }
+.rpe-sheet-clear { margin-top: 0.5rem; min-height: 2.75rem; }
+
+/* POPUP MODAL */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background-color: rgba(0, 0, 0, 0.4);
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+  animation: modal-fade-in 180ms ease-out;
+}
+
+@keyframes modal-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 26rem;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 1.35rem;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  animation: modal-slide-up 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+}
+
+@keyframes modal-slide-up {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.btn-modal-close {
+  background: transparent;
+  border: none;
+  color: var(--text-faint);
+  cursor: pointer;
+  padding: 0.35rem;
+  border-radius: var(--radius-control);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.btn-modal-close:hover {
+  color: var(--text);
+  background-color: var(--surface-raised);
+}

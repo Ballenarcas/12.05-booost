@@ -7,8 +7,6 @@ import { describeError } from '../utils/errors.js'
 import type { UserProfile } from '../types'
 import LanguageSwitch from '../components/ui/LanguageSwitch'
 import { useT } from '../i18n'
-import '../styles/onboarding.css'
-import '../styles/login.css'
 
 function Login() {
   const t = useT()

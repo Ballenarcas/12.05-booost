@@ -25,7 +25,6 @@ import LanguageSwitch from '../components/ui/LanguageSwitch'
 import { locale, useT, valueLabel } from '../i18n'
 import HealthConnectCard from '../components/profile/HealthConnectCard'
 import MuscleFocusCard from '../components/profile/MuscleFocusCard'
-import '../styles/profile.css'
 
 type Notice = { kind: 'success' | 'error'; text: string }
 

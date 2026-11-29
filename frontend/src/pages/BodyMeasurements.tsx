@@ -7,7 +7,6 @@ import { getCurrentUser } from '../services/api'
 import { usePageNavigate } from '../utils/usePageNavigate'
 import backIcon from '../assets/scan/back.svg'
 import { useT, valueLabel } from '../i18n'
-import '../styles/profile.css'
 
 type Unit = 'cm' | 'in'
 

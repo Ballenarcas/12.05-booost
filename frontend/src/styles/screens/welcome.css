@@ -39,4 +39,5 @@
 .welcome-actions .welcome-login { background: var(--hifi-button); font-size: 15px; }
 .welcome-actions .hifi-pill:focus-visible { outline: 2px solid #0052b1; outline-offset: 2px; }
 
-@media (min-width: 700px) { .welcome-screen { padding-inline: 1.5rem; } }
+@media (min-width: 700px) { .welcome-screen { padding-inline: 1.5rem; }
+}

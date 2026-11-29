@@ -11,7 +11,6 @@ import { timeAgo } from '../utils/timeAgo'
 import { usePageNavigate } from '../utils/usePageNavigate'
 import { useSocialMe } from '../utils/useSocialMe'
 import { locale, useT } from '../i18n'
-import '../styles/community.css'
 
 function Thread({ postId }: { postId: string }) {
   const t = useT()

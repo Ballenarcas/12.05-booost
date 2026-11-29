@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { Trash2 } from 'lucide-react'
 import { useT } from '../../i18n'
-import '../../styles/swipe-row.css'
 
 interface SwipeToDeleteRowProps {
   children: ReactNode

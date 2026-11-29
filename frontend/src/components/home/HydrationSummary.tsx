@@ -12,7 +12,6 @@ import {
   type HydrationToday,
 } from '../../services/api'
 import { locale, t as translateNow, useT } from '../../i18n'
-import '../../styles/hydration-summary.css'
 
 const GLASS_ML = 250
 const UNIT_LIMITS = { ml: 5000, glass: 20 } as const

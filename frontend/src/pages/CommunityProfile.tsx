@@ -9,7 +9,6 @@ import type { MemberProfile } from '../types/social'
 import { describeError } from '../utils/errors.js'
 import { usePageNavigate } from '../utils/usePageNavigate'
 import { locale, useT } from '../i18n'
-import '../styles/community.css'
 
 function MemberPage({ username }: { username: string }) {
   const t = useT()

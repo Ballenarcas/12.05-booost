@@ -6,7 +6,6 @@ import { describeError } from '../utils/errors.js'
 import { MAX_BODY_WEIGHT_KG, MIN_BODY_WEIGHT_KG } from '../utils/bodyLimits'
 import type { FitnessGoal, UserOnboardingFormData } from '../types'
 import { useT } from '../i18n'
-import '../styles/onboarding.css'
 
 const initialFormData: UserOnboardingFormData = {
   firstName: '',

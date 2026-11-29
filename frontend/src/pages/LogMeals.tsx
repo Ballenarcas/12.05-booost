@@ -19,8 +19,6 @@ import { summarizeMeal } from '../utils/mealComposition.js'
 import { describeError } from '../utils/errors.js'
 import backIcon from '../assets/scan/back.svg'
 import { locale, useT, valueLabel } from '../i18n'
-import '../styles/log-meals.css'
-import '../styles/add-food.css'
 
 type PlateFood = {
   name: string

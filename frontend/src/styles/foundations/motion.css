@@ -1,11 +1,4 @@
-/* iOS-like motion on top of the existing look: nothing here changes a colour, size or shape.
-   Loaded before global.css, so ":root" lifts these rules above the per-page ones they refine. */
-:root {
-  /* The curve iOS sheets and pushes use: a quick start that settles softly. */
-  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
-  /* A light spring for releases: a touch of overshoot, then rest. */
-  --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
-}
+/* Motion layer: entrances, presses and page changes. Loaded after the components it animates. */
 
 /* Press: controls dip while held and spring back on release, like UIKit's highlight.
    "scale" is its own property, so existing transforms on these elements still apply. */
@@ -62,7 +55,7 @@
 @keyframes status-in { from { opacity: 0; } }
 :root .hifi-muted[role="status"] { animation: status-in 200ms ease-out 300ms both; }
 
-/* Reduce motion (global.css) shortens every animation; presses then stay still too. */
+/* Reduce motion (later in this file) shortens every animation; presses then stay still too. */
 @media (prefers-reduced-motion: reduce) {
   :root :is(.hifi-pill, .secondary-action, .primary-button, .hifi-link-button, .danger-action,
     .profile-row-button, .settings-row, .stats-switcher-tab, .ot-action-btn, .routine-reorder-button,
@@ -108,3 +101,40 @@
 :root .app-main > * { animation: page-enter-forward 420ms var(--ease-ios) backwards; }
 :root[data-page-direction="back"] .app-main > * { animation-name: page-enter-back; }
 :root[data-page-direction="tab"] .app-main > * { animation: page-enter-tab 280ms var(--ease-ios) backwards; }
+
+/* Motion is feedback: a sheet arriving, a press answering, a change being shown. */
+@keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: translateY(0); } }
+@keyframes content-in { from { opacity: 0; transform: translateY(0.25rem); } to { opacity: 1; transform: translateY(0); } }
+.modal-backdrop, .ai-tip-backdrop, .routine-save-backdrop, .quantity-warning-backdrop { animation: backdrop-in var(--motion) ease-out; }
+.confirmation-modal, .ai-tip-dialog, .modal-dialog, .routine-save-modal, .quantity-warning-dialog { animation: sheet-in 240ms var(--ease-out); }
+.ai-tip-message, .ai-tip-notice, .set-removal-undo, .set-row-hint, .high-weight-warning, .exercise-menu { animation: content-in var(--motion) var(--ease-out); }
+.gdock-item:active, .icon-button:active, .subpage-button:active, .rest-step:active, .text-action:active, .routine-edit-button:active, .routine-delete-button:active, .history-delete-button:active { transform: scale(0.94); }
+.gdock-item, .icon-button, .subpage-button, .rest-step, .text-action, .routine-edit-button, .routine-delete-button, .history-delete-button { transition: transform var(--motion-fast) var(--ease-out), color var(--motion-fast) ease-out, opacity var(--motion-fast) ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Page change: the pages slide past each other, so you can see where you went. Going deeper (or to a
+   dock tab further right) the new page comes in from the right and the old one drifts left; going
+   back it is mirrored. The old page moves less and fades sooner, so the new one is the clear focus.
+   The dock and the workout bar have their own names and stay still. */
+.gdock { view-transition-name: dock; }
+.workout-progress-bar { view-transition-name: workout-bar; }
+::view-transition-group(dock), ::view-transition-group(workout-bar) { animation: none; }
+/* A page without them drops them at once. The whole group goes, because the browser puts the dock's
+   backdrop blur on the group, so hiding only its image leaves the blur behind. */
+:root:not(:has(.gdock))::view-transition-group(dock),
+:root:not(:has(.workout-progress-bar))::view-transition-group(workout-bar),
+:root:not(:has(.coach-fab))::view-transition-group(coach-fab) { display: none; }
+::view-transition-old(root) { animation: page-old-out 260ms var(--page-ease) both; }
+::view-transition-new(root) { animation: page-new-in 340ms var(--page-ease) both; }
+:root[data-page-direction="back"]::view-transition-old(root) { animation-name: page-old-out-back; }
+:root[data-page-direction="back"]::view-transition-new(root) { animation-name: page-new-in-back; }
+@keyframes page-old-out { to { opacity: 0; transform: translateX(calc(var(--page-slide) * -0.35)); } }
+@keyframes page-new-in { from { opacity: 0; transform: translateX(var(--page-slide)); } }
+@keyframes page-old-out-back { to { opacity: 0; transform: translateX(calc(var(--page-slide) * 0.35)); } }
+@keyframes page-new-in-back { from { opacity: 0; transform: translateX(calc(var(--page-slide) * -1)); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}

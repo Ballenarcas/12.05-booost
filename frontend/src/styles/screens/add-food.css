@@ -1,4 +1,4 @@
-/* Add food page from the Figma mockup ("5/MEALS"); shared pieces live in redesign.css. */
+/* Add food page from the Figma mockup ("5/MEALS"); shared pieces live in styles/components/. */
 
 .add-food-screen { width: min(100%, 28rem); min-height: 100svh; margin: 0 auto; padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(2rem, env(safe-area-inset-bottom)); }
 /* The page sits outside the app shell, so it paints the whole window. */

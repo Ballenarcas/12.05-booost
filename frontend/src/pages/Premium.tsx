@@ -11,7 +11,6 @@ import {
 } from '../services/api'
 import type { PremiumPlan } from '../types'
 import { locale, t as tr, useT, type MessageKey } from '../i18n'
-import '../styles/premium.css'
 
 interface PremiumFeature {
   title: MessageKey

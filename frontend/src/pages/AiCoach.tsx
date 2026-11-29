@@ -17,7 +17,6 @@ import { useT } from '../i18n'
 import { describeError } from '../utils/errors'
 import { useDialogBehavior } from '../utils/useDialogBehavior'
 import { usePageNavigate } from '../utils/usePageNavigate'
-import '../styles/ai-coach.css'
 
 const SUGGESTIONS = ['coach.suggestWorkouts', 'coach.suggestFood', 'coach.suggestProgress'] as const
 

@@ -1,0 +1,37 @@
+/* Redesign kit: cards, captions, bars, section and page titles, typography and the theme for older shared classes. */
+
+.hifi-screen, .hifi-theme,
+.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet {
+
+  color: var(--hifi-ink);
+  font-family: var(--hifi-sans);
+}
+.hifi-screen { display: grid; gap: 16px; }
+
+.hifi-card { display: grid; gap: 16px; padding: 16px; border-radius: 12px; background: var(--hifi-card); }
+.hifi-card-label { margin: 0; font-size: 16px; font-weight: 300; line-height: 12px; text-transform: uppercase; }
+.hifi-card-footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.hifi-card-actions { display: flex; flex: none; align-items: center; gap: 12px; }
+.hifi-caption { display: grid; gap: 2px; margin: 0; color: var(--hifi-faint); font-family: var(--hifi-mono); font-size: 14px; line-height: 1.1; }
+.hifi-muted { margin: 0; color: var(--hifi-muted); font-size: 14px; line-height: 1.4; }
+
+.hifi-bar { position: relative; display: block; height: 12px; overflow: hidden; border-radius: 16px; background: var(--hifi-track); box-shadow: inset 0 1px 2px var(--hifi-shadow); }
+.hifi-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--hifi-fill); box-shadow: inset 0 0 2px 1px var(--hifi-fill-edge); transition: width 550ms var(--ease-out); }
+
+.hifi-page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.hifi-page-title { margin: 0; font-size: 28px; font-weight: 500; line-height: 1.2; }
+.hifi-section { display: grid; gap: 12px; }
+.hifi-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; }
+.hifi-section-title { margin: 0; font-size: 24px; font-weight: 400; line-height: 1.2; }
+.hifi-photo { flex: none; border-radius: 4px; background: #efefef; object-fit: cover; object-position: 50% 30%; }
+
+/* Headings follow the redesign type scale: Roboto, page titles 28px medium, sections 20px. */
+.hifi-theme :is(h1, h2, h3) { font-family: var(--hifi-sans); }
+.hifi-theme :is(.screen-header, .routine-builder-header, .workouts-page-header) h1 { font-size: 28px; font-weight: 500; }
+.hifi-theme .section-title { font-size: 20px; font-weight: 400; }
+.hifi-theme .eyebrow { font-family: var(--hifi-mono); letter-spacing: 0; }
+
+/* Cards and inputs: white on the pale ground, the way the mockup's cards sit. */
+.hifi-theme .card { background: var(--surface); }
+:is(.hifi-screen, .hifi-theme) .confirmation-modal { color: var(--text); background: var(--background); font-family: var(--hifi-sans); }
+:root[data-theme="dark"] .scan-back img { filter: invert(1); }
