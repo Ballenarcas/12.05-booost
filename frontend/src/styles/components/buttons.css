@@ -45,6 +45,10 @@
 .hifi-theme .danger-action, :is(.hifi-screen, .hifi-theme) .confirmation-modal .danger-action { color: var(--negative); }
 .hifi-theme :is(.primary-button, .secondary-action, .action-button, .btn-primary-outline, .btn-secondary-outline, .btn-modal-submit, .btn-add-food):disabled { color: var(--hifi-faint); background: var(--hifi-well); box-shadow: none; }
 .hifi-theme :is(.primary-button, .secondary-action, .action-button, .danger-action, .btn-primary-outline, .btn-secondary-outline):focus-visible { outline: 2px solid #0052b1; outline-offset: 2px; }
+/* The white pill keeps its colour under the pointer: a tap leaves :hover stuck on phones, and the
+   wireframe hover (black fill, screens/auth.css) made the dark label unreadable. Pressing sinks it instead. */
+.hifi-theme :is(.btn-primary-outline, .btn-secondary-outline):hover:not(:disabled) { border-color: transparent; color: var(--hifi-ink); background: var(--hifi-button); transform: none; }
+.hifi-theme :is(.primary-button, .secondary-action, .action-button, .danger-action, .btn-primary-outline, .btn-secondary-outline):active:not(:disabled) { box-shadow: inset 0 0 9px var(--hifi-shadow); transform: scale(0.98); }
 
 /* Round glass back button shared by redesigned subpages (Add food, Scan). */
 .scan-back {

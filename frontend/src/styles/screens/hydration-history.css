@@ -198,7 +198,7 @@
 }
 
 .hydration-chart-axis {
-  fill: #8f8f8f;
+  fill: var(--text-faint);
   font-size: 13px;
 }
 
@@ -223,12 +223,12 @@
 }
 
 .hydration-chart-bar.is-today {
-  stroke: #fff;
+  stroke: var(--text);
   stroke-width: 2;
 }
 
 .hydration-chart-value {
-  fill: #cfcfcf;
+  fill: var(--text-muted);
   font-size: 14px;
   font-weight: 700;
   paint-order: stroke;
@@ -238,17 +238,17 @@
 }
 
 .hydration-chart-weekday {
-  fill: #8f8f8f;
+  fill: var(--text-faint);
   font-size: 15px;
   font-weight: 700;
 }
 
 .hydration-chart-weekday.is-today {
-  fill: #fff;
+  fill: var(--text);
 }
 
 .hydration-chart-date {
-  fill: #6f6f6f;
+  fill: var(--text-faint);
   font-size: 13px;
 }
 

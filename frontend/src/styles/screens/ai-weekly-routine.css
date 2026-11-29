@@ -29,7 +29,7 @@
   width: fit-content;
   padding: 4px 10px;
   border-radius: 999px;
-  background: var(--primary-soft, rgba(20, 61, 229, 0.12));
+  background: var(--surface-raised);
   color: var(--primary);
   font-size: 0.78rem;
   font-weight: 700;
@@ -48,7 +48,7 @@
 .ai-weekly-label {
   font-size: 0.88rem;
   font-weight: 700;
-  color: var(--hifi-text);
+  color: var(--hifi-ink);
 }
 
 .ai-weekly-chips {
@@ -60,10 +60,10 @@
 .ai-weekly-chip {
   min-height: 38px;
   padding: 6px 12px;
-  border: 1px solid var(--hifi-line);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--hifi-well);
-  color: var(--hifi-text);
+  color: var(--hifi-ink);
   cursor: pointer;
   font: inherit;
   font-size: 0.82rem;
@@ -86,10 +86,10 @@
   width: 100%;
   min-height: 76px;
   padding: 10px 12px;
-  border: 1px solid var(--hifi-line);
+  border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--hifi-well);
-  color: var(--hifi-text);
+  color: var(--hifi-ink);
   font: inherit;
   font-size: 0.88rem;
   resize: vertical;
@@ -121,7 +121,7 @@
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--primary);
-  background: var(--primary-soft, rgba(20, 61, 229, 0.08));
+  background: var(--surface-raised);
   font-size: 0.84rem;
   line-height: 1.4;
 }
@@ -170,7 +170,7 @@
   justify-content: space-between;
   gap: 12px;
   padding-top: 8px;
-  border-top: 1px solid var(--hifi-line);
+  border-top: 1px solid var(--line);
   font-size: 0.86rem;
 }
 
@@ -204,7 +204,7 @@
 
 .ai-weekly-quick-chip {
   padding: 5px 10px;
-  border: 1px dashed var(--hifi-line);
+  border: 1px dashed var(--line);
   border-radius: 999px;
   background: transparent;
   color: var(--hifi-muted);
@@ -236,7 +236,7 @@
   padding: 14px 16px;
   margin-bottom: 10px;
   border-radius: 12px;
-  border: 1px solid var(--hifi-line);
+  border: 1px solid var(--line);
   background: linear-gradient(135deg, rgba(20, 61, 229, 0.08), transparent 70%), var(--hifi-card);
 }
 
@@ -260,7 +260,7 @@
   gap: 3px;
   padding: 2px 7px;
   border-radius: 999px;
-  background: var(--primary-soft, rgba(20, 61, 229, 0.14));
+  background: var(--surface-raised);
   color: var(--primary);
   font-size: 0.7rem;
   font-weight: 800;
@@ -278,7 +278,7 @@
   width: 24px;
   height: 24px;
   padding: 0;
-  border: 1px solid var(--hifi-line);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--hifi-well);
   color: var(--hifi-muted);
@@ -302,7 +302,7 @@
   display: grid;
   gap: 6px;
   padding: 10px 12px;
-  border: 1px solid var(--hifi-line);
+  border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--hifi-well);
   font-size: 0.76rem;
@@ -313,7 +313,7 @@
 .ai-weekly-guide-intro {
   margin: 0 0 2px;
   font-weight: 600;
-  color: var(--hifi-text);
+  color: var(--hifi-ink);
 }
 
 .ai-weekly-guide-row {
@@ -323,7 +323,7 @@
 
 .ai-weekly-guide-name {
   font-weight: 700;
-  color: var(--hifi-text);
+  color: var(--hifi-ink);
 }
 
 .ai-weekly-meta-tags {
