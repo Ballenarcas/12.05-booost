@@ -9,7 +9,6 @@ import {
 import type { WorkoutHistoryEntry } from '../../types/workout'
 import { usePageNavigate } from '../../utils/usePageNavigate'
 import { useT } from '../../i18n'
-import '../../styles/overtraining.css'
 
 interface OvertrainingBannerProps {
   workouts?: WorkoutHistoryEntry[]

@@ -1,0 +1,295 @@
+/* Design tokens: every theme colour, radius, motion curve and glass value, light and dark. Change the look here. */
+
+:root {
+
+  /* Wireframe style: white ground, light grey blocks, black ink. */
+  --background: #fff;
+  --surface: #f2f2f2;
+  --surface-raised: #e6e6e6;
+  --well: #fafafa;
+  --line: #d9d9d9;
+  --control: #c4c4c4;
+
+  --text: #000;
+  --text-muted: #6b6b6b;
+  --text-faint: #8a8a8a;
+
+  /* Green only marks finished states. */
+  --green: #1a8f45;
+  --green-tint: #e3f4e8;
+  --on-green: #fff;
+  --negative: #c62f45;
+  --negative-tint: #fbe7ea;
+  --warning: #a86b00;
+
+  /* The one primary action per screen is a black pill. */
+  --primary: #222;
+  --on-primary: #fff;
+
+  /* Measured data is drawn in ink on grey tracks. */
+  --data: #222;
+
+  /* Feedback is quick and settles without a bounce. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-fast: 120ms;
+  --motion: 200ms;
+
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
+  --radius-chip: 999px;
+  --radius-pill: 999px;
+}
+
+:root[data-theme="dark"] {
+  --background: #0f0f0f;
+  --surface: #1c1c1c;
+  --surface-raised: #2a2a2a;
+  --well: #161616;
+  --line: #333;
+  --control: #4d4d4d;
+  --text: #fff;
+  --text-muted: #a3a3a3;
+  --text-faint: #7a7a7a;
+  --green: #3ccf75;
+  --green-tint: #12301d;
+  --on-green: #000;
+  --negative: #ff6b7f;
+  --negative-tint: #3a1a20;
+  --warning: #e0a83a;
+  --primary: #f2f2f2;
+  --on-primary: #000;
+  --data: #e6e6e6;
+}
+/* Apple iOS 26 Liquid Glass materials & Scroll Edge Effects ported from Figma
+   (3RDkw00bf8AiRfX6CebKyf: Liquid Glass Regular Small/Medium/Large, Tab Bar - iPhone,
+   Scroll Edge Effect Soft/Hard) into BOOOST's light and dark themes. */
+
+:root {
+  /* Liquid Glass - Regular - Small (2:34) & Tab Bar - iPhone (1:181) */
+  --lg-small-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(246, 248, 252, 0.66) 100%);
+  --lg-small-border: rgba(255, 255, 255, 0.8);
+  --lg-small-blur: blur(22px) saturate(185%);
+  --lg-small-shadow:
+    0 8px 40px 0 rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -0.5px 0 rgba(16, 40, 80, 0.06),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.52);
+
+  /* Active Tab Bar selection capsule (I1:172;5535:23137) */
+  /* Dock selection: a nearly clear glass lens laid over the icon — a bright rim, inner light, no fill. */
+  --lg-pill-bg: hsl(0 0% 100% / 0.02);
+  --lg-pill-shadow:
+    inset 0 1px 0 0 hsl(0 0% 100% / 0.95),
+    inset 0 -1px 0 0 hsl(0 0% 100% / 0.4),
+    inset 0 0 0 1px hsl(0 0% 100% / 0.6),
+    inset 0 0 0 1.5px rgb(17 17 26 / 0.06),
+    0 2px 8px rgb(17 17 26 / 0.06);
+  --lg-pill-drag-bg: hsl(0 0% 100% / 0.14);
+  --lg-pill-drag-shadow:
+    inset 0 1.5px 0 0 hsl(0 0% 100% / 1),
+    inset 0 -1px 0 0 hsl(0 0% 100% / 0.5),
+    inset 0 0 0 1px hsl(0 0% 100% / 0.7),
+    inset 0 0 12px 3px hsl(0 0% 100% / 0.4),
+    0 6px 20px rgb(17 17 26 / 0.14);
+  /* Small glass buttons in page headers (back, settings, day arrows). */
+  --lg-button-bg: hsl(0 0% 100% / 0.42);
+  --lg-button-shadow:
+    inset 0 1px 0 0 hsl(0 0% 100% / 0.9),
+    inset 0 -1px 0 0 hsl(0 0% 100% / 0.3),
+    inset 0 0 0 1px hsl(0 0% 100% / 0.5),
+    0 2px 10px rgb(17 17 26 / 0.08);
+
+  /* Glass card material — cards & settings sections. Frosted white over a light blur; the edge is drawn by
+     inner light and the rim (components/glass.css), not by a border. */
+  --lg-medium-bg: linear-gradient(180deg, hsl(0 0% 100% / 0.38) 0%, hsl(0 0% 100% / 0.24) 100%);
+  --lg-medium-border: transparent;
+  --lg-medium-blur: blur(18px) saturate(180%) brightness(1.05);
+  --lg-medium-shadow:
+    inset 0 1px 0 0 hsl(0 0% 100% / 0.9),
+    inset 0 -1px 0 0 hsl(0 0% 100% / 0.4),
+    inset 0 0 2px 1px hsl(0 0% 100% / 0.65),
+    inset 0 0 16px 4px hsl(0 0% 100% / 0.32),
+    0 4px 16px rgb(17 17 26 / 0.05),
+    0 8px 24px rgb(17 17 26 / 0.05),
+    0 16px 56px rgb(17 17 26 / 0.05);
+  /* Light caught on the glass: a diagonal sheen across the face and a bright rim on the edges. */
+  --lg-card-sheen: linear-gradient(135deg, hsl(0 0% 100% / 0.45) 0%, transparent 40%, transparent 66%, hsl(0 0% 100% / 0.2) 100%);
+  --lg-card-rim: linear-gradient(150deg, hsl(0 0% 100% / 0.95), hsl(0 0% 100% / 0.18) 40%, hsl(0 0% 100% / 0.12) 62%, hsl(0 0% 100% / 0.7));
+  /* Clear glass for the dock and the Coach button where the browser refracts (components/ui/GlassRefraction):
+     almost no tint, the edge drawn by a fine inner line and glow. */
+  --lg-clear-frost: hsl(0 0% 100% / 0.5);
+  --lg-clear-shadow:
+    inset 0 0 2px 1px rgb(0 0 0 / 0.15),
+    inset 0 0 10px 4px rgb(0 0 0 / 0.1),
+    0 4px 16px rgb(17 17 26 / 0.05),
+    0 8px 24px rgb(17 17 26 / 0.05),
+    0 16px 56px rgb(17 17 26 / 0.05),
+    inset 0 4px 16px rgb(17 17 26 / 0.05),
+    inset 0 8px 24px rgb(17 17 26 / 0.05),
+    inset 0 16px 56px rgb(17 17 26 / 0.05);
+  --lg-accent-ink: #1563a6;
+  /* Without backdrop-filter the glass turns solid enough to keep text readable. */
+  --lg-card-solid: hsl(0 0% 100% / 0.86);
+
+  /* Liquid Glass - Regular - Large (2:47) — sheets & modals */
+  --lg-large-bg: linear-gradient(180deg, rgba(252, 253, 255, 0.84) 0%, rgba(245, 247, 252, 0.78) 100%);
+  --lg-large-border: rgba(255, 255, 255, 0.86);
+  --lg-large-blur: blur(28px) saturate(185%);
+  --lg-large-shadow:
+    0 12px 44px 0 rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.56);
+
+  /* Scroll Edge Effect tokens (2:73 Soft, 2:55 Hard) */
+  --lg-edge-soft-tint: rgba(246, 248, 253, 0.78);
+  --lg-edge-hard-bg: rgba(246, 248, 253, 0.74);
+  --lg-edge-hard-line: rgba(0, 0, 0, 0.12);
+}
+
+:root[data-theme="dark"] {
+  --lg-small-bg: linear-gradient(180deg, rgba(42, 46, 54, 0.76) 0%, rgba(24, 27, 33, 0.74) 100%);
+  --lg-small-border: rgba(255, 255, 255, 0.14);
+  --lg-small-blur: blur(24px) saturate(180%);
+  --lg-small-shadow:
+    0 10px 40px 0 rgba(0, 0, 0, 0.54),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -0.5px 0 rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+
+  --lg-pill-bg: hsl(0 0% 100% / 0.04);
+  --lg-pill-shadow:
+    inset 0 1px 0 0 hsl(0 0% 100% / 0.32),
+    inset 0 -1px 0 0 hsl(0 0% 100% / 0.06),
+    inset 0 0 0 1px hsl(0 0% 100% / 0.12),
+    inset 0 0 10px 2px hsl(0 0% 100% / 0.06),
+    0 2px 10px rgb(0 0 0 / 0.3);
+  --lg-pill-drag-bg: hsl(0 0% 100% / 0.08);
+  --lg-pill-drag-shadow:
+    inset 0 1.5px 0 0 hsl(0 0% 100% / 0.4),
+    inset 0 -1px 0 0 hsl(0 0% 100% / 0.08),
+    inset 0 0 0 1px hsl(0 0% 100% / 0.18),
+    inset 0 0 12px 3px hsl(0 0% 100% / 0.08),
+    0 6px 20px rgb(0 0 0 / 0.4);
+  --lg-button-bg: hsl(222 18% 22% / 0.5);
+  --lg-button-shadow:
+    inset 0 1px 0 0 hsl(0 0% 100% / 0.14),
+    inset 0 0 0 1px hsl(0 0% 100% / 0.07),
+    0 2px 10px rgb(0 0 0 / 0.3);
+
+  /* Dark glass: a deep blue-grey body with a faint edge. White frost or a bright rim read as a grey wash
+     and a thick outline on a dark page. */
+  --lg-medium-bg: linear-gradient(180deg, hsl(222 18% 18% / 0.48) 0%, hsl(222 18% 12% / 0.48) 100%);
+  --lg-medium-border: transparent;
+  --lg-medium-blur: blur(18px) saturate(150%);
+  --lg-medium-shadow:
+    inset 0 1px 0 0 hsl(0 0% 100% / 0.12),
+    inset 0 -1px 0 0 hsl(0 0% 100% / 0.03),
+    inset 0 0 0 1px hsl(0 0% 100% / 0.06),
+    0 4px 16px rgb(0 0 0 / 0.22),
+    0 8px 24px rgb(0 0 0 / 0.2),
+    0 16px 48px rgb(0 0 0 / 0.18);
+  --lg-card-sheen: linear-gradient(135deg, hsl(0 0% 100% / 0.06) 0%, transparent 38%, transparent 70%, hsl(0 0% 100% / 0.02) 100%);
+  --lg-card-rim: linear-gradient(150deg, hsl(0 0% 100% / 0.2), hsl(0 0% 100% / 0.03) 40%, hsl(0 0% 100% / 0.02) 62%, hsl(0 0% 100% / 0.1));
+  --lg-card-solid: hsl(220 12% 14% / 0.9);
+  --lg-clear-frost: hsl(220 14% 13% / 0.58);
+  --lg-clear-shadow:
+    inset 0 0 1px 1px hsl(0 0% 100% / 0.16),
+    inset 0 0 10px 3px hsl(0 0% 100% / 0.05),
+    0 4px 16px rgb(0 0 0 / 0.2),
+    0 8px 24px rgb(0 0 0 / 0.2),
+    0 16px 56px rgb(0 0 0 / 0.2),
+    inset 0 4px 16px rgb(17 17 26 / 0.05),
+    inset 0 8px 24px rgb(17 17 26 / 0.05),
+    inset 0 16px 56px rgb(17 17 26 / 0.05);
+  --lg-accent-ink: #6fb2ec;
+
+  --lg-large-bg: linear-gradient(180deg, rgba(38, 42, 50, 0.86) 0%, rgba(24, 27, 33, 0.84) 100%);
+  --lg-large-border: rgba(255, 255, 255, 0.14);
+  --lg-large-blur: blur(28px) saturate(175%);
+  --lg-large-shadow:
+    0 16px 48px 0 rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+
+  --lg-edge-soft-tint: rgba(15, 17, 21, 0.82);
+  --lg-edge-hard-bg: rgba(15, 17, 21, 0.78);
+  --lg-edge-hard-line: rgba(255, 255, 255, 0.12);
+}
+
+.hifi-screen, .hifi-theme,
+.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet {
+  --hifi-ink: #424242;
+  --hifi-muted: #727272;
+  --hifi-faint: #acacac;
+  --hifi-card: #fff;
+  --hifi-track: #f9f9f9;
+  --hifi-fill: #cee2fd;
+  /* Selected buttons (Figma "Button" Variante2): brand/primary fill. The label is a deep navy, not
+     the mockup's white, which reads at only ~1.9:1 on this blue. */
+  --hifi-selected: #8dcfe8;
+  --hifi-on-selected: #0b3a5c;
+  --hifi-fill-edge: rgba(15, 62, 133, 0.25);
+  --hifi-well: #fafafa;
+  --hifi-button: #fff;
+  --hifi-shadow: rgba(0, 0, 0, 0.25);
+  --hifi-sans: "Roboto Variable", Roboto, ui-sans-serif, system-ui, sans-serif;
+  --hifi-mono: "Space Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+:root[data-theme="dark"] :is(.hifi-screen, .hifi-theme, .modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet) {
+  --hifi-ink: #ececec;
+  --hifi-muted: #b0b0b0;
+  --hifi-faint: #8a8a8a;
+  --hifi-card: #1c1f24;
+  --hifi-track: #2a2d33;
+  --hifi-fill: #4b78b8;
+  --hifi-selected: #2f6f8f;
+  --hifi-on-selected: #fff;
+  --hifi-fill-edge: rgba(0, 0, 0, 0.4);
+  --hifi-well: #24272d;
+  --hifi-button: #2a2d33;
+  --hifi-shadow: rgba(0, 0, 0, 0.6);
+}
+
+/* ---- Theme for pages without a mockup ----
+   The app's shared classes read these colour variables, so pointing them at the redesign palette
+   restyles cards, inputs, lists and modals without rewriting each page. Home and Workouts get the
+   same mapping for the shared pieces they still use (modals, error cards). */
+:is(.hifi-screen, .hifi-theme, .modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet) {
+  --background: #f6f8fd;
+  --surface: #fff;
+  --surface-raised: #f3f5fa;
+  --well: #fafafa;
+  --line: #e3e6ee;
+  --control: #cfd5e2;
+  --text: #424242;
+  --text-muted: #727272;
+  --text-faint: #acacac;
+  --primary: #1563a6;
+  --on-primary: #fff;
+  --data: #1563a6;
+  --radius-card: 12px;
+}
+:root[data-theme="dark"] :is(.hifi-screen, .hifi-theme, .modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet) {
+  --background: #0f1115;
+  --surface: #1c1f24;
+  --surface-raised: #24272d;
+  --well: #24272d;
+  --line: #2f333a;
+  --control: #444a54;
+  --text: #ececec;
+  --text-muted: #b0b0b0;
+  --text-faint: #8a8a8a;
+  --primary: #6fb2ec;
+  --on-primary: #0f1115;
+  --data: #6fb2ec;
+}
+/* Motion curves and durations used by foundations/motion.css. */
+:root {
+  /* The curve iOS sheets and pushes use: a quick start that settles softly. */
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  /* A light spring for releases: a touch of overshoot, then rest. */
+  --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+:root { --page-slide: 2.5rem; --page-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}

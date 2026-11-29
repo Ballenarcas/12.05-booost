@@ -4,6 +4,7 @@ import { decideTip, fetchCurrentTip, undoTip, type AiTip } from '../../services/
 import { useDialogBehavior } from '../../utils/useDialogBehavior'
 import closeIcon from '../../assets/home/close.svg'
 import { useT } from '../../i18n'
+import { describeError } from '../../utils/errors.js'
 
 const UNDO_WINDOW_MS = 8000
 
@@ -51,7 +52,7 @@ export default function AiTipCard({ onApplied }: { onApplied: () => void }) {
         onApplied()
       }
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : t('tip.errorUpdate'))
+      setNotice(describeError(error, t('tip.errorUpdate')))
     } finally {
       setBusy(false)
     }
@@ -67,7 +68,7 @@ export default function AiTipCard({ onApplied }: { onApplied: () => void }) {
       setUndoTipId(null)
       if (result.applied) onApplied()
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : t('tip.errorUndo'))
+      setNotice(describeError(error, t('tip.errorUndo')))
     } finally {
       setBusy(false)
     }

@@ -4,8 +4,6 @@ import { Link, useLocation } from 'react-router-dom'
 import { requestPasswordReset } from '../services/api'
 import { describeError } from '../utils/errors.js'
 import { useT } from '../i18n'
-import '../styles/onboarding.css'
-import '../styles/login.css'
 
 function ForgotPassword() {
   const t = useT()

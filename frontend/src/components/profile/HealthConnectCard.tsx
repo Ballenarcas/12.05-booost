@@ -5,6 +5,7 @@ import { connectHealthConnect, disconnectHealthConnect, ensureHealthConnectFresh
 import type { HealthConnectStatus } from '../../types/health'
 import { describeError } from '../../utils/errors.js'
 import { locale, t as tr, useT } from '../../i18n'
+import { useDialogBehavior } from '../../utils/useDialogBehavior'
 
 type Notice = { kind: 'success' | 'error'; text: string }
 
@@ -79,6 +80,8 @@ export default function HealthConnectCard({ userId }: { userId: string | undefin
     t('health.disconnected'),
     t('health.errorDisconnect'))
 
+  const connectDialogRef = useDialogBehavior(isConnectOpen, () => setIsConnectOpen(false))
+
   return (
     <section className="section" aria-labelledby="health-connect-heading">
       <h2 className="section-title" id="health-connect-heading">Health Connect</h2>
@@ -147,7 +150,7 @@ export default function HealthConnectCard({ userId }: { userId: string | undefin
 
       {isConnectOpen && (
         <div className="modal-backdrop" onClick={() => setIsConnectOpen(false)}>
-          <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="health-connect-title" onClick={(event) => event.stopPropagation()}>
+          <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="health-connect-title" onClick={(event) => event.stopPropagation()} ref={connectDialogRef} tabIndex={-1}>
             <p className="eyebrow">Health Connect</p>
             <h2 id="health-connect-title">{t('health.allowQuestion')}</h2>
             <p>{t('health.allowBody')}</p>

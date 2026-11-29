@@ -12,7 +12,6 @@ import type { FeedMode, Member } from '../types/social'
 import { describeError } from '../utils/errors.js'
 import { useSocialMe } from '../utils/useSocialMe'
 import { useT } from '../i18n'
-import '../styles/community.css'
 
 function Feed({ mode }: { mode: FeedMode }) {
   const t = useT()

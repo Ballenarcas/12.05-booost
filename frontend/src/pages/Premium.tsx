@@ -11,7 +11,7 @@ import {
 } from '../services/api'
 import type { PremiumPlan } from '../types'
 import { locale, t as tr, useT, type MessageKey } from '../i18n'
-import '../styles/premium.css'
+import { PRIVACY_URL, TERMS_URL } from '../utils/legal'
 
 interface PremiumFeature {
   title: MessageKey
@@ -200,20 +200,14 @@ function Premium() {
       {notice && <p className="premium-notice" role="status">{notice}</p>}
 
       <nav className="premium-links" aria-label={t('premiumPage.info')}>
-        <button
-          type="button"
-          onClick={() => setNotice(t('premiumPage.mockLegal'))}
-        >
-          {t('premiumPage.terms')}
-        </button>
-        <span aria-hidden="true">·</span>
-        <button
-          type="button"
-          onClick={() => setNotice(t('premiumPage.mockLegal'))}
-        >
-          {t('premiumPage.privacy')}
-        </button>
-        <span aria-hidden="true">·</span>
+        {TERMS_URL && <>
+          <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">{t('premiumPage.terms')}</a>
+          <span aria-hidden="true">·</span>
+        </>}
+        {PRIVACY_URL && <>
+          <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">{t('premiumPage.privacy')}</a>
+          <span aria-hidden="true">·</span>
+        </>}
         <button
           type="button"
           onClick={() => setNotice(

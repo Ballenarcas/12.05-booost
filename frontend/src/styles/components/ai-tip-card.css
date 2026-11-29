@@ -1,0 +1,14 @@
+/* AI tip card (Home). */
+
+.ai-tip-body { display: grid; gap: 0.6rem; flex: 1; min-width: 0; }
+.ai-tip-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; opacity: 0.9; }
+.ai-tip-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.ai-tip-btn { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; padding: 0 1rem; border: 1px solid var(--control); border-radius: var(--radius-pill); color: var(--text); background: transparent; cursor: pointer; font-size: 0.875rem; font-weight: 600; transition: transform 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out; }
+.ai-tip-btn:disabled { cursor: not-allowed; opacity: 0.6; }
+.ai-tip-accept { border-color: transparent; color: var(--on-primary); background: var(--primary); }
+.ai-tip-why { margin-left: auto; padding: 0; width: 2.75rem; color: var(--text-muted); }
+@media (max-width: 360px) {
+  .ai-tip-actions { flex-wrap: nowrap; gap: 0.35rem; }
+  .ai-tip-btn { padding: 0 0.8rem; }
+  .ai-tip-why { padding: 0; }
+}

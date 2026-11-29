@@ -34,7 +34,6 @@ import {
   formatWorkoutCount,
 } from '../utils/workoutStatistics'
 import { locale, t as tr, useT, valueLabel } from '../i18n'
-import '../styles/workout-statistics.css'
 
 type StatsTab = 'workouts' | 'meals'
 

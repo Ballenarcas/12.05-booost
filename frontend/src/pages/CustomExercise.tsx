@@ -13,11 +13,14 @@ import {
 } from '../services/api'
 import { useDialogBehavior } from '../utils/useDialogBehavior'
 import { useT, valueLabel } from '../i18n'
+import { describeError } from '../utils/errors.js'
+import { useGoBack } from '../utils/usePageNavigate'
 
 export default function CustomExercise() {
   const t = useT()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const goBack = useGoBack('/workouts')
   const user = getCurrentUser()
   const isPremium = isPremiumActive(user)
   const isEditing = Boolean(id)
@@ -67,7 +70,7 @@ export default function CustomExercise() {
     return (
       <div className="screen hifi-theme">
         <header className="active-workout-header">
-          <button className="icon-button" type="button" onClick={() => navigate(-1)} aria-label={t('common.back')}>
+          <button className="icon-button" type="button" onClick={() => goBack()} aria-label={t('common.back')}>
             <ChevronLeft size={22} />
           </button>
           <div className="workout-title">
@@ -87,7 +90,7 @@ export default function CustomExercise() {
             <button className="primary-button" type="button" onClick={() => navigate('/premium')}>
               {t('aw.upgrade')}
             </button>
-            <button className="secondary-action" type="button" onClick={() => navigate(-1)}>
+            <button className="secondary-action" type="button" onClick={() => goBack()}>
               {t('custom.goBack')}
             </button>
           </div>
@@ -137,9 +140,9 @@ export default function CustomExercise() {
         await createCustomExercise(user.id, payload)
       }
       sessionStorage.setItem('booost_reopen_exercise_modal', 'true')
-      navigate(-1)
+      goBack()
     } catch (err: unknown) {
-      setError(err instanceof Error && err.message ? err.message : t('custom.errorSave'))
+      setError(describeError(err, t('custom.errorSave')))
       setIsSaving(false)
     }
   }
@@ -150,9 +153,9 @@ export default function CustomExercise() {
     try {
       await deleteCustomExercise(user.id, id)
       sessionStorage.setItem('booost_reopen_exercise_modal', 'true')
-      navigate(-1)
+      goBack()
     } catch (err: unknown) {
-      setError(err instanceof Error && err.message ? err.message : t('custom.errorDelete'))
+      setError(describeError(err, t('custom.errorDelete')))
       setIsSaving(false)
       setShowDeleteModal(false)
     }
@@ -170,7 +173,7 @@ export default function CustomExercise() {
           type="button"
           onClick={() => {
             sessionStorage.setItem('booost_reopen_exercise_modal', 'true')
-            navigate(-1)
+            goBack()
           }}
           aria-label={t('common.back')}
         >

@@ -1,5 +1,4 @@
 import { useId, type ReactNode } from 'react'
-import '../../styles/intake-card.css'
 import { percent } from '../../utils/percent'
 import { locale, useT } from '../../i18n'
 import CountUp from '../ui/CountUp'

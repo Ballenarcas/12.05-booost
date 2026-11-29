@@ -11,9 +11,8 @@ import {
   type OvertrainingAlertStatus,
 } from '../services/api'
 import { describeError } from '../utils/errors.js'
-import { usePageNavigate } from '../utils/usePageNavigate'
+import { usePageNavigate, useGoBack } from '../utils/usePageNavigate'
 import { t as tr, useT, valueLabel } from '../i18n'
-import '../styles/overtraining.css'
 
 function MuscleBodyMap({ muscles }: { muscles: Array<{ muscle_group: string; status: 'ok' | 'watch' | 'high' }> }) {
   const toneFor = (targets: string[]): string => {
@@ -72,6 +71,7 @@ function ReadinessGauge({ score, risk }: { score: number; risk: 'none' | 'modera
 export default function OvertrainingAlerts() {
   const t = useT()
   const navigate = usePageNavigate()
+  const goBack = useGoBack('/workouts')
   const userId = getCurrentUser()?.id
 
   const [status, setStatus] = useState<OvertrainingAlertStatus | null>(() => getSavedOvertrainingAlerts(userId))
@@ -123,10 +123,6 @@ export default function OvertrainingAlerts() {
     }
   }
 
-  const goBack = () => {
-    if (window.history.length > 1) navigate(-1)
-    else navigate('/workouts')
-  }
 
   if (loading) {
     return (

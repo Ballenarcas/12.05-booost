@@ -18,7 +18,6 @@ import { describeError } from '../utils/errors.js'
 import { usePageNavigate } from '../utils/usePageNavigate'
 import { useSocialMe } from '../utils/useSocialMe'
 import { useT, type MessageKey } from '../i18n'
-import '../styles/community.css'
 
 type Tab = 'followers' | 'following' | 'requests' | 'blocked'
 type Action = { label: MessageKey; primary?: boolean; run: (id: string) => Promise<void> }

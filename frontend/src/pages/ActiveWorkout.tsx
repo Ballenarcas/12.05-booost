@@ -28,7 +28,6 @@ import WheelPickerSheet, { type WheelOption } from '../components/workout/WheelP
 import RpeSheet from '../components/workout/RpeSheet'
 import backIcon from '../assets/scan/back.svg'
 import { locale, t as tr, useT, type MessageKey } from '../i18n'
-import '../styles/active-workout.css'
 
 const EXTREME_WEIGHT_WARNING_KG = 600
 const DEFAULT_REST_SECONDS = 90
@@ -1072,7 +1071,7 @@ function ActiveWorkout() {
       setAdjustmentUndo(null)
       setAiAdjustment({ status: 'ready', suggestions: result.suggestions, applied: [] })
     } catch (error) {
-      setAiAdjustment({ status: 'error', message: error instanceof Error ? error.message : t('aw.errorAdjust') })
+      setAiAdjustment({ status: 'error', message: describeError(error, t('aw.errorAdjust')) })
     }
   }
 
@@ -1106,7 +1105,7 @@ function ActiveWorkout() {
       }
       setWarmup({
         status: 'error',
-        message: error instanceof Error ? error.message : t('aw.errorWarmup'),
+        message: describeError(error, t('aw.errorWarmup')),
       })
     }
   }
