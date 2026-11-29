@@ -1,23 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { usePageNavigate } from '../utils/usePageNavigate'
-import { AlertCircle, ArrowLeft, CheckCircle2, ChevronRight, Loader2, LogOut, Minus, Plus, Settings } from 'lucide-react'
+import { AlertCircle, ArrowLeft, CheckCircle2, ChevronRight, ExternalLink, Loader2, LogOut, Minus, Plus, Settings, Trash2 } from 'lucide-react'
 import {
   cancelPremium,
   clearSession,
+  deleteAccount,
+  fetchBodyMeasurements,
   fetchWorkoutStatistics,
   getCurrentUser,
+  getSavedBodyMeasurements,
   getSavedWorkoutStatistics,
   isPremiumActive,
   updateUserSettings,
 } from '../services/api'
 import { describeError } from '../utils/errors.js'
+import { PRIVACY_URL, TERMS_URL } from '../utils/legal'
 import { MAX_BODY_WEIGHT_KG, MIN_BODY_WEIGHT_KG } from '../utils/bodyLimits'
 import { useDialogBehavior } from '../utils/useDialogBehavior'
 import { applyTheme, getTheme } from '../utils/theme'
 import type { WorkoutStatistics } from '../types/workout'
 import { formatWorkoutCount } from '../utils/workoutStatistics'
-import { BODY_COMPOSITION_PREVIEW } from '../data/profileMockups'
+import { TAPE_FIELDS, type BodyMeasurement } from '../types/body'
+import { changeOverDays, dateFromKey, filledCount, latestReading } from '../utils/bodyMeasurements'
 import { CommunitySettings, FriendsCard, ProfilePhoto } from '../components/community/ProfileCommunity'
 import { useSocialMe } from '../utils/useSocialMe'
 import LiquidToggle from '../components/ui/LiquidToggle'
@@ -28,7 +33,6 @@ import { useAppMode } from '../utils/useAppMode'
 import AppModeCard from '../components/profile/AppModeCard'
 import HealthConnectCard from '../components/profile/HealthConnectCard'
 import MuscleFocusCard from '../components/profile/MuscleFocusCard'
-import '../styles/profile.css'
 
 type Notice = { kind: 'success' | 'error'; text: string }
 
@@ -86,8 +90,23 @@ function Profile() {
     user?.id ? getSavedWorkoutStatistics(user.id, '3M') : null
   ))
 
+  const [bodyEntries, setBodyEntries] = useState<BodyMeasurement[] | null>(() => (
+    user?.id ? getSavedBodyMeasurements(user.id) : null
+  ))
+
   const cancelDialogRef = useDialogBehavior(isCancelOpen, () => setIsCancelOpen(false))
   const logoutDialogRef = useDialogBehavior(isLogoutOpen, () => setIsLogoutOpen(false))
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const [deletePassword, setDeletePassword] = useState('')
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const closeDelete = () => {
+    if (isDeleting) return
+    setIsDeleteOpen(false)
+    setDeletePassword('')
+    setDeleteError(null)
+  }
+  const deleteDialogRef = useDialogBehavior(isDeleteOpen, closeDelete)
   const subscriptionSectionRef = useRef<HTMLElement | null>(null)
   const heightInputRef = useRef<HTMLInputElement | null>(null)
   const weightInputRef = useRef<HTMLInputElement | null>(null)
@@ -107,6 +126,16 @@ function Profile() {
       .catch(() => undefined)
     return () => controller.abort()
   }, [user?.id, workoutsEnabled])
+
+  useEffect(() => {
+    if (!user?.id) return
+    let active = true
+    // The tiles keep the last saved copy when this fails; the measurements page reports errors.
+    fetchBodyMeasurements(user.id)
+      .then((entries) => { if (active) setBodyEntries(entries) })
+      .catch(() => undefined)
+    return () => { active = false }
+  }, [user?.id])
 
   useEffect(() => {
     if (!isEditingWeight) return
@@ -255,6 +284,19 @@ function Profile() {
     else subscriptionSectionRef.current?.scrollIntoView({ block: 'start' })
   }, [settingsOpen])
 
+  const confirmDeleteAccount = async () => {
+    if (!deletePassword || isDeleting) return
+    setIsDeleting(true)
+    setDeleteError(null)
+    try {
+      await deleteAccount(deletePassword)
+      navigate('/welcome', { replace: true })
+    } catch (error) {
+      setDeleteError(describeError(error, t('profile.errorDelete')))
+      setIsDeleting(false)
+    }
+  }
+
   const confirmLogout = () => {
     clearSession()
     setIsLogoutOpen(false)
@@ -270,6 +312,28 @@ function Profile() {
   const weightParts = splitWeight(weight)
   const timeSplit = formatProgressHours(workoutStats?.total_duration_seconds ?? 0)
   const totalWorkoutsLabel = formatWorkoutCount(workoutStats?.total_workouts ?? 0)
+  const decimal = (value: number) => value.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  // The change over the same 3 months as the other tiles; one check-in alone shows its value.
+  const compositionTile = (field: 'muscle_mass_pct' | 'body_fat_pct') => {
+    const entries = bodyEntries ?? []
+    const change = changeOverDays(entries, field, 90)
+    if (change !== null) {
+      return { value: `${change > 0 ? '+' : change < 0 ? '−' : '±'}${decimal(Math.abs(change))}`, unit: t('body.pointsUnit') }
+    }
+    const latest = latestReading(entries, field)
+    return latest ? { value: decimal(latest.value), unit: '%' } : null
+  }
+  const muscleTile = compositionTile('muscle_mass_pct')
+  const fatTile = compositionTile('body_fat_pct')
+  const lastCheckin = bodyEntries?.[0] ?? null
+  const lastCheckinTape = lastCheckin ? filledCount(lastCheckin, TAPE_FIELDS) : 0
+  const lastCheckinSummary = lastCheckin
+    ? [
+        lastCheckin.weight_kg !== null ? `${decimal(lastCheckin.weight_kg)} kg` : null,
+        lastCheckin.body_fat_pct !== null ? t('body.fatShort', { value: decimal(lastCheckin.body_fat_pct) }) : null,
+        lastCheckin.waist_cm !== null ? `${t('tape.waist')} ${decimal(lastCheckin.waist_cm)} cm` : null,
+      ].filter(Boolean).join(' · ')
+    : ''
 
   return (
     <div className="screen hifi-screen hifi-theme profile-screen">
@@ -433,32 +497,32 @@ function Profile() {
           <button
             type="button"
             className="profile-stat-tile"
-            aria-label={t('profile.muscleAria', { value: BODY_COMPOSITION_PREVIEW.muscleDeltaPct })}
+            aria-label={muscleTile ? t('profile.muscleAria', { value: `${muscleTile.value} ${muscleTile.unit}` }) : `${t('profile.muscle')}: ${t('profile.noData')}`}
             onClick={() => navigate('/profile/body-measurements')}
           >
             <span className="profile-stat-top">
               <span className="profile-stat-label">{t('profile.muscle')}</span>
-              <span className="profile-soon-tag">{t('common.soon')}</span>
+              {!muscleTile && <span className="profile-soon-tag">{t('profile.noData')}</span>}
             </span>
             <p className="profile-stat-val">
-              +{BODY_COMPOSITION_PREVIEW.muscleDeltaPct}
-              <small>%</small>
+              {muscleTile?.value ?? '–'}
+              {muscleTile && <small>{muscleTile.unit}</small>}
             </p>
           </button>
 
           <button
             type="button"
             className="profile-stat-tile"
-            aria-label={t('profile.fatAria', { value: BODY_COMPOSITION_PREVIEW.fatDeltaPct })}
+            aria-label={fatTile ? t('profile.fatAria', { value: `${fatTile.value} ${fatTile.unit}` }) : `${t('profile.fat')}: ${t('profile.noData')}`}
             onClick={() => navigate('/profile/body-measurements')}
           >
             <span className="profile-stat-top">
               <span className="profile-stat-label">{t('profile.fat')}</span>
-              <span className="profile-soon-tag">{t('common.soon')}</span>
+              {!fatTile && <span className="profile-soon-tag">{t('profile.noData')}</span>}
             </span>
             <p className="profile-stat-val">
-              {BODY_COMPOSITION_PREVIEW.fatDeltaPct}
-              <small>%</small>
+              {fatTile?.value ?? '–'}
+              {fatTile && <small>{fatTile.unit}</small>}
             </p>
           </button>
 
@@ -493,16 +557,22 @@ function Profile() {
         <div className="profile-preview-card">
           <div className="profile-section-head">
             <span className="hifi-card-label">{t('profile.bodyMeasurements')}</span>
-            <span className="profile-soon-tag">{t('common.comingSoon')}</span>
           </div>
           <div className="profile-preview-foot">
-            <p className="hifi-muted">{t('profile.bodyMeasurementsCopy')}</p>
+            <p className="hifi-muted">
+              {lastCheckin
+                ? t('profile.bodyLastCheckin', {
+                    date: dateFromKey(lastCheckin.measured_on).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }),
+                    summary: lastCheckinSummary || (lastCheckinTape === 1 ? t('body.tapeCountOne') : t('body.tapeCount', { count: lastCheckinTape })),
+                  })
+                : t('profile.bodyMeasurementsCopy')}
+            </p>
             <button
               type="button"
               className="hifi-pill"
               onClick={() => navigate('/profile/body-measurements')}
             >
-              {t('common.preview')}
+              {lastCheckin ? t('profile.bodyOpen') : t('profile.noData')}
             </button>
           </div>
         </div>
@@ -647,9 +717,25 @@ function Profile() {
               <span className="settings-label">{t('profile.faq')}</span>
               <ChevronRight size={18} aria-hidden="true" />
             </button>
+            {TERMS_URL && (
+              <a href={TERMS_URL} target="_blank" rel="noopener noreferrer" className="profile-row-button">
+                <span className="settings-label">{t('premiumPage.terms')}</span>
+                <ExternalLink size={17} aria-hidden="true" />
+              </a>
+            )}
+            {PRIVACY_URL && (
+              <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="profile-row-button">
+                <span className="settings-label">{t('premiumPage.privacy')}</span>
+                <ExternalLink size={17} aria-hidden="true" />
+              </a>
+            )}
             <button type="button" onClick={() => setIsLogoutOpen(true)} className="profile-row-button is-danger">
               <LogOut size={17} aria-hidden="true" />
               {t('profile.logOut')}
+            </button>
+            <button type="button" onClick={() => setIsDeleteOpen(true)} className="profile-row-button is-danger">
+              <Trash2 size={17} aria-hidden="true" />
+              {t('profile.deleteAccount')}
             </button>
           </div>
         </section>
@@ -670,6 +756,45 @@ function Profile() {
                 {isCancelling ? t('profile.cancelling') : t('profile.cancelPremium')}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {isDeleteOpen && (
+        <div className="modal-backdrop">
+          <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="delete-account-title" tabIndex={-1} ref={deleteDialogRef}>
+            <p className="eyebrow">{t('profile.account')}</p>
+            <h2 id="delete-account-title">{t('profile.deleteQuestion')}</h2>
+            <p>{t('profile.deleteBody')}</p>
+            {isPremium && <p>{t('profile.deletePremium')}</p>}
+            <form
+              onSubmit={(event) => {
+                event.preventDefault()
+                void confirmDeleteAccount()
+              }}
+            >
+              <div className="workout-name-field">
+                <label htmlFor="delete-account-password">{t('profile.deletePassword')}</label>
+                <input
+                  id="delete-account-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={deletePassword}
+                  disabled={isDeleting}
+                  onChange={(event) => setDeletePassword(event.target.value)}
+                />
+              </div>
+              {deleteError && <p className="form-error" role="alert">{deleteError}</p>}
+              <div className="modal-actions">
+                <button className="secondary-action" type="button" disabled={isDeleting} onClick={closeDelete}>
+                  {t('profile.deleteKeep')}
+                </button>
+                <button className="danger-action" type="submit" disabled={isDeleting || !deletePassword}>
+                  {isDeleting && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+                  {isDeleting ? t('profile.deleting') : t('profile.deleteConfirm')}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

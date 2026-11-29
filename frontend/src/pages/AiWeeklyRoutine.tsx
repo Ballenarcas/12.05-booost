@@ -19,7 +19,6 @@ import type {
 import { describeError } from '../utils/errors.js'
 import { usePageNavigate } from '../utils/usePageNavigate'
 import { useT, type MessageKey } from '../i18n'
-import '../styles/ai-weekly-routine.css'
 
 const WEEKDAYS: Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 const DURATIONS = [30, 45, 60, 75, 90] as const

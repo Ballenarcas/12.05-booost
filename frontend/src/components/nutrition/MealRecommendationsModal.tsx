@@ -9,6 +9,8 @@ import {
 } from '../../services/api';
 import { locale, useT, valueLabel } from '../../i18n';
 import type { MealRecommendation, MealRecommendations } from '../../services/api';
+import { describeError } from '../../utils/errors.js';
+import { useDialogBehavior } from '../../utils/useDialogBehavior';
 
 
 interface MealRecommendationsModalProps {
@@ -34,7 +36,7 @@ export default function MealRecommendationsModal({ onClose, onAdded, onPremiumRe
 
   const handle = (err: unknown, fallback: string) => {
     if (err instanceof PremiumRequiredError) onPremiumRequired();
-    else setError(err instanceof Error ? err.message : fallback);
+    else setError(describeError(err, fallback));
   };
 
   useEffect(() => {
@@ -103,9 +105,11 @@ export default function MealRecommendationsModal({ onClose, onAdded, onPremiumRe
     }
   };
 
+  const dialogRef = useDialogBehavior(true, () => { if (!busy) onClose(); });
+
   return (
     <div className="modal-backdrop" onClick={() => !busy && onClose()}>
-      <div className="modal-dialog" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="suggestions-title">
+      <div className="modal-dialog" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="suggestions-title" ref={dialogRef} tabIndex={-1}>
         <div className="modal-header">
           <div>
             <h2 id="suggestions-title" className="modal-title">{t('meals.suggested')}</h2>

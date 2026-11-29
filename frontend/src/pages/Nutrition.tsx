@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { AlertTriangle, ChefHat, ChevronDown, ChevronLeft, ChevronRight, Heart, Loader2, Plus, Scale, Search, Trash2, X } from 'lucide-react';
 import Collapse from '../components/ui/Collapse';
 import { usePageNavigate } from '../utils/usePageNavigate';
@@ -25,8 +26,8 @@ import { sameDay } from '../utils/monthGrid';
 import type { FavoriteMeal, FoodSearchItem, MealIngredient, MealLogItem } from '../services/api';
 import HydrationSummary from '../components/home/HydrationSummary';
 import { locale, useT, valueLabel } from '../i18n';
-import '../styles/log-meals.css';
-import '../styles/meals.css';
+import { describeError } from '../utils/errors.js'
+import { useDialogBehavior } from '../utils/useDialogBehavior'
 
 // Names match ignoring case, like the server's unique rule.
 const favoriteKey = (mealType: string, name: string) => `${mealType}|${name.trim().toLowerCase()}`;
@@ -58,6 +59,19 @@ type HighQuantityWarning =
 
 const MAX_DAYS_BACK = 7;
 
+/** A YYYY-MM-DD day from today back to MAX_DAYS_BACK, at noon; anything else is null. */
+function dateFromInput(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12);
+  const today = new Date();
+  today.setHours(23, 59, 59, 999);
+  const oldest = new Date();
+  oldest.setHours(0, 0, 0, 0);
+  oldest.setDate(oldest.getDate() - MAX_DAYS_BACK);
+  return date >= oldest && date <= today ? date : null;
+}
+
 /** YYYY-MM-DD in the phone's own time zone. */
 function toInputDate(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -66,9 +80,14 @@ function toInputDate(date: Date): string {
 export default function Nutrition() {
   const t = useT();
   const navigate = usePageNavigate();
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const location = useLocation();
+  // Back from logging a meal for a past day, the list opens on that day.
+  const [selectedDate, setSelectedDate] = useState<Date>(() => {
+    const day = (location.state as { date?: unknown } | null)?.date;
+    return typeof day === 'string' ? dateFromInput(day) ?? new Date() : new Date();
+  });
   // Start from the copy saved earlier in this visit, so the card and list show at once.
-  const [cachedToday] = useState(() => getSavedDayNutrition(getCurrentUser()?.id ?? '', toInputDate(new Date())));
+  const [cachedToday] = useState(() => getSavedDayNutrition(getCurrentUser()?.id ?? '', toInputDate(selectedDate)));
   const [meals, setMeals] = useState<MealLogItem[]>(cachedToday?.meals ?? []);
   const [targets, setTargets] = useState<Pick<TodayNutritionData, 'daily_goal' | 'target_proteins_g' | 'target_carbs_g' | 'target_fats_g'> | null>(cachedToday);
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
@@ -122,7 +141,7 @@ export default function Nutrition() {
   useEffect(() => {
     fetchFavoriteMeals()
       .then(setFavorites)
-      .catch((error: unknown) => setFavoritesError(error instanceof Error ? error.message : t('meals.errorFavorites')))
+      .catch((error: unknown) => setFavoritesError(describeError(error, t('meals.errorFavorites'))))
       .finally(() => setIsLoadingFavorites(false));
   }, [t]);
 
@@ -162,7 +181,7 @@ export default function Nutrition() {
       setFavorites((current) => (existing
         ? [existing, ...current.filter((favorite) => favorite.id !== existing.id)]
         : current.filter((favorite) => favorite.id !== pendingId)));
-      setFavoriteNotice(error instanceof Error ? error.message : t('meals.errorFavoriteUpdate'));
+      setFavoriteNotice(describeError(error, t('meals.errorFavoriteUpdate')));
     } finally {
       setHeartBusyId(null);
     }
@@ -259,7 +278,7 @@ export default function Nutrition() {
           if (isCurrent) setFoodSuggestions(items);
         })
         .catch((error: unknown) => {
-          if (isCurrent) setEditError(error instanceof Error ? error.message : t('meals.errorSearch'));
+          if (isCurrent) setEditError(describeError(error, t('meals.errorSearch')));
         })
         .finally(() => {
           if (isCurrent) setIsSearchingFoods(false);
@@ -447,7 +466,7 @@ export default function Nutrition() {
       setMeals((current) => current.map((meal) => meal.id === updatedMeal.id ? updatedMeal : meal));
       setEditingMeal(null);
     } catch (error) {
-      setEditError(error instanceof Error ? error.message : t('meals.errorUpdate'));
+      setEditError(describeError(error, t('meals.errorUpdate')));
     } finally {
       setIsSavingEdit(false);
     }
@@ -467,11 +486,15 @@ export default function Nutrition() {
       setMeals((current) => current.filter((meal) => meal.id !== deletingMeal.id));
       setDeletingMeal(null);
     } catch (error) {
-      setDeleteError(error instanceof Error ? error.message : t('meals.errorRemove'));
+      setDeleteError(describeError(error, t('meals.errorRemove')));
     } finally {
       setIsDeletingMeal(false);
     }
   };
+
+  // The quantity warning sits on top of the editor and handles its own Escape.
+  const editDialogRef = useDialogBehavior(Boolean(editingMeal), () => { if (!isSavingEdit && !highQuantityWarning) closeEditor(); });
+  const deleteDialogRef = useDialogBehavior(Boolean(deletingMeal), () => { if (!isDeletingMeal) { setDeletingMeal(null); setDeleteError(null); } });
 
   return (
     <div
@@ -494,7 +517,14 @@ export default function Nutrition() {
     >
       <header className="hifi-page-header">
         <h1 className="hifi-page-title">{t('meals.title')}</h1>
-        <button className="hifi-pill" type="button" onClick={() => navigate('/log-meals')}>{t('meals.addMeal')}</button>
+        <button
+          className="hifi-pill"
+          type="button"
+          // A past day being viewed is the day the new meal is logged to.
+          onClick={() => navigate('/log-meals', sameDay(selectedDate, today) ? {} : { state: { date: toInputDate(selectedDate) } })}
+        >
+          {t('meals.addMeal')}
+        </button>
       </header>
 
       <nav className="meal-day-nav" aria-label={t('meals.day')}>
@@ -623,7 +653,7 @@ export default function Nutrition() {
 
       {editingMeal && (
         <div className="modal-backdrop" onClick={() => !isSavingEdit && closeEditor()}>
-          <div className="modal-dialog" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="edit-meal-title">
+          <div className="modal-dialog" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="edit-meal-title" ref={editDialogRef} tabIndex={-1}>
             <div className="modal-header">
               <div>
                 <h2 id="edit-meal-title" className="modal-title">{editingFavoriteId ? t('meals.editFavorite') : t('meals.editMeal')}</h2>
@@ -815,7 +845,7 @@ export default function Nutrition() {
 
       {deletingMeal && (
         <div className="modal-backdrop">
-          <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="delete-meal-title">
+          <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="delete-meal-title" ref={deleteDialogRef} tabIndex={-1}>
             <h2 id="delete-meal-title">{t('workouts.deleteQuestion', { name: deletingMeal.meal_name })}</h2>
             <p>{t('meals.deleteBody')}</p>
             {deleteError && <p className="form-error" role="alert">{deleteError}</p>}

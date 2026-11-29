@@ -37,6 +37,10 @@ class UserOnboardingResponse(BaseModel):
     token_expires_at: datetime
 
 
+class AccountDeleteRequest(BaseModel):
+    password: str = Field(..., min_length=1, max_length=1024, description="Current password, to confirm the deletion")
+
+
 class UserLoginRequest(BaseModel):
     email: str = Field(
         ...,

@@ -128,6 +128,21 @@ _ERROR_EXACT_ES: dict[str, str] = {
     "This drink entry no longer exists.": "Este registro de bebida ya no existe.",
     "Could not remove this drink.": "No se pudo eliminar esta bebida.",
     "Hydration entry not found": "Registro de hidratación no encontrado.",
+    # Account deletion
+    "The password is incorrect.": "La contraseña no es correcta.",
+    "Your account can't be deleted right now. Try again later.": "Ahora mismo no se puede eliminar tu cuenta. Inténtalo más tarde.",
+    "Could not delete your account. Try again.": "No se pudo eliminar tu cuenta. Inténtalo de nuevo.",
+    # Body measurements
+    "Body measurements can't be loaded right now.": "No se pueden cargar las medidas corporales en este momento.",
+    "Could not load your body measurements.": "No se pudieron cargar tus medidas corporales.",
+    "Body measurements can't be saved right now.": "No se pueden guardar las medidas corporales en este momento.",
+    "Could not save your measurements.": "No se pudieron guardar tus medidas.",
+    "Body measurements can't be updated right now.": "No se pueden actualizar las medidas corporales en este momento.",
+    "This check-in no longer exists.": "Este registro ya no existe.",
+    "Could not delete this check-in.": "No se pudo eliminar este registro.",
+    "Enter at least one measurement.": "Introduce al menos una medida.",
+    "A check-in can't be dated in the future.": "Un registro no puede tener fecha futura.",
+    "This date is too far in the past.": "Esa fecha es demasiado antigua.",
     # Nutrition & Meal scan & Recommendations
     "Could not search foods right now.": "No se pueden buscar alimentos en este momento.",
     "Could not load today's nutrition.": "No se pudo cargar la nutrición de hoy.",

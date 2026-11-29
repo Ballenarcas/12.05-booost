@@ -2,7 +2,6 @@ import { Apple, Check, Dumbbell, Layers } from 'lucide-react'
 import { useId, type ComponentType } from 'react'
 import { useT, type MessageKey } from '../../i18n'
 import type { AppMode } from '../../types'
-import '../../styles/app-mode.css'
 
 interface ModeOption {
   value: AppMode

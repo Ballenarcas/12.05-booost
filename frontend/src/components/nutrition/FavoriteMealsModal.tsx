@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, Heart, Loader2, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import type { FavoriteMeal } from '../../services/api';
 import { locale, useT, valueLabel } from '../../i18n';
+import { describeError } from '../../utils/errors.js';
+import { useDialogBehavior } from '../../utils/useDialogBehavior';
 
 // The Meals page only lets you browse a week back, so logging further back would hide the meal.
 const MAX_DAYS_BACK = 7;
@@ -38,6 +40,8 @@ export default function FavoriteMealsModal({ favorites, isLoading, loadError, on
   const [pastDate, setPastDate] = useState(() => toInputDate(daysAgo(1)));
   const [pastTime, setPastTime] = useState('12:00');
   const [busyId, setBusyId] = useState<string | null>(null);
+  // The first tap on the bin asks; the second deletes.
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   // "Now" for validating a past time in render; confirmLog checks against the real clock again.
   const [openedAt, setOpenedAt] = useState(() => Date.now());
@@ -72,27 +76,35 @@ export default function FavoriteMealsModal({ favorites, isLoading, loadError, on
       await onLog(logging, day === 'today' ? null : pastInstant);
       setLogging(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('fav.errorLog'));
+      setError(describeError(err, t('fav.errorLog')));
     } finally {
       setBusyId(null);
     }
   };
 
   const remove = async (favorite: FavoriteMeal) => {
+    if (confirmingId !== favorite.id) {
+      setConfirmingId(favorite.id);
+      return;
+    }
+    setConfirmingId(null);
     setBusyId(favorite.id);
     setError(null);
     try {
       await onDelete(favorite);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('fav.errorRemove'));
+      setError(describeError(err, t('fav.errorRemove')));
     } finally {
       setBusyId(null);
     }
   };
 
+  // Escape closes it like the backdrop, but never in the middle of a save.
+  const dialogRef = useDialogBehavior(true, () => { if (!busyId) onClose(); });
+
   return (
     <div className="modal-backdrop" onClick={() => !busyId && onClose()}>
-      <div className="modal-dialog" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="favorites-title">
+      <div className="modal-dialog" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="favorites-title" ref={dialogRef} tabIndex={-1}>
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             {logging && (
@@ -229,8 +241,17 @@ export default function FavoriteMealsModal({ favorites, isLoading, loadError, on
                     <button type="button" style={iconButton} onClick={() => onEdit(favorite)} disabled={!!busyId} aria-label={t('fav.editAria', { name: favorite.name })}>
                       <Pencil size={17} />
                     </button>
-                    <button type="button" style={{ ...iconButton, color: 'var(--negative)' }} onClick={() => remove(favorite)} disabled={!!busyId} aria-label={t('meals.unfavorite', { name: favorite.name })}>
-                      {busyId === favorite.id ? <Loader2 size={17} className="animate-spin" /> : <Trash2 size={17} />}
+                    <button
+                      type="button"
+                      style={{ ...iconButton, minWidth: '44px', minHeight: '44px', alignItems: 'center', justifyContent: 'center', color: 'var(--negative)', fontWeight: 700, fontSize: '13px' }}
+                      onClick={() => remove(favorite)}
+                      onBlur={() => { if (confirmingId === favorite.id) setConfirmingId(null); }}
+                      disabled={!!busyId}
+                      aria-label={confirmingId === favorite.id ? undefined : t('meals.unfavorite', { name: favorite.name })}
+                    >
+                      {busyId === favorite.id
+                        ? <Loader2 size={17} className="animate-spin" aria-hidden="true" />
+                        : confirmingId === favorite.id ? t('common.deleteQuestion') : <Trash2 size={17} aria-hidden="true" />}
                     </button>
                     <button
                       type="button"

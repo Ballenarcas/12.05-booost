@@ -3,7 +3,6 @@ import IntakeCard from '../components/nutrition/IntakeCard'
 import WorkoutPhoto from '../components/workout/WorkoutPhoto'
 import LanguageSwitch from '../components/ui/LanguageSwitch'
 import { useT } from '../i18n'
-import '../styles/welcome.css'
 
 function Welcome() {
   const t = useT()

@@ -1,0 +1,113 @@
+.ai-banner { display: flex; gap: 0.7rem; padding: 1rem; background: var(--surface); }
+.ai-banner > svg { flex: 0 0 auto; margin-top: 0.1rem; color: var(--text-muted); }
+.ai-banner p { margin: 0; color: var(--text); font-size: 0.9375rem; line-height: 1.45; }
+.activity-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+.activity-stat { display: grid; gap: 0.2rem; padding: 0.8rem; border: 1px solid var(--line); border-radius: 0.8rem; background: var(--surface-raised); }
+.activity-stat span { color: var(--text-muted); font-size: 0.7rem; }
+.activity-stat strong { font-size: 1.25rem; line-height: 1.1; }
+.activity-note { margin: 0; color: var(--text-muted); font-size: 0.75rem; line-height: 1.5; }
+.activity-empty { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; }
+.activity-empty h3 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.activity-empty p { margin: 0; color: var(--text-muted); font-size: 0.76rem; line-height: 1.45; }
+.activity-empty .secondary-action { min-height: 2.5rem; white-space: nowrap; }
+@media (max-width: 360px) {
+  .activity-empty { grid-template-columns: 1fr; }
+}
+.home-header-actions { display: flex; flex: 0 0 auto; flex-direction: column; align-items: flex-end; gap: 0.4rem; }
+.training-card { padding: 1rem; }
+.training-card h3 { margin: 0; font-size: 1.125rem; font-weight: 600; }
+.scheduled-training-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.scheduled-exercises { display: grid; margin: 0.6rem 0 0; padding: 0; list-style: none; font-size: 0.875rem; }
+.scheduled-exercises li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.5rem; border-top: 1px solid var(--line); }
+.scheduled-exercises li > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scheduled-exercise-sets { flex: 0 0 auto; color: var(--text-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.ai-adjusted-badge { display: inline-flex; flex: none; align-items: center; min-height: 1.35rem; padding: 0 0.45rem; border-radius: var(--radius-chip); color: var(--text-muted); background: var(--surface-raised); font-size: 0.8rem; font-weight: 500; white-space: nowrap; }
+.training-reasoning { margin: 0.7rem 0 0; color: var(--text-muted); font-size: 0.8125rem; line-height: 1.45; }
+.training-meta { margin: 0.15rem 0 0; color: var(--text-muted); font-size: 0.8125rem; }
+.home-routines-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.home-routines-heading .section-title { margin-bottom: 0.75rem; }
+.home-routines-link { display: inline-flex; align-items: center; gap: 0.25rem; margin-bottom: 0.75rem; padding: 0.25rem 0; border: 0; color: var(--green); background: transparent; cursor: pointer; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.home-routines-carousel { display: flex; gap: 0.75rem; overflow-x: auto; overscroll-behavior-inline: contain; padding: 0.1rem 0.85rem 0.65rem 0; scroll-padding-inline: 0.1rem; scroll-snap-type: x mandatory; scrollbar-color: var(--control) transparent; scrollbar-width: thin; }
+.home-routine-card { display: flex; min-width: 0; min-height: 15rem; flex: 0 0 88%; flex-direction: column; padding: 1rem; scroll-snap-align: start; }
+.home-routine-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+.home-routine-card-heading h3 { margin: 0; overflow-wrap: anywhere; font-size: 1.1rem; }
+.home-routine-card-heading > svg { flex: 0 0 auto; color: var(--text-muted); }
+.home-routine-card .routine-meta { flex-wrap: wrap; gap: 0.55rem 0.9rem; }
+.home-routine-card .routine-preview { flex: 1; margin-top: 0.7rem; }
+.home-routine-card .primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; margin-top: 0.85rem; }
+.home-routines-state { display: grid; min-height: 5rem; place-items: center; padding: 1rem; color: var(--text-muted); font-size: 0.8rem; text-align: center; }
+.home-routines-error { color: var(--negative); }
+.home-programmed-note { margin: 0.6rem 0 0; color: var(--text-muted); font-size: 0.8rem; }
+@media (max-width: 360px) {
+  .ai-banner { gap: 0.5rem; padding: 0.85rem; }
+}
+.activity-card { display: grid; gap: 0.75rem; padding: 1rem; }
+.activity-card .eyebrow { margin: 0; }
+.activity-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.activity-bars li { display: grid; justify-items: center; gap: 0.35rem; }
+.activity-bar { width: 100%; height: 3.5rem; border-radius: var(--radius-chip); background: var(--surface-raised); }
+.activity-bars .is-trained .activity-bar { background: var(--data); }
+.activity-day { color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; }
+.activity-count { display: flex; align-items: baseline; gap: 0.5rem; margin: 0; }
+.activity-count strong { font-size: 2rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+.activity-count span { color: var(--text-muted); font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; }
+/* Home page from the Figma mockup ("1/HOME"); shared pieces live in styles/components/. */
+
+
+/* Blue wash in the top right corner, fading into a pale lilac ground. */
+.app-shell:has(.home-screen) {
+  background:
+    radial-gradient(110% 45% at 100% 0%, rgba(0, 82, 177, 0.9) 0%, rgba(141, 207, 232, 0.35) 55%, transparent 80%),
+    linear-gradient(180deg, #e9eef8 0%, #f6f6fe 40%, #f8f8ff 100%);
+}
+:root[data-theme="dark"] .app-shell:has(.home-screen) {
+  background:
+    radial-gradient(110% 45% at 100% 0%, rgba(0, 62, 140, 0.75) 0%, rgba(20, 60, 100, 0.3) 55%, transparent 80%),
+    #0f1115;
+}
+
+.home-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.home-date { margin: 0 0 4px; color: var(--hifi-muted); font-size: 14px; text-transform: uppercase; }
+.home-greeting { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.2; }
+.home-heading { margin: 0; padding-top: 8px; font-size: 24px; font-weight: 400; line-height: 1.2; }
+.home-cards { display: grid; gap: 16px; margin-top: -4px; }
+
+
+
+/* Activity */
+.home-activity { display: grid; grid-template-columns: repeat(2, minmax(0, 140px)); justify-content: center; gap: 24px; padding-bottom: 16px; }
+.home-activity-stat { display: grid; gap: 4px; justify-items: center; font-family: var(--hifi-mono); text-align: center; }
+.home-activity-stat strong { font-size: 24px; font-weight: 400; line-height: 1.1; }
+.home-activity-stat span { color: var(--hifi-faint); font-size: 14px; line-height: 1; white-space: nowrap; }
+.home-activity-stat .hifi-bar { width: 100%; margin-top: 8px; }
+
+/* AI workout */
+.home-plan-intro { display: grid; margin: 0; font-size: 16px; line-height: 1.2; }
+.home-plan-intro span { color: var(--hifi-faint); }
+.home-workout { display: flex; gap: 12px; min-height: 88px; padding: 8px 0 16px; }
+
+.home-workout-body { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0; }
+.home-workout-body h3 { margin: 0; font-size: 20px; font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; }
+.home-workout-meta { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.home-workout-meta .hifi-caption { color: var(--hifi-muted); }
+.hifi-badge { align-self: flex-start; padding: 2px 8px; border-radius: 31px; color: var(--hifi-muted); background: var(--hifi-well); font-family: var(--hifi-mono); font-size: 12px; text-transform: uppercase; }
+
+
+/* AI insight: the mockup's sheet, kept in the page so it never covers the cards. */
+.ai-insight { gap: 8px; border-radius: 28px 28px 12px 12px; background: linear-gradient(180deg, rgba(141, 207, 232, 0.21) 0%, rgba(1, 78, 144, 0.21) 100%), var(--hifi-card); box-shadow: 0 -2px 8px rgba(131, 131, 131, 0.25); }
+.ai-insight-top { display: flex; align-items: center; justify-content: space-between; min-height: 30px; }
+.ai-insight-close { display: grid; place-items: center; width: 44px; height: 44px; margin: -12px -12px -12px 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.ai-insight-close:disabled { cursor: not-allowed; opacity: 0.5; }
+.ai-insight-message { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.25; }
+.ai-insight .ai-tip-notice p { margin: 0; color: var(--hifi-muted); font-size: 14px; line-height: 1.4; }
+.ai-insight-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; padding-top: 8px; }
+.ai-insight-why { display: grid; place-items: center; width: 44px; height: 44px; margin-right: auto; padding: 0; border: 0; color: var(--hifi-muted); background: transparent; cursor: pointer; }
+:root[data-theme="dark"] .ai-insight-close img { filter: invert(1); }
+
+@media (max-width: 360px) {
+  .home-activity { gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hifi-bar > span { transition: none; }
+}
+.home-workout .hifi-photo { border-radius: 6px; }

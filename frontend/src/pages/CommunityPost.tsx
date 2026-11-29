@@ -8,10 +8,9 @@ import { PostSkeleton, RowSkeleton } from '../components/community/Skeleton'
 import type { Comment, Post } from '../types/social'
 import { describeError } from '../utils/errors.js'
 import { timeAgo } from '../utils/timeAgo'
-import { usePageNavigate } from '../utils/usePageNavigate'
+import { usePageNavigate, useGoBack } from '../utils/usePageNavigate'
 import { useSocialMe } from '../utils/useSocialMe'
 import { locale, useT } from '../i18n'
-import '../styles/community.css'
 
 function Thread({ postId }: { postId: string }) {
   const t = useT()
@@ -193,14 +192,14 @@ function Thread({ postId }: { postId: string }) {
 
 export default function CommunityPost() {
   const t = useT()
-  const navigate = usePageNavigate()
+  const goBack = useGoBack('/community')
   const { id = '' } = useParams()
 
   return (
     <div className="screen hifi-screen hifi-theme community-screen">
       <div className="cm-topbar">
         <header className="cm-topbar-back">
-          <button type="button" className="cm-icon-btn" aria-label={t('common.back')} onClick={() => navigate(-1)}>
+          <button type="button" className="cm-icon-btn" aria-label={t('common.back')} onClick={() => goBack()}>
             <ArrowLeft size={20} aria-hidden="true" />
           </button>
           <div className="cm-topbar-heading">

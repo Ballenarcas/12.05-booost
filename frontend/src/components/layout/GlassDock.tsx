@@ -6,8 +6,8 @@ import { useT, type MessageKey } from '../../i18n'
 import { hasNutrition, hasWorkouts } from '../../utils/appMode'
 import { useAppMode } from '../../utils/useAppMode'
 import { usePageNavigate } from '../../utils/usePageNavigate'
+import GlassRefraction from '../ui/GlassRefraction'
 import { prefersStillness } from '../../utils/useSpring'
-import '../../styles/glass-dock.css'
 
 type DockIcon = ComponentType<LucideProps>
 type DockItem = { path: string; label: MessageKey; Icon: DockIcon }
@@ -268,6 +268,7 @@ export default function GlassDock() {
   return (
     <>
       <div className="gdock-edge" aria-hidden="true" />
+      <GlassRefraction target={navRef} />
       <nav
         ref={navRef}
         className={`gdock${dragging ? ' is-dragging' : ''}`}

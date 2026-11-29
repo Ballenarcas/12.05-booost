@@ -7,7 +7,7 @@ import { MAX_BODY_WEIGHT_KG, MIN_BODY_WEIGHT_KG } from '../utils/bodyLimits'
 import AppModePicker from '../components/common/AppModePicker'
 import type { AppMode, FitnessGoal, UserOnboardingFormData } from '../types'
 import { useT } from '../i18n'
-import '../styles/onboarding.css'
+import { PRIVACY_URL, TERMS_URL } from '../utils/legal'
 
 const initialFormData: UserOnboardingFormData = {
   firstName: '',
@@ -353,7 +353,14 @@ function Onboarding() {
                       </div>
                     </div>
                     <span className="terms-text">
-                      {t('signup.agree')} <span className="terms-link">{t('signup.terms')}</span>{' '}
+                      {t('signup.agree')}{' '}
+                      {TERMS_URL
+                        ? <a className="terms-link" href={TERMS_URL} target="_blank" rel="noopener noreferrer">{t('signup.terms')}</a>
+                        : <span className="terms-link">{t('signup.terms')}</span>}
+                      {PRIVACY_URL && <>
+                        {' '}{t('signup.andThe')}{' '}
+                        <a className="terms-link" href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">{t('premiumPage.privacy')}</a>
+                      </>}{' '}
                       <span className="required-star" aria-hidden="true">*</span>
                     </span>
                   </label>

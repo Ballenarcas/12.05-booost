@@ -20,6 +20,7 @@ const nutritionStatisticsCache = new Map<string, { data: NutritionStatistics; ex
 const WORKOUT_STATISTICS_CACHE_TTL_MS = 30_000
 const NUTRITION_CACHE_PREFIX = 'booost_nutrition:'
 const NUTRITION_CACHE_TTL_MS = 60_000
+import type { BodyMeasurement, BodyMeasurementSave, BodyMeasurementSaved } from '../types/body'
 import type { NutritionStatistics, NutritionStatisticsRange } from '../types/nutrition'
 import type {
   Attachables,
@@ -329,7 +330,18 @@ export async function fetchDashboardSummary(options: { forceRefresh?: boolean } 
   return request
 }
 
-export async function planTodaysWorkout(userId: string): Promise<void> {
+// Home and Workouts both ask for today's plan; one request in flight serves both.
+const planRequests = new Map<string, Promise<void>>()
+
+export function planTodaysWorkout(userId: string): Promise<void> {
+  const pending = planRequests.get(userId)
+  if (pending) return pending
+  const request = requestTodaysPlan(userId).finally(() => planRequests.delete(userId))
+  planRequests.set(userId, request)
+  return request
+}
+
+async function requestTodaysPlan(userId: string): Promise<void> {
   const response = await apiFetch(`${API_URL}/api/v1/workouts/plan-today?user_id=${encodeURIComponent(userId)}&${localDayQuery()}`, {
     method: 'POST',
     signal: AbortSignal.timeout(DASHBOARD_TIMEOUT_MS),
@@ -1210,6 +1222,22 @@ export async function purchasePremium(plan: PremiumPlan): Promise<PremiumStatus>
   return status
 }
 
+/** Deletes the account and all its data; the password confirms it. Signs out on success. */
+export async function deleteAccount(password: string): Promise<void> {
+  const response = await apiFetch(`${API_URL}/api/v1/users/me/delete`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+    signal: AbortSignal.timeout(WRITE_TIMEOUT_MS),
+  })
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as { detail?: unknown } | null
+    throw new Error(typeof body?.detail === 'string' ? body.detail : t('api.deleteAccount'))
+  }
+  // Nothing of the account may stay on the device, workouts in progress included.
+  clearSession()
+}
+
 export async function cancelPremium(): Promise<void> {
   const response = await apiFetch(`${API_URL}/api/v1/premium/cancel`, {
     method: 'POST',
@@ -1892,6 +1920,72 @@ export async function updateHydrationGoal(goalMl: number | null): Promise<Hydrat
     throw new Error(typeof body?.detail === 'string' ? body.detail : t('api.updateHydrationGoal'))
   }
   return response.json()
+}
+
+const bodyCopyKey = (userId: string) => `body:${userId}`
+
+/** The last check-ins this device saw, newest first, or null before the first load. */
+export function getSavedBodyMeasurements(userId: string): BodyMeasurement[] | null {
+  return readSavedCopy<BodyMeasurement[]>(bodyCopyKey(userId))
+}
+
+export async function fetchBodyMeasurements(userId: string): Promise<BodyMeasurement[]> {
+  const response = await apiFetch(`${API_URL}/api/v1/body-measurements`, {
+    signal: AbortSignal.timeout(DASHBOARD_TIMEOUT_MS),
+  })
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as { detail?: unknown } | null
+    throw new Error(typeof body?.detail === 'string' ? body.detail : t('api.loadBody'))
+  }
+  const entries = await response.json() as BodyMeasurement[]
+  saveCopy(bodyCopyKey(userId), entries)
+  return entries
+}
+
+/** A new weigh-in becomes the profile weight, which the calorie and water goals follow. */
+function rememberProfileWeight(userId: string, weightKg: number | null): void {
+  if (weightKg === null) return
+  try {
+    const user = getCurrentUser()
+    if (user?.id === userId && user.weight !== weightKg) {
+      localStorage.setItem('booost_user', JSON.stringify({ ...user, weight: weightKg }))
+    }
+  } catch {
+    // The server copy stays authoritative if browser storage is unavailable.
+  }
+  clearGoalCaches()
+  lastHydration = null
+}
+
+export async function saveBodyMeasurement(userId: string, payload: BodyMeasurementSave): Promise<BodyMeasurementSaved> {
+  const response = await apiFetch(`${API_URL}/api/v1/body-measurements?${localDayQuery()}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(WRITE_TIMEOUT_MS),
+  })
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as { detail?: unknown } | null
+    throw new Error(typeof body?.detail === 'string' ? body.detail : t('api.saveBody'))
+  }
+  const saved = await response.json() as BodyMeasurementSaved
+  forgetSavedCopies(bodyCopyKey(userId))
+  rememberProfileWeight(userId, saved.profile_weight_kg)
+  return saved
+}
+
+export async function deleteBodyMeasurement(userId: string, entryId: string): Promise<void> {
+  const response = await apiFetch(`${API_URL}/api/v1/body-measurements/${encodeURIComponent(entryId)}`, {
+    method: 'DELETE',
+    signal: AbortSignal.timeout(WRITE_TIMEOUT_MS),
+  })
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as { detail?: unknown } | null
+    throw new Error(typeof body?.detail === 'string' ? body.detail : t('api.deleteBody'))
+  }
+  const result = await response.json().catch(() => null) as { profile_weight_kg?: number | null } | null
+  forgetSavedCopies(bodyCopyKey(userId))
+  rememberProfileWeight(userId, result?.profile_weight_kg ?? null)
 }
 
 export async function createCustomExercise(userId: string, payload: import('../types').CustomExercisePayload): Promise<import('../types').Exercise> {

@@ -9,7 +9,6 @@ import { usePageNavigate } from '../../utils/usePageNavigate'
 import { useT } from '../../i18n'
 import LiquidToggle from '../ui/LiquidToggle'
 import Avatar from './Avatar'
-import '../../styles/community.css'
 
 type MeProps = { me: SocialMe | null; onChange: (me: SocialMe) => void }
 

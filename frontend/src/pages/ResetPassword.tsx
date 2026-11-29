@@ -4,8 +4,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { confirmPasswordReset } from '../services/api'
 import { describeError } from '../utils/errors.js'
 import { useT } from '../i18n'
-import '../styles/onboarding.css'
-import '../styles/login.css'
 
 const MIN_PASSWORD_LENGTH = 12
 

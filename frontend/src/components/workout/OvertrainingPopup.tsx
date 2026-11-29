@@ -12,7 +12,6 @@ import { useT } from '../../i18n'
 import { describeError } from '../../utils/errors.js'
 import { usePageNavigate } from '../../utils/usePageNavigate'
 import LiquidToggle from '../ui/LiquidToggle'
-import '../../styles/overtraining.css'
 
 interface OvertrainingPopupProps {
   onStatusChange?: (status: OvertrainingAlertStatus) => void

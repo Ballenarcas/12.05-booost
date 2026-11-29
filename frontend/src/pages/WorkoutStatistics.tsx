@@ -36,7 +36,6 @@ import {
 import { locale, t as tr, useT, valueLabel } from '../i18n'
 import { hasNutrition, hasWorkouts } from '../utils/appMode'
 import { useAppMode } from '../utils/useAppMode'
-import '../styles/workout-statistics.css'
 
 type StatsTab = 'workouts' | 'meals'
 

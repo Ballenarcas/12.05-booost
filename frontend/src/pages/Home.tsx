@@ -13,7 +13,6 @@ import { planWorkoutState } from '../utils/workoutPlan'
 import { hasNutrition, hasWorkouts } from '../utils/appMode'
 import { useAppMode } from '../utils/useAppMode'
 import { locale, useT } from '../i18n'
-import '../styles/home.css'
 
 
 function ProgressBar({ value }: { value: number }) {
@@ -41,6 +40,7 @@ function Home() {
   const t = useT()
   const [summary, setSummary] = useState<DashboardSummary | null>(() => getCachedDashboardSummary())
   const [error, setError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
   const [planning, setPlanning] = useState(false)
   const user = getCurrentUser()
   const userId = user?.id
@@ -78,9 +78,20 @@ function Home() {
     return () => {
       isMounted = false
     }
-  }, [userId, workoutsEnabled, t])
+  }, [userId, workoutsEnabled, t, reloadKey])
 
-  if (error) return <div className="screen hifi-theme state-card" role="alert">{error}</div>
+  if (error) {
+    return (
+      <div className="screen hifi-screen home-screen">
+        <div className="hifi-card" role="alert">
+          <p className="hifi-muted">{error}</p>
+          <button className="hifi-pill" type="button" onClick={() => { setError(null); setReloadKey((key) => key + 1) }}>
+            {t('common.retry')}
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   // The page is drawn straight away; only the parts that need the dashboard wait for it, and the
   // tip and hydration load at the same time instead of after it.
