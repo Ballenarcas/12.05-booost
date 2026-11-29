@@ -10,6 +10,8 @@ import { describeError } from '../utils/errors.js'
 import { OvertrainingPopup } from '../components/workout/OvertrainingPopup'
 import WorkoutPhoto from '../components/workout/WorkoutPhoto'
 import { planWorkoutState } from '../utils/workoutPlan'
+import { hasNutrition, hasWorkouts } from '../utils/appMode'
+import { useAppMode } from '../utils/useAppMode'
 import { locale, useT } from '../i18n'
 import '../styles/home.css'
 
@@ -42,6 +44,9 @@ function Home() {
   const [planning, setPlanning] = useState(false)
   const user = getCurrentUser()
   const userId = user?.id
+  const appMode = useAppMode()
+  const workoutsEnabled = hasWorkouts(appMode)
+  const nutritionEnabled = hasNutrition(appMode)
   const [activeDeloadPct, setActiveDeloadPct] = useState<number>(() => getActiveDeloadPct(userId))
   const navigate = usePageNavigate()
 
@@ -52,7 +57,7 @@ function Home() {
       .then(async (data) => {
         if (!isMounted) return
         setSummary(data)
-        if (data.plan || data.completed_workout_today || !userId) return
+        if (!workoutsEnabled || data.plan || data.completed_workout_today || !userId) return
         setPlanning(true)
         try {
           await planTodaysWorkout(userId)
@@ -73,7 +78,7 @@ function Home() {
     return () => {
       isMounted = false
     }
-  }, [userId, t])
+  }, [userId, workoutsEnabled, t])
 
   if (error) return <div className="screen hifi-theme state-card" role="alert">{error}</div>
 
@@ -110,23 +115,27 @@ function Home() {
 
       <h2 className="home-heading">{t('home.dailyOverview')}</h2>
       <div className="home-cards">
-        <IntakeCard
-          label={t('welcome.nutrition')}
-          consumed={consumed}
-          goal={kcalGoal}
-          macros={macros}
-          pending={!nutrition}
-          footer={<>
-            <p className="hifi-caption">{nutrition ? t('welcome.ofGoal', { value: Math.round(percent(consumed, kcalGoal) * 100) }) : ' '}</p>
-            <button className="hifi-pill" type="button" onClick={() => navigate('/log-meals')}>{t('home.logMeal')}</button>
-          </>}
-        />
+        {nutritionEnabled && (
+          <IntakeCard
+            label={t('welcome.nutrition')}
+            consumed={consumed}
+            goal={kcalGoal}
+            macros={macros}
+            pending={!nutrition}
+            footer={<>
+              <p className="hifi-caption">{nutrition ? t('welcome.ofGoal', { value: Math.round(percent(consumed, kcalGoal) * 100) }) : ' '}</p>
+              <button className="hifi-pill" type="button" onClick={() => navigate('/log-meals')}>{t('home.logMeal')}</button>
+            </>}
+          />
+        )}
 
-        <AiTipCard onApplied={() => fetchDashboardSummary({ forceRefresh: true }).then(setSummary).catch(() => undefined)} />
+        <AiTipCard key={appMode} onApplied={() => fetchDashboardSummary({ forceRefresh: true }).then(setSummary).catch(() => undefined)} />
 
-        <OvertrainingPopup
-          onStatusChange={(next) => setActiveDeloadPct(next.deload_active ? next.volume_reduction_pct : 0)}
-        />
+        {workoutsEnabled && (
+          <OvertrainingPopup
+            onStatusChange={(next) => setActiveDeloadPct(next.deload_active ? next.volume_reduction_pct : 0)}
+          />
+        )}
 
         <section className="hifi-card" aria-labelledby="home-activity" aria-busy={!summary}>
           <h2 className="hifi-card-label" id="home-activity">{t('home.activity')}</h2>
@@ -148,50 +157,52 @@ function Home() {
           )}
         </section>
 
-        <section className="hifi-card" aria-labelledby="home-workout">
-          <h2 className="hifi-card-label" id="home-workout">{t('welcome.aiWorkout')}</h2>
-          {!summary || (planning && !plan && !completedWorkoutToday) ? (
-            // Same card shape straight away, so nothing jumps in later at the bottom of the page.
-            <p className="hifi-muted" role="status" aria-busy="true">
-              {summary ? t('home.planning') : t('home.loadingWorkout')}
-            </p>
-          ) : completedWorkoutToday ? (
-            <p className="home-plan-intro">{t('home.completedToday')}<span>{completedWorkoutToday.name}</span></p>
-          ) : plan?.is_rest_day ? (
-            <>
-              <p className="home-plan-intro">{t('home.restDay')}<span>{t('home.restDayReason')}</span></p>
-              {plan.ai_reasoning && <p className="hifi-muted">{plan.ai_reasoning}</p>}
-            </>
-          ) : plan ? (
-            <>
-              <p className="home-plan-intro">{t('home.todaysPlan')}<span>{t('home.todaysPlanReason')}</span></p>
-              <div className="home-workout">
-                <WorkoutPhoto name={plan.title} exercises={plan.exercises} size={88} />
-                <div className="home-workout-body">
-                  <h3>{plan.title}</h3>
-                  {plan.routine_id === null ? (
-                    <span className="hifi-badge">{t('home.aiGenerated')}</span>
-                  ) : plan.ai_adjusted && <span className="hifi-badge">{t('home.aiAdjusted')}</span>}
-                  <div className="home-workout-meta">
-                    <p className="hifi-caption">
-                      {duration ? <span>{t('home.minutes', { value: duration })}</span> : null}
-                      <span>{t(plan.exercises.length === 1 ? 'workouts.exerciseOne' : 'workouts.exerciseCount', { count: plan.exercises.length })}</span>
-                    </p>
-                    <button className="hifi-pill" type="button" onClick={() => navigate('/workouts/active', { state: planWorkoutState(plan, activeDeloadPct) })}>{t('home.start')}</button>
+        {workoutsEnabled && (
+          <section className="hifi-card" aria-labelledby="home-workout">
+            <h2 className="hifi-card-label" id="home-workout">{t('welcome.aiWorkout')}</h2>
+            {!summary || (planning && !plan && !completedWorkoutToday) ? (
+              // Same card shape straight away, so nothing jumps in later at the bottom of the page.
+              <p className="hifi-muted" role="status" aria-busy="true">
+                {summary ? t('home.planning') : t('home.loadingWorkout')}
+              </p>
+            ) : completedWorkoutToday ? (
+              <p className="home-plan-intro">{t('home.completedToday')}<span>{completedWorkoutToday.name}</span></p>
+            ) : plan?.is_rest_day ? (
+              <>
+                <p className="home-plan-intro">{t('home.restDay')}<span>{t('home.restDayReason')}</span></p>
+                {plan.ai_reasoning && <p className="hifi-muted">{plan.ai_reasoning}</p>}
+              </>
+            ) : plan ? (
+              <>
+                <p className="home-plan-intro">{t('home.todaysPlan')}<span>{t('home.todaysPlanReason')}</span></p>
+                <div className="home-workout">
+                  <WorkoutPhoto name={plan.title} exercises={plan.exercises} size={88} />
+                  <div className="home-workout-body">
+                    <h3>{plan.title}</h3>
+                    {plan.routine_id === null ? (
+                      <span className="hifi-badge">{t('home.aiGenerated')}</span>
+                    ) : plan.ai_adjusted && <span className="hifi-badge">{t('home.aiAdjusted')}</span>}
+                    <div className="home-workout-meta">
+                      <p className="hifi-caption">
+                        {duration ? <span>{t('home.minutes', { value: duration })}</span> : null}
+                        <span>{t(plan.exercises.length === 1 ? 'workouts.exerciseOne' : 'workouts.exerciseCount', { count: plan.exercises.length })}</span>
+                      </p>
+                      <button className="hifi-pill" type="button" onClick={() => navigate('/workouts/active', { state: planWorkoutState(plan, activeDeloadPct) })}>{t('home.start')}</button>
+                    </div>
                   </div>
                 </div>
+                {plan.ai_adjusted && plan.ai_reasoning && <p className="hifi-muted">{plan.ai_reasoning}</p>}
+              </>
+            ) : (
+              <div className="hifi-card-footer">
+                <p className="hifi-muted">{t('home.noWorkout')}</p>
+                <button className="hifi-pill" type="button" onClick={() => navigate('/workouts')}>{t('profile.workouts')}</button>
               </div>
-              {plan.ai_adjusted && plan.ai_reasoning && <p className="hifi-muted">{plan.ai_reasoning}</p>}
-            </>
-          ) : (
-            <div className="hifi-card-footer">
-              <p className="hifi-muted">{t('home.noWorkout')}</p>
-              <button className="hifi-pill" type="button" onClick={() => navigate('/workouts')}>{t('profile.workouts')}</button>
-            </div>
-          )}
-        </section>
+            )}
+          </section>
+        )}
 
-        <HydrationSummary />
+        {nutritionEnabled && <HydrationSummary />}
       </div>
     </div>
   )

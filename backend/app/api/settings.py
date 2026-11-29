@@ -5,10 +5,27 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app.core.auth import current_user
 from app.facades.settings_facade import settings_facade
-from app.schemas.settings import MuscleFocus, UserSettingsUpdate
+from app.schemas.settings import AppModeSetting, MuscleFocus, UserSettingsUpdate
 
 router = APIRouter(prefix="/settings", tags=["Settings"])
 logger = logging.getLogger(__name__)
+
+
+@router.get("/app-mode", response_model=AppModeSetting)
+def read_app_mode(user_id: UUID = Depends(current_user)) -> AppModeSetting:
+    return AppModeSetting(app_mode=settings_facade.app_mode(str(user_id)))
+
+
+@router.put("/app-mode", response_model=AppModeSetting)
+def update_app_mode(payload: AppModeSetting, user_id: UUID = Depends(current_user)) -> AppModeSetting:
+    try:
+        saved = settings_facade.set_app_mode(str(user_id), payload.app_mode)
+    except LookupError as err:
+        raise HTTPException(status_code=404, detail="Profile not found.") from err
+    except Exception as err:
+        logger.exception("Failed to save the app mode")
+        raise HTTPException(status_code=500, detail="Could not save your settings.") from err
+    return AppModeSetting(app_mode=saved)
 
 
 @router.get("/muscle-focus", response_model=MuscleFocus)

@@ -13,6 +13,7 @@ from app.core.i18n import pick
 from app.core.reset_quota import allow_reset_email
 from app.core.security import hash_password, verify_password
 from app.db.supabase_client import get_supabase
+from app.services.app_mode import normalize_app_mode
 from app.services.user_profile_service import calculate_calorie_goal
 from app.schemas.user import (
     PasswordResetConfirm,
@@ -76,6 +77,7 @@ class OnboardingFacade:
                     status_code=409,
                     detail="This email is already registered. Sign in instead.",
                 )
+            app_mode = normalize_app_mode(payload.app_mode)
             record = {
                 "id": user_id, "email": email, "is_premium": False,
                 "Name": payload.name, "Surname": payload.surname,
@@ -84,9 +86,18 @@ class OnboardingFacade:
                 "age": int(payload.age) if payload.age is not None else None,
                 "gender": payload.gender, "objective": payload.objective,
                 "calorie_goal": calorie_goal,
+                "app_mode": app_mode,
                 "password": hash_password(payload.password),
             }
-            result = supabase.table("users").insert(record).execute()
+            try:
+                result = supabase.table("users").insert(record).execute()
+            except Exception as err:
+                text = str(err)
+                if "app_mode" not in text and "PGRST204" not in text and "42703" not in text:
+                    raise
+                logger.warning("users.app_mode column is missing; inserting onboarding user without app_mode.")
+                fallback_record = {k: v for k, v in record.items() if k != "app_mode"}
+                result = supabase.table("users").insert(fallback_record).execute()
             saved_id = result.data[0].get("id") if result.data else None
             if saved_id:
                 user_id = saved_id
@@ -109,6 +120,7 @@ class OnboardingFacade:
         token, expires_at = issue_access_token(str(user_id))
         return UserOnboardingResponse(status="success", user_id=user_id, name=payload.name,
             surname=payload.surname, email=email, calorie_goal=calorie_goal,
+            app_mode=app_mode,
             message=pick(f"Welcome to BOOOST, {payload.name}!", f"¡Bienvenido a BOOOST, {payload.name}!"),
             saved_to_supabase=True,
             access_token=token, token_expires_at=_expires_at(expires_at))
@@ -182,6 +194,7 @@ class OnboardingFacade:
             weight=user.get("weight"),
             height=user.get("height"),
             objective=user.get("objective"),
+            app_mode=normalize_app_mode(user.get("app_mode")),
             access_token=token,
             token_expires_at=_expires_at(expires_at),
         )

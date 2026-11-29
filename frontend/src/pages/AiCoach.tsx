@@ -15,6 +15,8 @@ import {
 import type { ChatMessage, ChatQuota, ConversationSummary } from '../types'
 import { useT } from '../i18n'
 import { describeError } from '../utils/errors'
+import { hasNutrition, hasWorkouts } from '../utils/appMode'
+import { useAppMode } from '../utils/useAppMode'
 import { useDialogBehavior } from '../utils/useDialogBehavior'
 import { usePageNavigate } from '../utils/usePageNavigate'
 import '../styles/ai-coach.css'
@@ -49,6 +51,14 @@ export default function AiCoach() {
   const endRef = useRef<HTMLDivElement>(null)
   const limitReached = quota !== null && quota.used >= quota.limit
   const name = getCurrentUser()?.name?.split(' ')[0] ?? ''
+  const appMode = useAppMode()
+  const workoutsEnabled = hasWorkouts(appMode)
+  const nutritionEnabled = hasNutrition(appMode)
+  const visibleSuggestions = SUGGESTIONS.filter((key) => (
+    key === 'coach.suggestWorkouts' ? workoutsEnabled
+      : key === 'coach.suggestFood' ? nutritionEnabled
+        : true
+  ))
 
   useEffect(() => {
     let mounted = true
@@ -197,7 +207,7 @@ export default function AiCoach() {
           <p className="coach-hello">{t('coach.hello', { name })}</p>
           <h2>{t('coach.heading')}</h2>
           <div className="coach-suggestions">
-            {SUGGESTIONS.map((key) => (
+            {visibleSuggestions.map((key) => (
               <button key={key} type="button" className="coach-suggestion" disabled={sending || limitReached} onClick={() => void send(t(key))}>
                 {t(key)}
               </button>
@@ -210,7 +220,7 @@ export default function AiCoach() {
           {messages.map((message) => (
             <div key={message.id} className={`coach-message is-${message.role}`}>
               <p>{message.content}</p>
-              {message.exercises.length > 0 && (
+              {workoutsEnabled && message.exercises.length > 0 && (
                 <ul aria-label={t('coach.exercises')}>
                   {message.exercises.map((exercise) => (
                     <li key={exercise.id}>

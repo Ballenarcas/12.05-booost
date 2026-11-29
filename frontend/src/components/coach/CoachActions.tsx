@@ -5,6 +5,8 @@ import type { ChatExercise, ChatMeal, ChatMessage } from '../../types'
 import type { ActiveExercise, Routine } from '../../types/workout'
 import { useT } from '../../i18n'
 import { describeError } from '../../utils/errors'
+import { hasNutrition, hasWorkouts } from '../../utils/appMode'
+import { useAppMode } from '../../utils/useAppMode'
 import { useDialogBehavior } from '../../utils/useDialogBehavior'
 import { usePageNavigate } from '../../utils/usePageNavigate'
 
@@ -46,11 +48,13 @@ export default function CoachActions({ message }: { message: ChatMessage }) {
   const [added, setAdded] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
   const dialogRef = useDialogBehavior(dialog !== null, () => setDialog(null))
-  const { exercises, meals = [] } = message
+  const appMode = useAppMode()
+  const visibleExercises = hasWorkouts(appMode) ? message.exercises : []
+  const visibleMeals = hasNutrition(appMode) ? (message.meals ?? []) : []
 
   function startWorkout() {
     navigate('/workouts/active', {
-      state: { name: t('coach.workoutName'), startedAt: new Date().toISOString(), exercises: exercises.map(activeExercise) },
+      state: { name: t('coach.workoutName'), startedAt: new Date().toISOString(), exercises: visibleExercises.map(activeExercise) },
     })
   }
 
@@ -68,7 +72,7 @@ export default function CoachActions({ message }: { message: ChatMessage }) {
 
   // The routine editor opens with the exercises added, so the user reviews them before saving.
   function openEditor(routine?: Routine) {
-    navigate('/workouts/create', { state: { routine, addExercises: exercises } })
+    navigate('/workouts/create', { state: { routine, addExercises: visibleExercises } })
   }
 
   async function addMeal(meal: ChatMeal) {
@@ -86,13 +90,13 @@ export default function CoachActions({ message }: { message: ChatMessage }) {
     }
   }
 
-  if (!exercises.length && !meals.length) return null
+  if (!visibleExercises.length && !visibleMeals.length) return null
 
-  const canStartWorkout = exercises.length >= 2 || (exercises.length === 1 && exercises[0].is_cardio)
+  const canStartWorkout = visibleExercises.length >= 2 || (visibleExercises.length === 1 && visibleExercises[0].is_cardio)
 
   return (
     <>
-      {exercises.length > 0 && (
+      {visibleExercises.length > 0 && (
         <div className="coach-actions">
           {canStartWorkout && (
             <button type="button" className="hifi-pill" onClick={() => (hasWorkoutInProgress() ? setDialog('replace') : startWorkout())}>
@@ -105,7 +109,7 @@ export default function CoachActions({ message }: { message: ChatMessage }) {
         </div>
       )}
 
-      {meals.map((meal) => (
+      {visibleMeals.map((meal) => (
         <div className="coach-meal" key={meal.key}>
           <div>
             <strong>{meal.name}</strong>

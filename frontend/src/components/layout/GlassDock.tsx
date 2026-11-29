@@ -1,8 +1,10 @@
 import { animate, motion, useMotionValue, useSpring, useTransform, type AnimationPlaybackControls } from 'framer-motion'
 import { Dumbbell, House, TrendingUp, UserRound, UsersRound, type LucideProps } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useT, type MessageKey } from '../../i18n'
+import { hasNutrition, hasWorkouts } from '../../utils/appMode'
+import { useAppMode } from '../../utils/useAppMode'
 import { usePageNavigate } from '../../utils/usePageNavigate'
 import { prefersStillness } from '../../utils/useSpring'
 import '../../styles/glass-dock.css'
@@ -29,7 +31,7 @@ function FoodApple({ size = 24, 'aria-hidden': ariaHidden }: LucideProps) {
   )
 }
 
-const items: DockItem[] = [
+const ALL_ITEMS: DockItem[] = [
   { path: '/', label: 'nav.home', Icon: House },
   { path: '/workouts', label: 'nav.workouts', Icon: Dumbbell },
   { path: '/nutrition', label: 'nav.nutrition', Icon: FoodApple },
@@ -42,6 +44,15 @@ export default function GlassDock() {
   const t = useT()
   const navigate = usePageNavigate()
   const { pathname: currentPath } = useLocation()
+  const appMode = useAppMode()
+  const items = useMemo(
+    () => ALL_ITEMS.filter((item) => (
+      item.path === '/workouts' ? hasWorkouts(appMode)
+        : item.path === '/nutrition' ? hasNutrition(appMode)
+          : true
+    )),
+    [appMode],
+  )
   // Meal pages live outside /nutrition but belong to its tab; /statistics aliases /workouts/statistics.
   const pathname = /^\/(scan-meal|log-meals|hydration)(\/|$)/.test(currentPath)
     ? '/nutrition'
@@ -109,6 +120,11 @@ export default function GlassDock() {
 
   // Initial placement & resize synchronization without animating from 0.
   useLayoutEffect(() => {
+    buttonRefs.current.length = items.length
+    const domActive = buttonRefs.current.findIndex((btn) => btn?.dataset.active === 'true')
+    const currentActive = domActive >= 0 ? domActive : activeRef.current
+    activeRef.current = currentActive
+    prevActiveRef.current = currentActive
     const sync = () => {
       const slot = measureSlot(activeRef.current)
       if (!slot) return
@@ -129,7 +145,7 @@ export default function GlassDock() {
     const ro = new ResizeObserver(sync)
     ro.observe(nav)
     return () => ro.disconnect()
-  }, [leftMV, measureSlot, rightMV, stopAnimations])
+  }, [items.length, leftMV, measureSlot, rightMV, stopAnimations])
 
   // Elastic stretch transition whenever the active tab changes.
   useEffect(() => {

@@ -34,6 +34,8 @@ import {
   formatWorkoutCount,
 } from '../utils/workoutStatistics'
 import { locale, t as tr, useT, valueLabel } from '../i18n'
+import { hasNutrition, hasWorkouts } from '../utils/appMode'
+import { useAppMode } from '../utils/useAppMode'
 import '../styles/workout-statistics.css'
 
 type StatsTab = 'workouts' | 'meals'
@@ -95,16 +97,25 @@ function buildFallbackRangeBounds(range: WorkoutStatisticsRange): { start: strin
 function WorkoutStatisticsPage() {
   const t = useT()
   const userId = getCurrentUser()?.id
+  const appMode = useAppMode()
+  const workoutsEnabled = hasWorkouts(appMode)
+  const nutritionEnabled = hasNutrition(appMode)
   const [searchParams, setSearchParams] = useSearchParams()
   // The URL is the one source of the tab, so back/forward and links switch it too.
-  const tab: StatsTab = searchParams.get('tab') === 'meals' ? 'meals' : 'workouts'
+  const tab: StatsTab = !nutritionEnabled
+    ? 'workouts'
+    : !workoutsEnabled
+      ? 'meals'
+      : searchParams.get('tab') === 'meals'
+        ? 'meals'
+        : 'workouts'
   const [switchDir, setSwitchDir] = useState<'left' | 'right' | null>(null)
   const [range, setRange] = useState<WorkoutStatisticsRange>(DEFAULT_STATISTICS_RANGE)
 
   const [workoutData, setWorkoutData] = useState<WorkoutStatistics | null>(() => (
     userId ? getSavedWorkoutStatistics(userId, DEFAULT_STATISTICS_RANGE) : null
   ))
-  const [workoutLoading, setWorkoutLoading] = useState(Boolean(userId))
+  const [workoutLoading, setWorkoutLoading] = useState(Boolean(userId && workoutsEnabled))
   const [workoutError, setWorkoutError] = useState<string | null>(
     userId ? null : tr('stats.signInWorkouts'),
   )
@@ -112,7 +123,7 @@ function WorkoutStatisticsPage() {
   const [mealData, setMealData] = useState<NutritionStatistics | null>(() => (
     userId ? getSavedNutritionStatistics(userId, DEFAULT_STATISTICS_RANGE) : null
   ))
-  const [mealLoading, setMealLoading] = useState(Boolean(userId))
+  const [mealLoading, setMealLoading] = useState(Boolean(userId && nutritionEnabled))
   const [mealError, setMealError] = useState<string | null>(
     userId ? null : tr('stats.signInMeals'),
   )
@@ -125,7 +136,7 @@ function WorkoutStatisticsPage() {
   const mealsTabRef = useRef<HTMLButtonElement | null>(null)
 
   useEffect(() => {
-    if (!userId) return
+    if (!userId || !workoutsEnabled) return
     const currentRequest = ++workoutReqId.current
     const controller = new AbortController()
 
@@ -145,10 +156,10 @@ function WorkoutStatisticsPage() {
       })
 
     return () => controller.abort()
-  }, [range, workoutRetryToken, userId, t])
+  }, [range, workoutRetryToken, userId, workoutsEnabled, t])
 
   useEffect(() => {
-    if (!userId) return
+    if (!userId || !nutritionEnabled) return
     const currentRequest = ++mealReqId.current
     const controller = new AbortController()
 
@@ -168,7 +179,7 @@ function WorkoutStatisticsPage() {
       })
 
     return () => controller.abort()
-  }, [range, mealRetryToken, userId, t])
+  }, [range, mealRetryToken, userId, nutritionEnabled, t])
 
   function selectTab(nextTab: StatsTab) {
     if (nextTab === tab) return
@@ -200,8 +211,8 @@ function WorkoutStatisticsPage() {
     mealReqId.current += 1
     setWorkoutError(null)
     setMealError(null)
-    setWorkoutLoading(true)
-    setMealLoading(true)
+    setWorkoutLoading(workoutsEnabled)
+    setMealLoading(nutritionEnabled)
 
     const savedWorkout = userId ? getSavedWorkoutStatistics(userId, nextRange) : null
     if (savedWorkout) setWorkoutData(savedWorkout)
@@ -331,36 +342,38 @@ function WorkoutStatisticsPage() {
         )}
       </section>
 
-      <div className="stats-switcher-wrap">
-        <div className="stats-switcher" role="tablist" aria-label={t('stats.category')}>
-          <button
-            ref={workoutTabRef}
-            id="stats-tab-workouts"
-            type="button"
-            role="tab"
-            className="stats-switcher-tab"
-            aria-selected={tab === 'workouts'}
-            tabIndex={tab === 'workouts' ? 0 : -1}
-            onClick={() => selectTab('workouts')}
-            onKeyDown={(e) => handleTabKeyDown(e, 'workouts')}
-          >
-            {t('stats.workoutsTab')}
-          </button>
-          <button
-            ref={mealsTabRef}
-            id="stats-tab-meals"
-            type="button"
-            role="tab"
-            className="stats-switcher-tab"
-            aria-selected={tab === 'meals'}
-            tabIndex={tab === 'meals' ? 0 : -1}
-            onClick={() => selectTab('meals')}
-            onKeyDown={(e) => handleTabKeyDown(e, 'meals')}
-          >
-            {t('stats.mealsTab')}
-          </button>
+      {workoutsEnabled && nutritionEnabled && (
+        <div className="stats-switcher-wrap">
+          <div className="stats-switcher" role="tablist" aria-label={t('stats.category')}>
+            <button
+              ref={workoutTabRef}
+              id="stats-tab-workouts"
+              type="button"
+              role="tab"
+              className="stats-switcher-tab"
+              aria-selected={tab === 'workouts'}
+              tabIndex={tab === 'workouts' ? 0 : -1}
+              onClick={() => selectTab('workouts')}
+              onKeyDown={(e) => handleTabKeyDown(e, 'workouts')}
+            >
+              {t('stats.workoutsTab')}
+            </button>
+            <button
+              ref={mealsTabRef}
+              id="stats-tab-meals"
+              type="button"
+              role="tab"
+              className="stats-switcher-tab"
+              aria-selected={tab === 'meals'}
+              tabIndex={tab === 'meals' ? 0 : -1}
+              onClick={() => selectTab('meals')}
+              onKeyDown={(e) => handleTabKeyDown(e, 'meals')}
+            >
+              {t('stats.mealsTab')}
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       {activeLoading && (
         <p className="visually-hidden" role="status">

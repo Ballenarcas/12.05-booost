@@ -1,10 +1,13 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
 # Body weight a profile accepts, in kg. The frontend mirrors it in src/utils/bodyLimits.ts.
 MIN_BODY_WEIGHT_KG = 20.0
 MAX_BODY_WEIGHT_KG = 450.0
+
+AppMode = Literal["both", "workouts", "nutrition"]
 
 
 class UserOnboardingRequest(BaseModel):
@@ -17,6 +20,7 @@ class UserOnboardingRequest(BaseModel):
     weight: float | None = Field(default=None, ge=MIN_BODY_WEIGHT_KG, le=MAX_BODY_WEIGHT_KG)
     height: int | None = Field(default=None, ge=80, le=250)
     objective: str | None = None
+    app_mode: AppMode = "both"
 
 
 class UserOnboardingResponse(BaseModel):
@@ -26,6 +30,7 @@ class UserOnboardingResponse(BaseModel):
     surname: str
     email: str
     calorie_goal: int | None = None
+    app_mode: AppMode = "both"
     message: str
     saved_to_supabase: bool
     access_token: str
@@ -71,5 +76,6 @@ class UserLoginResponse(BaseModel):
     weight: float | None = None
     height: int | None = None
     objective: str | None = None
+    app_mode: AppMode = "both"
     access_token: str
     token_expires_at: datetime

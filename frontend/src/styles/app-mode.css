@@ -1,0 +1,122 @@
+.app-mode-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.app-mode-legend {
+  padding: 0;
+  margin-bottom: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.app-mode-hint {
+  margin: 0 0 0.7rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-faint);
+}
+
+.app-mode-options {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.app-mode-option {
+  position: relative;
+}
+
+.app-mode-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 52px;
+  padding: 0.72rem 0.85rem;
+  border-radius: var(--radius-control, 14px);
+  border: 1.5px solid var(--line, rgba(128, 128, 128, 0.25));
+  background: var(--surface, transparent);
+  color: var(--text, inherit);
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.app-mode-card:hover {
+  border-color: var(--control, var(--text-faint));
+}
+
+.app-mode-radio:focus-visible + .app-mode-card {
+  outline: 2.5px solid var(--data, #0b57d0);
+  outline-offset: 2px;
+}
+
+.app-mode-radio:checked + .app-mode-card {
+  border-color: var(--data, var(--text));
+  background: var(--surface-raised, rgba(128, 128, 128, 0.08));
+}
+
+.app-mode-radio:disabled + .app-mode-card {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.app-mode-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.12);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.app-mode-radio:checked + .app-mode-card .app-mode-icon {
+  background: var(--data, var(--text));
+  color: var(--background, #fff);
+}
+
+.app-mode-copy {
+  display: grid;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.app-mode-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.app-mode-desc {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--text-faint);
+}
+
+.app-mode-check {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line, rgba(128, 128, 128, 0.35));
+  color: transparent;
+  flex-shrink: 0;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.app-mode-radio:checked + .app-mode-card .app-mode-check {
+  background: var(--data, var(--text));
+  border-color: var(--data, var(--text));
+  color: var(--background, #fff);
+}
+
+.app-mode-status {
+  margin: 0.6rem 0 0;
+  font-size: 0.82rem;
+  color: var(--hifi-muted, var(--text-muted));
+}

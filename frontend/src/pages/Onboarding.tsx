@@ -4,7 +4,8 @@ import { Check, Eye, EyeOff } from 'lucide-react'
 import { submitUserOnboarding } from '../services/api'
 import { describeError } from '../utils/errors.js'
 import { MAX_BODY_WEIGHT_KG, MIN_BODY_WEIGHT_KG } from '../utils/bodyLimits'
-import type { FitnessGoal, UserOnboardingFormData } from '../types'
+import AppModePicker from '../components/common/AppModePicker'
+import type { AppMode, FitnessGoal, UserOnboardingFormData } from '../types'
 import { useT } from '../i18n'
 import '../styles/onboarding.css'
 
@@ -20,6 +21,7 @@ const initialFormData: UserOnboardingFormData = {
   weight: '',
   height: '',
   mainGoal: 'Hypertrophy',
+  appMode: 'both',
 }
 
 function Onboarding() {
@@ -384,6 +386,15 @@ function Onboarding() {
               </header>
 
               <form className="onboarding-form" onSubmit={handleCompleteSignUp} noValidate>
+                {/* App Experience */}
+                <AppModePicker
+                  name="onboarding-app-mode"
+                  legend={t('appMode.title')}
+                  hint={t('appMode.hint')}
+                  value={formData.appMode}
+                  onChange={(mode: AppMode) => handleInputChange('appMode', mode)}
+                />
+
                 {/* Birth Date */}
                 <div className="form-field">
                   <label htmlFor="birthDate" className="form-label">

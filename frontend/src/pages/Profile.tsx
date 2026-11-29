@@ -23,6 +23,9 @@ import { useSocialMe } from '../utils/useSocialMe'
 import LiquidToggle from '../components/ui/LiquidToggle'
 import LanguageSwitch from '../components/ui/LanguageSwitch'
 import { locale, useT, valueLabel } from '../i18n'
+import { hasWorkouts } from '../utils/appMode'
+import { useAppMode } from '../utils/useAppMode'
+import AppModeCard from '../components/profile/AppModeCard'
 import HealthConnectCard from '../components/profile/HealthConnectCard'
 import MuscleFocusCard from '../components/profile/MuscleFocusCard'
 import '../styles/profile.css'
@@ -49,6 +52,8 @@ function formatProgressHours(seconds: number): { value: string; unit: string } {
 function Profile() {
   const t = useT()
   const user = getCurrentUser()
+  const appMode = useAppMode()
+  const workoutsEnabled = hasWorkouts(appMode)
   const navigate = usePageNavigate()
   const [socialMe, setSocialMe] = useSocialMe()
   const location = useLocation()
@@ -95,13 +100,13 @@ function Profile() {
   const premiumPlanLabel = user?.premium_plan === 'annual' ? t('profile.planAnnual') : user?.premium_plan === 'monthly' ? t('profile.planMonthly') : null
 
   useEffect(() => {
-    if (!user?.id) return
+    if (!user?.id || !workoutsEnabled) return
     const controller = new AbortController()
     fetchWorkoutStatistics(user.id, '3M', controller.signal)
       .then((stats) => setWorkoutStats(stats))
       .catch(() => undefined)
     return () => controller.abort()
-  }, [user?.id])
+  }, [user?.id, workoutsEnabled])
 
   useEffect(() => {
     if (!isEditingWeight) return
@@ -457,28 +462,32 @@ function Profile() {
             </p>
           </button>
 
-          <button
-            type="button"
-            className="profile-stat-tile"
-            aria-label={t('profile.timeAria', { value: timeSplit.value, unit: timeSplit.unit })}
-            onClick={() => navigate('/workouts/statistics')}
-          >
-            <span className="profile-stat-label">{t('profile.time')}</span>
-            <p className="profile-stat-val">
-              {timeSplit.value}
-              <small>{timeSplit.unit}</small>
-            </p>
-          </button>
+          {workoutsEnabled && (
+            <>
+              <button
+                type="button"
+                className="profile-stat-tile"
+                aria-label={t('profile.timeAria', { value: timeSplit.value, unit: timeSplit.unit })}
+                onClick={() => navigate('/workouts/statistics')}
+              >
+                <span className="profile-stat-label">{t('profile.time')}</span>
+                <p className="profile-stat-val">
+                  {timeSplit.value}
+                  <small>{timeSplit.unit}</small>
+                </p>
+              </button>
 
-          <button
-            type="button"
-            className="profile-stat-tile"
-            aria-label={t('profile.workoutsAria', { value: totalWorkoutsLabel })}
-            onClick={() => navigate('/workouts/statistics')}
-          >
-            <span className="profile-stat-label">{t('profile.workouts')}</span>
-            <p className="profile-stat-val">{totalWorkoutsLabel}</p>
-          </button>
+              <button
+                type="button"
+                className="profile-stat-tile"
+                aria-label={t('profile.workoutsAria', { value: totalWorkoutsLabel })}
+                onClick={() => navigate('/workouts/statistics')}
+              >
+                <span className="profile-stat-label">{t('profile.workouts')}</span>
+                <p className="profile-stat-val">{totalWorkoutsLabel}</p>
+              </button>
+            </>
+          )}
         </div>
 
         <div className="profile-preview-card">
@@ -510,6 +519,8 @@ function Profile() {
           </button>
           <h1 className="hifi-page-title" id="settings-heading">{t('profile.settings')}</h1>
         </header>
+
+        <AppModeCard />
 
         <form onSubmit={handleSave}>
           <section className="section" aria-labelledby="profile-body">
@@ -566,7 +577,7 @@ function Profile() {
 
         <CommunitySettings me={socialMe} onChange={setSocialMe} />
 
-        <MuscleFocusCard />
+        {workoutsEnabled && <MuscleFocusCard />}
 
         <HealthConnectCard userId={user?.id} />
 

@@ -1,7 +1,9 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import MainLayout from './components/layout/MainLayout'
 import { getCurrentUser, prefetchMainPages } from './services/api'
+import { hasNutrition, hasWorkouts } from './utils/appMode'
+import { useAppMode } from './utils/useAppMode'
 import { useT } from './i18n'
 
 const pages = {
@@ -83,6 +85,20 @@ function ProtectedLayout() {
   return getCurrentUser()?.id ? <MainLayout /> : <Navigate to="/welcome" replace />
 }
 
+function RequireWorkouts() {
+  return hasWorkouts(useAppMode()) ? <Outlet /> : <Navigate to="/" replace />
+}
+
+function RequireNutrition() {
+  return hasNutrition(useAppMode()) ? <Outlet /> : <Navigate to="/" replace />
+}
+
+function LogMealsRoute() {
+  const appMode = useAppMode()
+  if (getCurrentUser()?.id && !hasNutrition(appMode)) return <Navigate to="/" replace />
+  return <LogMeals />
+}
+
 function App() {
   const t = useT()
   return (
@@ -96,23 +112,27 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/onboarding" element={<Onboarding />} />
-          <Route path="/log-meals" element={<LogMeals />} />
+          <Route path="/log-meals" element={<LogMealsRoute />} />
           <Route element={<ProtectedLayout />}>
             <Route path="/" element={<Home />} />
-            <Route path="/workouts" element={<Workouts />} />
-            <Route path="/workouts/ai-weekly" element={<AiWeeklyRoutine />} />
             <Route path="/workouts/statistics" element={<WorkoutStatistics />} />
             <Route path="/statistics" element={<WorkoutStatistics />} />
-            <Route path="/workouts/create" element={<CreateRoutine />} />
-            <Route path="/workouts/active" element={<ActiveWorkout />} />
-            <Route path="/workouts/active/exercises" element={<ExercisePicker />} />
-            <Route path="/exercises/:id/guide" element={<ExerciseGuide />} />
-            <Route path="/exercises/custom" element={<CustomExercise />} />
-            <Route path="/exercises/custom/:id" element={<CustomExercise />} />
-            <Route path="/overtraining-alerts" element={<OvertrainingAlerts />} />
-            <Route path="/nutrition" element={<Nutrition />} />
-            <Route path="/scan-meal" element={<ScanMeal />} />
-            <Route path="/hydration/history" element={<HydrationHistory />} />
+            <Route element={<RequireWorkouts />}>
+              <Route path="/workouts" element={<Workouts />} />
+              <Route path="/workouts/ai-weekly" element={<AiWeeklyRoutine />} />
+              <Route path="/workouts/create" element={<CreateRoutine />} />
+              <Route path="/workouts/active" element={<ActiveWorkout />} />
+              <Route path="/workouts/active/exercises" element={<ExercisePicker />} />
+              <Route path="/exercises/:id/guide" element={<ExerciseGuide />} />
+              <Route path="/exercises/custom" element={<CustomExercise />} />
+              <Route path="/exercises/custom/:id" element={<CustomExercise />} />
+              <Route path="/overtraining-alerts" element={<OvertrainingAlerts />} />
+            </Route>
+            <Route element={<RequireNutrition />}>
+              <Route path="/nutrition" element={<Nutrition />} />
+              <Route path="/scan-meal" element={<ScanMeal />} />
+              <Route path="/hydration/history" element={<HydrationHistory />} />
+            </Route>
             <Route path="/premium" element={<Premium />} />
             <Route path="/community" element={<Community />} />
             <Route path="/community/post/:id" element={<CommunityPost />} />
