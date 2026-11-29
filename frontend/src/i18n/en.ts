@@ -127,6 +127,17 @@ export const en = {
   'profile.saved': 'Profile updated. Your next calorie and workout estimates will use these details.',
   'profile.savedQuick': 'Saved to your profile.',
   'profile.errorSave': "We couldn't save your changes. Please try again.",
+  'appMode.section': 'App experience',
+  'appMode.title': 'How do you want to use BOOOST?',
+  'appMode.hint': 'Choose the areas you want to see. You can change this anytime in Settings.',
+  'appMode.settingsHint': 'Choose which features are shown across the app.',
+  'appMode.bothTitle': 'Full BOOOST',
+  'appMode.bothDesc': 'Workouts, nutrition, tracking, and AI coaching together.',
+  'appMode.workoutsTitle': 'Workouts only',
+  'appMode.workoutsDesc': 'Routines, workout tracking, AI workout plans, and training stats.',
+  'appMode.nutritionTitle': 'Nutrition only',
+  'appMode.nutritionDesc': 'Meal logging, calories, macros, hydration, and nutrition stats.',
+  'appMode.saved': 'App experience updated.',
 
   // Welcome and Login
   'macro.protein': 'Protein',

@@ -46,6 +46,8 @@ export interface ExerciseListResponse {
 
 export type FitnessGoal = 'Lose Weight' | 'Strength' | 'Hypertrophy'
 
+export type AppMode = 'both' | 'workouts' | 'nutrition'
+
 export type PremiumPlan = 'annual' | 'monthly'
 
 export interface UserOnboardingFormData {
@@ -60,6 +62,7 @@ export interface UserOnboardingFormData {
   weight: string
   height: string
   mainGoal: FitnessGoal
+  appMode: AppMode
 }
 
 export interface UserProfile {
@@ -78,6 +81,7 @@ export interface UserProfile {
   weight?: number
   height?: number
   objective?: FitnessGoal
+  app_mode?: AppMode
   calorie_goal?: number
 }
 

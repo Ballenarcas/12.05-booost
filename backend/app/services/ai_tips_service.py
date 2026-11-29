@@ -37,6 +37,7 @@ from app.services.ai_tip_history import (
     summarize_workouts,
 )
 from app.services.exercise_catalog import exercise_label
+from app.services.app_mode import get_app_mode, normalize_app_mode
 from app.services.muscle_focus import get_muscle_focus
 from app.services.nutrition_math import estimate_burned_kcal
 from app.services.premium_service import has_active_premium
@@ -71,6 +72,16 @@ PLAN_NOTES = {
 }
 # These answer today's numbers, so new data may bring them back after a dismiss.
 REACTIVE_KINDS = {"protein_behind", "over_target", "on_track", "goal_reached", "nothing_logged"}
+WORKOUT_ONLY_TIP_KINDS = frozenset({
+    "add_set", "lift_progress", "hard_session", "muscle_gap",
+    "training_gap", "rest_day", "follow_up_muscle", "follow_up_training",
+})
+NUTRITION_ONLY_TIP_KINDS = frozenset({
+    "protein_behind", "over_target", "on_track", "goal_reached",
+    "protein_week", "calorie_week", "logging_streak",
+    "yesterday_recap", "nothing_logged", "follow_up_protein",
+})
+BOTH_REQUIRED_TIP_KINDS = frozenset({"workout_done_kcal"})
 MAX_WEEKLY_SET_GROWTH = 1.10
 PROTEIN_PER_KG = 1.6  # same factor as the dashboard's protein target
 OVER_TARGET_RATIO = 1.10
@@ -688,6 +699,17 @@ def build_candidates(state: dict[str, Any], lang: str | None = None) -> list[dic
             ),
             "action": None,
         })
+    mode = normalize_app_mode(state.get("app_mode"))
+    if mode == "workouts":
+        return [
+            tip for tip in tips
+            if tip["kind"] not in NUTRITION_ONLY_TIP_KINDS and tip["kind"] not in BOTH_REQUIRED_TIP_KINDS
+        ]
+    if mode == "nutrition":
+        return [
+            tip for tip in tips
+            if tip["kind"] not in WORKOUT_ONLY_TIP_KINDS and tip["kind"] not in BOTH_REQUIRED_TIP_KINDS
+        ]
     return tips
 
 
@@ -727,9 +749,12 @@ def collect_state(session: Any, user_id: UUID, day: LocalDay) -> dict[str, Any]:
         return _rows(session.table("workout_plans").select("is_rest_day,exercises")
                      .eq("user_id", uid).eq("plan_date", day.local_date.isoformat()).limit(1).execute())
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        futures = [pool.submit(fn) for fn in (users, meals, meal_history, workouts, plan, accepted)]
-        user_rows, meal_rows, meal_history_rows, workout_rows, plan_rows, accepted_rows = (
+    def app_mode():
+        return get_app_mode(session, user_id)
+
+    with ThreadPoolExecutor(max_workers=7) as pool:
+        futures = [pool.submit(fn) for fn in (users, meals, meal_history, workouts, plan, accepted, app_mode)]
+        user_rows, meal_rows, meal_history_rows, workout_rows, plan_rows, accepted_rows, user_app_mode = (
             future.result() for future in futures
         )
 
@@ -772,6 +797,7 @@ def collect_state(session: Any, user_id: UUID, day: LocalDay) -> dict[str, Any]:
         "weight_kg": weight,
         "streak_days": logging_streak(meal_summary.pop("logged_days")),
         "objective": user.get("objective"),
+        "app_mode": normalize_app_mode(user_app_mode),
         "accepted_recent": summarize_accepted(accepted_rows, day),
         "local_hour": int(min(23, max(0, hours_into_day))),
         **meal_summary,
