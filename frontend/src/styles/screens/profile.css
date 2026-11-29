@@ -914,6 +914,99 @@
 .measurements-tape-delta.is-positive {
   color: var(--green);
 }
+.measurements-stat {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.measurements-note {
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.measurements-history-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.measurements-history-copy .hifi-caption {
+  font-size: 12px;
+  line-height: 1.3;
+}
+.measurements-history-actions {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+}
+.measurements-history-actions .icon-button.ghost {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+.measurements-confirm-delete {
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  font-size: 0.8rem;
+}
+.measurements-form form {
+  display: grid;
+  gap: 12px;
+  margin-top: 1rem;
+}
+.measurements-fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.measurements-fieldset legend {
+  margin-bottom: 4px;
+  padding: 0;
+  color: var(--hifi-muted);
+  font-family: var(--hifi-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+.measurements-field {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--hifi-ink);
+  font-size: 15px;
+}
+.measurements-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.measurements-input small {
+  width: 1.6rem;
+  color: var(--hifi-muted);
+  font-family: var(--hifi-mono);
+  font-size: 12px;
+}
+.measurements-field input {
+  width: 6.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  background: var(--well);
+  font: inherit;
+  font-size: 1rem;
+  text-align: right;
+}
+.measurements-date input {
+  width: auto;
+  text-align: left;
+}
+.measurements-field input::placeholder {
+  color: var(--text-faint);
+}
 
 @media (max-width: 340px) {
   .profile-weight-row {

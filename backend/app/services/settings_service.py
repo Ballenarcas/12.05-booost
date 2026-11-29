@@ -51,3 +51,38 @@ def update_user_settings_db(user_id: str, settings: UserSettingsUpdate):
         raise
     except Exception as e:
         raise RuntimeError(f"Could not update user settings in '{TABLE_NAME}'") from e
+
+
+def update_profile_weight(user_id: str, weight: float) -> None:
+    """Sets the profile weight from a body check-in; the calorie goal follows it, as in the settings."""
+    client = get_supabase(admin=True)
+    if client is None:
+        raise RuntimeError("Database connection unavailable")
+    saved = (
+        client.table(TABLE_NAME)
+        .select("weight,height,age,gender,objective")
+        .eq("id", user_id)
+        .limit(1)
+        .execute()
+        .data
+    )
+    if not saved:
+        raise LookupError("User profile was not found")
+    profile = saved[0]
+    try:
+        unchanged = profile.get("weight") is not None and round(float(profile["weight"]), 1) == round(weight, 1)
+    except (TypeError, ValueError):
+        unchanged = False
+    # The same weight keeps the goal, so an accepted calorie adjustment survives a repeated check-in.
+    if unchanged:
+        return
+    client.table(TABLE_NAME).update({
+        "weight": weight,
+        "calorie_goal": calculate_calorie_goal(
+            weight=weight,
+            height=profile.get("height"),
+            age=profile.get("age"),
+            gender=profile.get("gender"),
+            objective=profile.get("objective"),
+        ),
+    }).eq("id", user_id).execute()
