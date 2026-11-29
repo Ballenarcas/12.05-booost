@@ -13,6 +13,7 @@ import {
 } from '../services/api'
 import { useDialogBehavior } from '../utils/useDialogBehavior'
 import { useT, valueLabel } from '../i18n'
+import { describeError } from '../utils/errors.js'
 
 export default function CustomExercise() {
   const t = useT()
@@ -139,7 +140,7 @@ export default function CustomExercise() {
       sessionStorage.setItem('booost_reopen_exercise_modal', 'true')
       navigate(-1)
     } catch (err: unknown) {
-      setError(err instanceof Error && err.message ? err.message : t('custom.errorSave'))
+      setError(describeError(err, t('custom.errorSave')))
       setIsSaving(false)
     }
   }
@@ -152,7 +153,7 @@ export default function CustomExercise() {
       sessionStorage.setItem('booost_reopen_exercise_modal', 'true')
       navigate(-1)
     } catch (err: unknown) {
-      setError(err instanceof Error && err.message ? err.message : t('custom.errorDelete'))
+      setError(describeError(err, t('custom.errorDelete')))
       setIsSaving(false)
       setShowDeleteModal(false)
     }

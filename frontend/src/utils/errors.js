@@ -1,5 +1,5 @@
-const OFFLINE_MESSAGE = 'You are offline. Check your connection and try again.'
-const UNREACHABLE_MESSAGE = "We couldn't reach BOOOST. Check your connection and try again."
+import { t } from '../i18n'
+
 const NETWORK_FAILURE = /failed to fetch|load failed|network ?error|networkrequestfailed|timed out|timeout|connection (refused|reset|aborted)/i
 const TECHNICAL_DETAIL = /failed to|\b(database|sql|table|supabase|postgrest|http|json|exception|traceback|undefined|null)\b|server error|status \d{3}/i
 
@@ -12,12 +12,12 @@ const TECHNICAL_DETAIL = /failed to|\b(database|sql|table|supabase|postgrest|htt
  */
 export function describeError(error, fallback) {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    return OFFLINE_MESSAGE
+    return t('api.offline')
   }
 
   const message = error instanceof Error ? error.message.trim() : ''
   if (!message) return fallback
-  if (NETWORK_FAILURE.test(message)) return UNREACHABLE_MESSAGE
+  if (NETWORK_FAILURE.test(message)) return t('api.unreachable')
   if (TECHNICAL_DETAIL.test(message)) return fallback
   return message
 }

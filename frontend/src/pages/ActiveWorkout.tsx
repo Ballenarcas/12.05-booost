@@ -1068,7 +1068,7 @@ function ActiveWorkout() {
       setAdjustmentUndo(null)
       setAiAdjustment({ status: 'ready', suggestions: result.suggestions, applied: [] })
     } catch (error) {
-      setAiAdjustment({ status: 'error', message: error instanceof Error ? error.message : t('aw.errorAdjust') })
+      setAiAdjustment({ status: 'error', message: describeError(error, t('aw.errorAdjust')) })
     }
   }
 
@@ -1102,7 +1102,7 @@ function ActiveWorkout() {
       }
       setWarmup({
         status: 'error',
-        message: error instanceof Error ? error.message : t('aw.errorWarmup'),
+        message: describeError(error, t('aw.errorWarmup')),
       })
     }
   }

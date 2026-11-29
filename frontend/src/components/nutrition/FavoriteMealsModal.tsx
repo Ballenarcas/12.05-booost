@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, Heart, Loader2, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import type { FavoriteMeal } from '../../services/api';
 import { locale, useT, valueLabel } from '../../i18n';
+import { describeError } from '../../utils/errors.js';
 
 // The Meals page only lets you browse a week back, so logging further back would hide the meal.
 const MAX_DAYS_BACK = 7;
@@ -72,7 +73,7 @@ export default function FavoriteMealsModal({ favorites, isLoading, loadError, on
       await onLog(logging, day === 'today' ? null : pastInstant);
       setLogging(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('fav.errorLog'));
+      setError(describeError(err, t('fav.errorLog')));
     } finally {
       setBusyId(null);
     }
@@ -84,7 +85,7 @@ export default function FavoriteMealsModal({ favorites, isLoading, loadError, on
     try {
       await onDelete(favorite);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('fav.errorRemove'));
+      setError(describeError(err, t('fav.errorRemove')));
     } finally {
       setBusyId(null);
     }

@@ -9,6 +9,7 @@ import {
 } from '../../services/api';
 import { locale, useT, valueLabel } from '../../i18n';
 import type { MealRecommendation, MealRecommendations } from '../../services/api';
+import { describeError } from '../../utils/errors.js';
 
 
 interface MealRecommendationsModalProps {
@@ -34,7 +35,7 @@ export default function MealRecommendationsModal({ onClose, onAdded, onPremiumRe
 
   const handle = (err: unknown, fallback: string) => {
     if (err instanceof PremiumRequiredError) onPremiumRequired();
-    else setError(err instanceof Error ? err.message : fallback);
+    else setError(describeError(err, fallback));
   };
 
   useEffect(() => {

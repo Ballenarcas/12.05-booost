@@ -12,6 +12,7 @@ import {
   type HydrationToday,
 } from '../../services/api'
 import { locale, t as translateNow, useT } from '../../i18n'
+import { describeError } from '../../utils/errors.js'
 
 const GLASS_ML = 250
 const UNIT_LIMITS = { ml: 5000, glass: 20 } as const
@@ -61,12 +62,12 @@ export default function HydrationSummary({ detailed = false }: { detailed?: bool
     let mounted = true
     fetchHydrationToday()
       .then((next) => mounted && setData(next))
-      .catch((error: Error) => mounted && setNotice(error.message))
+      .catch((error: unknown) => mounted && setNotice(describeError(error, t('api.loadHydration'))))
       .finally(() => mounted && setLoaded(true))
     return () => {
       mounted = false
     }
-  }, [])
+  }, [t])
 
   // Every change goes through here, so the bar and the list never disagree.
   async function update(request: () => Promise<HydrationToday>, failure: string): Promise<boolean> {
@@ -77,7 +78,7 @@ export default function HydrationSummary({ detailed = false }: { detailed?: bool
       setData(rememberHydration(await request()))
       return true
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : failure)
+      setNotice(describeError(error, failure))
       return false
     } finally {
       setBusy(false)

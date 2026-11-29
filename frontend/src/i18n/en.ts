@@ -1347,6 +1347,7 @@ export const en = {
   'api.loadHydration': 'We couldn\'t load your hydration. Please try again.',
   'api.loadTip': 'We couldn\'t load your tip.',
   'api.unreachable': 'We couldn\'t reach BOOOST. Check your connection and try again.',
+  'api.offline': 'You are offline. Check your connection and try again.',
   'api.removeWorkout': 'We couldn\'t remove that workout. Please try again.',
   'api.removeDrink': 'We couldn\'t remove this drink. Please try again.',
   'api.removeFavorite': 'We couldn\'t remove this favorite. Please try again.',

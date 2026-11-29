@@ -1,7 +1,9 @@
 import type { NutritionStatisticsRange } from '../types/nutrition'
+import { locale } from '../i18n/index.ts'
 
-const intFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
-const decimalFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
+// Built per call, so numbers follow the app language after it changes.
+const intFormatter = { format: (value: number) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(value) }
+const decimalFormatter = { format: (value: number) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(value) }
 
 export interface SplitMetricValue {
   value: string
@@ -98,7 +100,7 @@ export function formatProgressionAxisLabel(dateStr: string, range: NutritionStat
   const parsed = parseDateKey(dateStr)
   if (!parsed) return dateStr.toUpperCase()
   const formatted = range === '1W'
-    ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(parsed)
-    : new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(parsed)
+    ? new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric' }).format(parsed)
+    : new Intl.DateTimeFormat(locale(), { month: 'short', year: 'numeric' }).format(parsed)
   return formatted.toUpperCase()
 }

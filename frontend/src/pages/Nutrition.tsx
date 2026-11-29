@@ -25,6 +25,7 @@ import { sameDay } from '../utils/monthGrid';
 import type { FavoriteMeal, FoodSearchItem, MealIngredient, MealLogItem } from '../services/api';
 import HydrationSummary from '../components/home/HydrationSummary';
 import { locale, useT, valueLabel } from '../i18n';
+import { describeError } from '../utils/errors.js'
 
 // Names match ignoring case, like the server's unique rule.
 const favoriteKey = (mealType: string, name: string) => `${mealType}|${name.trim().toLowerCase()}`;
@@ -120,7 +121,7 @@ export default function Nutrition() {
   useEffect(() => {
     fetchFavoriteMeals()
       .then(setFavorites)
-      .catch((error: unknown) => setFavoritesError(error instanceof Error ? error.message : t('meals.errorFavorites')))
+      .catch((error: unknown) => setFavoritesError(describeError(error, t('meals.errorFavorites'))))
       .finally(() => setIsLoadingFavorites(false));
   }, [t]);
 
@@ -160,7 +161,7 @@ export default function Nutrition() {
       setFavorites((current) => (existing
         ? [existing, ...current.filter((favorite) => favorite.id !== existing.id)]
         : current.filter((favorite) => favorite.id !== pendingId)));
-      setFavoriteNotice(error instanceof Error ? error.message : t('meals.errorFavoriteUpdate'));
+      setFavoriteNotice(describeError(error, t('meals.errorFavoriteUpdate')));
     } finally {
       setHeartBusyId(null);
     }
@@ -257,7 +258,7 @@ export default function Nutrition() {
           if (isCurrent) setFoodSuggestions(items);
         })
         .catch((error: unknown) => {
-          if (isCurrent) setEditError(error instanceof Error ? error.message : t('meals.errorSearch'));
+          if (isCurrent) setEditError(describeError(error, t('meals.errorSearch')));
         })
         .finally(() => {
           if (isCurrent) setIsSearchingFoods(false);
@@ -445,7 +446,7 @@ export default function Nutrition() {
       setMeals((current) => current.map((meal) => meal.id === updatedMeal.id ? updatedMeal : meal));
       setEditingMeal(null);
     } catch (error) {
-      setEditError(error instanceof Error ? error.message : t('meals.errorUpdate'));
+      setEditError(describeError(error, t('meals.errorUpdate')));
     } finally {
       setIsSavingEdit(false);
     }
@@ -465,7 +466,7 @@ export default function Nutrition() {
       setMeals((current) => current.filter((meal) => meal.id !== deletingMeal.id));
       setDeletingMeal(null);
     } catch (error) {
-      setDeleteError(error instanceof Error ? error.message : t('meals.errorRemove'));
+      setDeleteError(describeError(error, t('meals.errorRemove')));
     } finally {
       setIsDeletingMeal(false);
     }

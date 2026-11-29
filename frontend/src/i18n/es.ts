@@ -1348,6 +1348,7 @@ export const es: Record<MessageKey, string> = {
   'api.loadHydration': 'No hemos podido cargar tu hidratación. Inténtalo de nuevo.',
   'api.loadTip': 'No hemos podido cargar tu consejo.',
   'api.unreachable': 'No podemos conectar con BOOOST. Revisa tu conexión e inténtalo de nuevo.',
+  'api.offline': 'No tienes conexión. Revísala e inténtalo de nuevo.',
   'api.removeWorkout': 'No hemos podido eliminar ese entreno. Inténtalo de nuevo.',
   'api.removeDrink': 'No hemos podido quitar esta bebida. Inténtalo de nuevo.',
   'api.removeFavorite': 'No hemos podido quitar esta favorita. Inténtalo de nuevo.',
