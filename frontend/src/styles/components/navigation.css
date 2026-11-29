@@ -39,12 +39,13 @@
   align-items: center;
   margin: 0 auto;
   padding: 5px;
-  border: 1px solid var(--lg-small-border);
+  border: 1px solid var(--lg-medium-border);
   border-radius: 296px;
-  background: var(--lg-small-bg);
-  box-shadow: var(--lg-small-shadow);
-  -webkit-backdrop-filter: var(--lg-small-blur);
-  backdrop-filter: var(--lg-small-blur);
+  /* Frosted glass by default; clear refracting glass where the browser can (components/glass.css). */
+  background: var(--lg-medium-bg);
+  box-shadow: var(--lg-medium-shadow);
+  -webkit-backdrop-filter: var(--lg-medium-blur);
+  backdrop-filter: var(--lg-medium-blur);
   isolation: isolate;
   touch-action: pan-y;
   user-select: none;
@@ -61,10 +62,13 @@
   top: 5px;
   bottom: 5px;
   left: 0;
-  z-index: 0;
+  /* Above the icons, like a glass lens laid on them; clicks pass through. */
+  z-index: 2;
   border-radius: 100px;
   background: var(--lg-pill-bg);
   box-shadow: var(--lg-pill-shadow);
+  -webkit-backdrop-filter: saturate(1.5);
+  backdrop-filter: saturate(1.5);
   pointer-events: none;
   will-change: transform, width;
   transform-origin: center center;
@@ -189,9 +193,12 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  color: #fff;
-  background: radial-gradient(circle at 35% 30%, #4d97d4 0%, #1563a6 75%);
-  box-shadow: 0 6px 18px rgba(21, 99, 166, 0.4);
+  /* A glass bubble like the dock; the icon carries the accent so it reads on any page. */
+  color: var(--lg-accent-ink);
+  background: var(--lg-medium-bg);
+  box-shadow: var(--lg-medium-shadow);
+  -webkit-backdrop-filter: var(--lg-medium-blur);
+  backdrop-filter: var(--lg-medium-blur);
   cursor: pointer;
   view-transition-name: coach-fab;
 }

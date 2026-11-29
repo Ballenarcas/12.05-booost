@@ -403,14 +403,16 @@ a.profile-row-button { text-decoration: none; }
   border: 0;
   border-radius: 14px;
   color: inherit;
-  background: var(--hifi-card);
-  box-shadow: inset -1px -1px 5px #ececec;
+  background: var(--lg-medium-bg);
+  box-shadow: var(--lg-medium-shadow);
+  -webkit-backdrop-filter: var(--lg-medium-blur);
+  backdrop-filter: var(--lg-medium-blur);
   cursor: pointer;
   text-align: left;
   transition: transform var(--motion-fast) var(--ease-out);
 }
 :root[data-theme="dark"] .profile-stat-tile {
-  box-shadow: none;
+  box-shadow: var(--lg-medium-shadow);
 }
 .profile-stat-tile:active {
   transform: scale(0.98);
@@ -464,11 +466,13 @@ a.profile-row-button { text-decoration: none; }
   gap: 14px;
   padding: 16px;
   border-radius: 14px;
-  background: var(--hifi-card);
-  box-shadow: inset -1px -1px 5px #ececec;
+  background: var(--lg-medium-bg);
+  box-shadow: var(--lg-medium-shadow);
+  -webkit-backdrop-filter: var(--lg-medium-blur);
+  backdrop-filter: var(--lg-medium-blur);
 }
 :root[data-theme="dark"] .profile-preview-card {
-  box-shadow: none;
+  box-shadow: var(--lg-medium-shadow);
 }
 .profile-preview-copy {
   margin: 0;

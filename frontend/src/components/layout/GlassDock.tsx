@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Compone
 import { useLocation } from 'react-router-dom'
 import { useT, type MessageKey } from '../../i18n'
 import { usePageNavigate } from '../../utils/usePageNavigate'
+import GlassRefraction from '../ui/GlassRefraction'
 import { prefersStillness } from '../../utils/useSpring'
 
 type DockIcon = ComponentType<LucideProps>
@@ -251,6 +252,7 @@ export default function GlassDock() {
   return (
     <>
       <div className="gdock-edge" aria-hidden="true" />
+      <GlassRefraction target={navRef} />
       <nav
         ref={navRef}
         className={`gdock${dragging ? ' is-dragging' : ''}`}

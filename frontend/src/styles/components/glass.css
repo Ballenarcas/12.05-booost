@@ -25,6 +25,81 @@
   box-shadow: var(--lg-large-shadow);
 }
 
+/* Glass card material: the sheen and the rim are layers inside the card, under its content.
+   isolation keeps them above the card's own background without lifting them over the text. */
+:where(.cm-composer, .cm-post-slot, .cm-detail, .cm-reply-form, .cm-comments li, .cm-profile-hero, .cm-member,
+  .cm-empty, .cm-join, .profile-hero-card, .profile-settings-stack .section, .hifi-card, .profile-stat-tile,
+  .profile-preview-card, .lg-surface-medium, .gdock, .coach-fab) {
+  position: relative;
+  isolation: isolate;
+}
+:is(.cm-composer, .cm-post-slot, .cm-detail, .cm-reply-form, .cm-comments li, .cm-profile-hero, .cm-member,
+  .cm-empty, .cm-join, .profile-hero-card, .profile-settings-stack .section, .hifi-card, .profile-stat-tile,
+  .profile-preview-card, .lg-surface-medium, .gdock, .coach-fab)::before,
+:is(.cm-composer, .cm-post-slot, .cm-detail, .cm-reply-form, .cm-comments li, .cm-profile-hero, .cm-member,
+  .cm-empty, .cm-join, .profile-hero-card, .profile-settings-stack .section, .hifi-card, .profile-stat-tile,
+  .profile-preview-card, .lg-surface-medium, .gdock, .coach-fab)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+:is(.cm-composer, .cm-post-slot, .cm-detail, .cm-reply-form, .cm-comments li, .cm-profile-hero, .cm-member,
+  .cm-empty, .cm-join, .profile-hero-card, .profile-settings-stack .section, .hifi-card, .profile-stat-tile,
+  .profile-preview-card, .lg-surface-medium, .gdock, .coach-fab)::before {
+  background: var(--lg-card-sheen);
+}
+/* A 1.5px ring cut out of a gradient: brighter where light would hit the top-left and bottom-right edges. */
+:is(.cm-composer, .cm-post-slot, .cm-detail, .cm-reply-form, .cm-comments li, .cm-profile-hero, .cm-member,
+  .cm-empty, .cm-join, .profile-hero-card, .profile-settings-stack .section, .hifi-card, .profile-stat-tile,
+  .profile-preview-card, .lg-surface-medium, .gdock, .coach-fab)::after {
+  padding: 1.5px;
+  background: var(--lg-card-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :is(.cm-composer, .cm-post-slot, .cm-detail, .cm-reply-form, .cm-comments li, .cm-profile-hero, .cm-member,
+    .cm-empty, .cm-join, .profile-hero-card, .profile-settings-stack .section, .hifi-card, .profile-stat-tile,
+  .profile-preview-card, .lg-surface-medium, .gdock, .coach-fab) {
+    background: var(--lg-card-solid);
+  }
+}
+
+/* Clear refracting glass (components/ui/GlassRefraction): the backdrop is bent at the edges instead of
+   frosted, so the sheen and the rim of the frosted material are not drawn. */
+:is(.gdock, .coach-fab).is-refracting {
+  border-color: transparent;
+  background: var(--lg-clear-frost);
+  /* The bend, then a light blur and a tint, so text behind never shows through sharp or split in colour. */
+  -webkit-backdrop-filter: var(--glass-refraction) blur(5px) saturate(1.5);
+  backdrop-filter: var(--glass-refraction) blur(5px) saturate(1.5);
+  box-shadow: var(--lg-clear-shadow);
+}
+:is(.gdock, .coach-fab).is-refracting::before,
+:is(.gdock, .coach-fab).is-refracting::after { display: none; }
+/* The frosted fade under the dock would hide what the clear dock refracts. */
+.gdock-edge:has(~ .gdock.is-refracting) { display: none; }
+/* The filter must stay rendered (not display: none) for url(#id) to resolve. */
+.glass-refraction-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+
+/* Glass buttons in page headers: back, settings, the community bar and the day arrows. :root lifts
+   them over each page's own flat button style. */
+:root :is(.scan-back, .cm-icon-btn, .ot-back, .profile-gear, .meal-day-nav .subpage-button,
+  :is(header, [class*="-header"]) .icon-button) {
+  border: 0;
+  border-radius: 999px;
+  background: var(--lg-button-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: var(--lg-button-shadow);
+}
+/* The text back link becomes a pill with room around its label. */
+:root .ot-back { padding: 0 14px 0 8px; }
+
 /* Scroll Edge Effect - Hard (Figma 2:55): crisp frosted header/footer edge. */
 .lg-scroll-edge-hard {
   background: var(--lg-edge-hard-bg);
