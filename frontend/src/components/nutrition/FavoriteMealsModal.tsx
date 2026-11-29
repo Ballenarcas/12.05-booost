@@ -3,6 +3,7 @@ import { ArrowLeft, Heart, Loader2, Pencil, Plus, Search, Trash2, X } from 'luci
 import type { FavoriteMeal } from '../../services/api';
 import { locale, useT, valueLabel } from '../../i18n';
 import { describeError } from '../../utils/errors.js';
+import { useDialogBehavior } from '../../utils/useDialogBehavior';
 
 // The Meals page only lets you browse a week back, so logging further back would hide the meal.
 const MAX_DAYS_BACK = 7;
@@ -91,9 +92,12 @@ export default function FavoriteMealsModal({ favorites, isLoading, loadError, on
     }
   };
 
+  // Escape closes it like the backdrop, but never in the middle of a save.
+  const dialogRef = useDialogBehavior(true, () => { if (!busyId) onClose(); });
+
   return (
     <div className="modal-backdrop" onClick={() => !busyId && onClose()}>
-      <div className="modal-dialog" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="favorites-title">
+      <div className="modal-dialog" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="favorites-title" ref={dialogRef} tabIndex={-1}>
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             {logging && (

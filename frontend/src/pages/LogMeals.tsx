@@ -20,6 +20,7 @@ import { summarizeMeal } from '../utils/mealComposition.js'
 import { describeError } from '../utils/errors.js'
 import backIcon from '../assets/scan/back.svg'
 import { locale, useT, valueLabel } from '../i18n'
+import { useDialogBehavior } from '../utils/useDialogBehavior'
 
 type PlateFood = {
   name: string
@@ -353,6 +354,9 @@ export function LogMeals() {
     { label: t('macro.carbs'), value: calculatedNutrition.carbs, target: nutritionData?.target_carbs_g ?? 0 },
   ]
 
+  // Escape only closes the tip; accepting or declining stays a tap on its buttons.
+  const tipDialogRef = useDialogBehavior(isTipOpen, () => { if (!isDeciding) { setIsTipOpen(false); setAdjustmentError(null) } })
+
   return (
     <div className="screen hifi-screen hifi-theme add-food-screen">
       <header className="add-food-header">
@@ -513,7 +517,7 @@ export function LogMeals() {
 
       {isTipOpen && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="calorie-adjustment-title">
-          <div className="modal-dialog tip-dialog">
+          <div className="modal-dialog tip-dialog" ref={tipDialogRef} tabIndex={-1}>
             <div className="modal-header">
               <h2 className="modal-title" id="calorie-adjustment-title">
                 {adjustment?.has_change ? t('add.goalAdjustment') : t('add.trainerTip')}

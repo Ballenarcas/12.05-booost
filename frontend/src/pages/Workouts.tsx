@@ -11,6 +11,7 @@ import WorkoutPhoto from '../components/workout/WorkoutPhoto'
 import { planWorkoutState } from '../utils/workoutPlan'
 import { locale, t as tr, useT } from '../i18n'
 import type { ActiveExercise, JointLocation, Routine, WorkoutHistoryEntry } from '../types/workout'
+import { useDialogBehavior } from '../utils/useDialogBehavior'
 
 function formatWorkoutDuration(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return tr('workouts.unavailable')
@@ -378,6 +379,10 @@ function Workouts() {
   const completedToday = summary?.completed_workout_today
   const planDuration = summary?.workout && summary.workout.title === plan?.title ? summary.workout.estimated_duration_minutes : null
 
+  const deleteWorkoutDialogRef = useDialogBehavior(Boolean(workoutToDelete), () => { if (!isDeletingWorkout) setWorkoutToDelete(null) })
+  const deleteRoutineDialogRef = useDialogBehavior(Boolean(routineToDelete), () => { if (!isDeletingRoutine) setRoutineToDelete(null) })
+  const discardDialogRef = useDialogBehavior(showDiscardActiveWorkout, () => setShowDiscardActiveWorkout(false))
+
   return (
     <div className="screen hifi-screen workouts-screen">
       <header className="hifi-page-header">
@@ -573,7 +578,7 @@ function Workouts() {
       </section>
 
       {workoutToDelete && <div className="modal-backdrop">
-        <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="delete-workout-title">
+        <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="delete-workout-title" ref={deleteWorkoutDialogRef} tabIndex={-1}>
           <p className="eyebrow">{t('workouts.removeHistory')}</p>
           <h2 id="delete-workout-title">{t('workouts.deleteQuestion', { name: workoutToDelete.name })}</h2>
           <p>{t('workouts.deleteWorkoutBody')}</p>
@@ -588,7 +593,7 @@ function Workouts() {
       </div>}
 
       {routineToDelete && <div className="modal-backdrop">
-        <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="delete-routine-title">
+        <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="delete-routine-title" ref={deleteRoutineDialogRef} tabIndex={-1}>
           <p className="eyebrow">{t('workouts.removeRoutine')}</p>
           <h2 id="delete-routine-title">{t('workouts.deleteQuestion', { name: routineToDelete.name })}</h2>
           <p>{t('workouts.deleteRoutineBody')}</p>
@@ -603,7 +608,7 @@ function Workouts() {
       </div>}
 
       {showDiscardActiveWorkout && <div className="modal-backdrop">
-        <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="discard-active-workout-title">
+        <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="discard-active-workout-title" ref={discardDialogRef} tabIndex={-1}>
           <p className="eyebrow">{t('progressBar.inProgress')}</p>
           <h2 id="discard-active-workout-title">{t('workouts.discardOngoing')}</h2>
           <p>{t('workouts.discardOngoingBody', { name: ongoingWorkoutName })}</p>

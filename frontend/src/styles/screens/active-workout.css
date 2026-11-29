@@ -435,3 +435,7 @@
 @media (prefers-reduced-motion: reduce) {
   .aw-exercise-body, .aw-rest-sheet { animation: none; }
 }
+
+/* A 44px touch target around the 36px icon, without changing how it looks. */
+.aw-set-close { position: relative; }
+.aw-set-close::before { content: ""; position: absolute; inset: -4px; }

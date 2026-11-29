@@ -27,6 +27,7 @@ import type { FavoriteMeal, FoodSearchItem, MealIngredient, MealLogItem } from '
 import HydrationSummary from '../components/home/HydrationSummary';
 import { locale, useT, valueLabel } from '../i18n';
 import { describeError } from '../utils/errors.js'
+import { useDialogBehavior } from '../utils/useDialogBehavior'
 
 // Names match ignoring case, like the server's unique rule.
 const favoriteKey = (mealType: string, name: string) => `${mealType}|${name.trim().toLowerCase()}`;
@@ -491,6 +492,10 @@ export default function Nutrition() {
     }
   };
 
+  // The quantity warning sits on top of the editor and handles its own Escape.
+  const editDialogRef = useDialogBehavior(Boolean(editingMeal), () => { if (!isSavingEdit && !highQuantityWarning) closeEditor(); });
+  const deleteDialogRef = useDialogBehavior(Boolean(deletingMeal), () => { if (!isDeletingMeal) { setDeletingMeal(null); setDeleteError(null); } });
+
   return (
     <div
       className="screen hifi-screen hifi-theme meals-screen"
@@ -648,7 +653,7 @@ export default function Nutrition() {
 
       {editingMeal && (
         <div className="modal-backdrop" onClick={() => !isSavingEdit && closeEditor()}>
-          <div className="modal-dialog" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="edit-meal-title">
+          <div className="modal-dialog" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="edit-meal-title" ref={editDialogRef} tabIndex={-1}>
             <div className="modal-header">
               <div>
                 <h2 id="edit-meal-title" className="modal-title">{editingFavoriteId ? t('meals.editFavorite') : t('meals.editMeal')}</h2>
@@ -840,7 +845,7 @@ export default function Nutrition() {
 
       {deletingMeal && (
         <div className="modal-backdrop">
-          <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="delete-meal-title">
+          <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="delete-meal-title" ref={deleteDialogRef} tabIndex={-1}>
             <h2 id="delete-meal-title">{t('workouts.deleteQuestion', { name: deletingMeal.meal_name })}</h2>
             <p>{t('meals.deleteBody')}</p>
             {deleteError && <p className="form-error" role="alert">{deleteError}</p>}

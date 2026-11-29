@@ -71,3 +71,7 @@
 @media (prefers-reduced-motion: reduce) {
   .coach-progress, .coach-progress-step, .coach-dots i { animation: none; }
 }
+
+/* Answer chips reach a 44px touch target without looking taller. */
+.coach-message li button { position: relative; }
+.coach-message li button::before { content: ""; position: absolute; inset: -4px 0; }

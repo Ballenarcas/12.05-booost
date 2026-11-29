@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom'
 import { activeWorkoutStorageKey } from '../../services/api'
 import { usePageNavigate } from '../../utils/usePageNavigate'
 import { useT } from '../../i18n'
+import { useDialogBehavior } from '../../utils/useDialogBehavior'
 
 type ActiveWorkoutSummary = { name: string; startedAt: string }
 
@@ -51,6 +52,7 @@ export default function WorkoutInProgressBar() {
   }, [])
 
   // The exercise guide is read mid-workout; the bar would cover its instructions.
+  const discardDialogRef = useDialogBehavior(isDiscardOpen, () => setIsDiscardOpen(false))
   if (!workout || pathname.startsWith('/workouts/active') || pathname.endsWith('/guide')) return null
   const workoutName = workout.name || t('progressBar.inProgress')
 
@@ -83,7 +85,7 @@ export default function WorkoutInProgressBar() {
 
       {isDiscardOpen && (
         <div className="modal-backdrop">
-          <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="discard-workout-title">
+          <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="discard-workout-title" ref={discardDialogRef} tabIndex={-1}>
             <p className="eyebrow">{t('progressBar.inProgress')}</p>
             <h2 id="discard-workout-title">{t('progressBar.discardQuestion')}</h2>
             <p>{t('progressBar.discardBody', { name: workoutName })}</p>

@@ -7,6 +7,10 @@
 .language-switch button:focus-visible { outline: 2px solid #0052b1; outline-offset: 2px; }
 .hifi-theme :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"]) { font-family: var(--hifi-sans); }
 .hifi-theme :is(.settings-input, .picker-search, .hydration-amount-input) { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* The language segments reach a 44px touch target without looking taller. */
+.language-switch button { position: relative; }
+.language-switch button::before { content: ""; position: absolute; inset: -6px 0; }
 .search-field { display: flex; min-height: 2.75rem; align-items: center; gap: 0.45rem; padding: 0 0.65rem; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--text-muted); }
 .search-field input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--text); background: transparent; font: inherit; }
 .workout-name-field { display: grid; gap: 0.4rem; margin-top: 1rem; }
