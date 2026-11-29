@@ -7,12 +7,12 @@ import { ProfileSkeleton } from '../components/community/Skeleton'
 import { blockMember, fetchMember, fetchMemberPosts, followMember, unblockMember, unfollowMember } from '../services/api'
 import type { MemberProfile } from '../types/social'
 import { describeError } from '../utils/errors.js'
-import { usePageNavigate } from '../utils/usePageNavigate'
+import { useGoBack } from '../utils/usePageNavigate'
 import { locale, useT } from '../i18n'
 
 function MemberPage({ username }: { username: string }) {
   const t = useT()
-  const navigate = usePageNavigate()
+  const goBack = useGoBack('/community')
   const menuId = useId()
   const popoverRef = useRef<HTMLDivElement>(null)
   const [profile, setProfile] = useState<MemberProfile | null>(null)
@@ -50,7 +50,7 @@ function MemberPage({ username }: { username: string }) {
   const topbar = (
     <div className="cm-topbar">
       <header className="cm-topbar-back">
-        <button type="button" className="cm-icon-btn" aria-label={t('common.back')} onClick={() => navigate(-1)}>
+        <button type="button" className="cm-icon-btn" aria-label={t('common.back')} onClick={() => goBack()}>
           <ArrowLeft size={20} aria-hidden="true" />
         </button>
         <div className="cm-topbar-heading">

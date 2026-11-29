@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { usePageNavigate } from '../utils/usePageNavigate'
+import { usePageNavigate, useGoBack } from '../utils/usePageNavigate'
 import { Crown, Loader2, Sparkles, X } from 'lucide-react'
 import {
   addMealLog,
@@ -71,6 +71,7 @@ function consumedAtFor(day: string): string {
 export function LogMeals() {
   const t = useT()
   const navigate = usePageNavigate()
+  const goBack = useGoBack('/nutrition')
   const location = useLocation()
   const [pastDay, setPastDay] = useState(() => pastDayFrom(location.state))
   const currentUser = getCurrentUser()
@@ -269,7 +270,7 @@ export function LogMeals() {
   const plateNutrition = useMemo(() => summarizeMeal(plateFoods), [plateFoods])
 
   const handleBack = () => {
-    navigate(-1)
+    goBack()
   }
 
   const handleSelectSuggestion = (item: FoodSearchItem) => {

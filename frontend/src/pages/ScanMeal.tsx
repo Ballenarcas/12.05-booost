@@ -26,6 +26,7 @@ import frameImage from '../assets/scan/frame.svg'
 import shutterImage from '../assets/scan/shutter.svg'
 import { locale, t as tr, useT } from '../i18n'
 import Collapse from '../components/ui/Collapse'
+import { useGoBack } from '../utils/usePageNavigate'
 
 type ScanPhase = 'idle' | 'analyzing' | 'results' | 'saving' | 'error'
 
@@ -76,6 +77,7 @@ function todayLabel(): string {
 export default function ScanMeal() {
   const t = useT()
   const navigate = useNavigate()
+  const goBack = useGoBack('/log-meals')
   const user = getCurrentUser()
   const cameraInputRef = useRef<HTMLInputElement>(null)
   const galleryInputRef = useRef<HTMLInputElement>(null)
@@ -298,7 +300,7 @@ export default function ScanMeal() {
   return (
     <div className="screen hifi-theme scan-screen">
       <header className="scan-header">
-        <button className="scan-back" type="button" onClick={() => navigate(-1)} aria-label={t('common.back')}>
+        <button className="scan-back" type="button" onClick={() => goBack()} aria-label={t('common.back')}>
           <img src={backIcon} alt="" width={36} height={37} />
         </button>
         <div className="scan-title-row">

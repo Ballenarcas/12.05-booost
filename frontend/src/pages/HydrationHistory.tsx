@@ -1,8 +1,8 @@
 import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, Droplets, GlassWater, Target } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { fetchHydrationHistory, type HydrationHistoryWeek } from '../services/api'
 import { locale, t as tr, useT } from '../i18n'
+import { useGoBack } from '../utils/usePageNavigate'
 
 // Monday first, in the app language (1 Jan 2024 was a Monday).
 const weekdays = () => Array.from({ length: 7 }, (_, index) =>
@@ -177,7 +177,7 @@ function WeekChart({ data, todayKey }: { data: HydrationHistoryWeek; todayKey: s
 
 export default function HydrationHistory() {
   const t = useT()
-  const navigate = useNavigate()
+  const goBack = useGoBack('/')
   const currentWeekStart = toDateKey(startOfWeek(new Date()))
   const todayKey = toDateKey(new Date())
   const [weekStart, setWeekStart] = useState(currentWeekStart)
@@ -231,7 +231,7 @@ export default function HydrationHistory() {
           className="icon-button hydration-history-back"
           type="button"
           aria-label={t('common.back')}
-          onClick={() => navigate(-1)}
+          onClick={() => goBack()}
         >
           <ArrowLeft size={21} aria-hidden="true" />
         </button>

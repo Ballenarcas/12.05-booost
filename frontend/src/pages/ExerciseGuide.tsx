@@ -7,6 +7,7 @@ import { useT, valueLabel } from '../i18n'
 import MediaCredit from '../components/workout/MediaCredit'
 import type { Exercise } from '../types'
 import backIcon from '../assets/scan/back.svg'
+import { useGoBack } from '../utils/usePageNavigate'
 
 function GuideList({ id, title, items, ordered = false }: { id: string; title: string; items?: string[]; ordered?: boolean }) {
   if (!items?.length) return null
@@ -28,6 +29,7 @@ function toSteps(description?: string | null): string[] {
 function ExerciseGuide() {
   const t = useT()
   const navigate = useNavigate()
+  const goBack = useGoBack('/workouts')
   const { id = '' } = useParams()
   const location = useLocation()
   const { replaceExerciseIndex, fromWorkout } = (location.state as { replaceExerciseIndex?: number; fromWorkout?: boolean } | null) ?? {}
@@ -72,7 +74,7 @@ function ExerciseGuide() {
   return (
     <div className="screen hifi-screen hifi-theme exercise-guide-screen">
       <header className="exercise-guide-header">
-        <button className="scan-back" type="button" onClick={() => navigate(-1)} aria-label={t('common.back')}>
+        <button className="scan-back" type="button" onClick={() => goBack()} aria-label={t('common.back')}>
           <img src={backIcon} alt="" width={36} height={37} />
         </button>
         <div>
