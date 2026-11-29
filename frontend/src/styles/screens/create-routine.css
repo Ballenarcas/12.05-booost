@@ -12,13 +12,6 @@
 .exercise-picker-item span { display: grid; gap: 0.25rem; min-width: 0; }
 .exercise-picker-item strong { overflow: hidden; font-size: 0.88rem; text-overflow: ellipsis; white-space: nowrap; }
 .exercise-picker-item small { overflow: hidden; color: var(--text-muted); font-size: 0.8rem; text-overflow: ellipsis; white-space: nowrap; }
-.pagination-pages { display: flex; align-items: center; gap: 0.25rem; }
-.pagination-page-slot { display: contents; }
-.pagination-page, .pagination-arrow { display: inline-flex; min-width: 2.35rem; min-height: 2.35rem; align-items: center; justify-content: center; gap: 0.2rem; padding: 0 0.45rem; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--text-muted); background: var(--surface); cursor: pointer; font: inherit; font-size: 0.8rem; }
-.pagination-page.is-current { border-color: var(--text); color: var(--text); background: transparent; }
-.pagination-arrow:disabled { cursor: not-allowed; opacity: 0.4; }
-.pagination-ellipsis { padding: 0 0.15rem; color: var(--text-muted); }
-.pagination-count { flex-basis: 100%; color: var(--text-muted); font-size: 0.8rem; text-align: center; }
 .routine-builder-header { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; margin-bottom: 1.25rem; }
 .routine-builder-header h1 { margin: 0; font-size: 1.45rem; }
 .routine-builder-fields { display: grid; gap: 0.8rem; margin-bottom: 1.1rem; padding: 1rem; }

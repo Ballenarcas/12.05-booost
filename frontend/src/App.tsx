@@ -14,7 +14,6 @@ const pages = {
   AiWeeklyRoutine: () => import('./pages/AiWeeklyRoutine'),
   CreateRoutine: () => import('./pages/CreateRoutine'),
   CustomExercise: () => import('./pages/CustomExercise'),
-  ExercisePicker: () => import('./pages/ExercisePicker'),
   HydrationHistory: () => import('./pages/HydrationHistory'),
   Login: () => import('./pages/Login'),
   ForgotPassword: () => import('./pages/ForgotPassword'),
@@ -59,7 +58,6 @@ const CommunityProfile = lazy(pages.CommunityProfile)
 const AiWeeklyRoutine = lazy(pages.AiWeeklyRoutine)
 const CreateRoutine = lazy(pages.CreateRoutine)
 const CustomExercise = lazy(pages.CustomExercise)
-const ExercisePicker = lazy(pages.ExercisePicker)
 const HydrationHistory = lazy(pages.HydrationHistory)
 const Login = lazy(pages.Login)
 const ForgotPassword = lazy(pages.ForgotPassword)
@@ -105,7 +103,6 @@ function App() {
             <Route path="/statistics" element={<WorkoutStatistics />} />
             <Route path="/workouts/create" element={<CreateRoutine />} />
             <Route path="/workouts/active" element={<ActiveWorkout />} />
-            <Route path="/workouts/active/exercises" element={<ExercisePicker />} />
             <Route path="/exercises/:id/guide" element={<ExerciseGuide />} />
             <Route path="/exercises/custom" element={<CustomExercise />} />
             <Route path="/exercises/custom/:id" element={<CustomExercise />} />

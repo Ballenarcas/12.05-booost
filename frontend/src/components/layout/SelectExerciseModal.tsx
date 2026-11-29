@@ -6,6 +6,8 @@ import MediaCredit from '../workout/MediaCredit';
 import { useNavigate } from 'react-router-dom';
 import type { Exercise } from '../../types';
 import { useT, valueLabel } from '../../i18n';
+import { describeError } from '../../utils/errors.js'
+import { useDialogBehavior } from '../../utils/useDialogBehavior';
 
 interface SelectExerciseModalProps {
   isOpen: boolean;
@@ -26,6 +28,8 @@ export const SelectExerciseModal: React.FC<SelectExerciseModalProps> = ({
 }) => {
   const t = useT();
   const navigate = useNavigate();
+  // Escape closes it and focus returns to the opener; the search field keeps its autofocus.
+  useDialogBehavior(isOpen, onClose);
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedMuscleGroup, setSelectedMuscleGroup] = useState('');
@@ -63,7 +67,7 @@ export const SelectExerciseModal: React.FC<SelectExerciseModalProps> = ({
       })
       .catch((error: unknown) => {
         if (isCurrent) {
-          setMuscleGroupError(error instanceof Error ? error.message : t('picker.errorGroups'));
+          setMuscleGroupError(describeError(error, t('picker.errorGroups')));
           setMuscleGroupsLoaded(true);
         }
       });
@@ -88,7 +92,7 @@ export const SelectExerciseModal: React.FC<SelectExerciseModalProps> = ({
       })
       .catch((error: unknown) => {
         if (isCurrent) {
-          setLoadError(error instanceof Error ? error.message : t('picker.errorExercises'));
+          setLoadError(describeError(error, t('picker.errorExercises')));
           setResolvedExerciseRequest(exerciseRequestKey);
         }
       });
@@ -137,20 +141,23 @@ export const SelectExerciseModal: React.FC<SelectExerciseModalProps> = ({
           maxHeight: '65vh', overflow: 'hidden', boxSizing: 'border-box',
         }}
         onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="select-exercise-title"
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', marginBottom: '16px' }}>
-          <h2 style={{ fontSize: '14px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', margin: 0, textAlign: 'center', color: 'var(--text)' }}>
+          <h2 id="select-exercise-title" style={{ fontSize: '14px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', margin: 0, textAlign: 'center', color: 'var(--text)' }}>
             {t('picker.title')}
           </h2>
-          <button onClick={onClose} type="button" style={{ position: 'absolute', right: 0, background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center' }}>
-            <X size={18} />
+          <button onClick={onClose} type="button" aria-label={t('common.close')} style={{ position: 'absolute', right: 0, display: 'grid', minWidth: '44px', minHeight: '44px', placeItems: 'center', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 0 }}>
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 
         <div style={{ position: 'relative', marginBottom: '14px' }}>
           <input
             type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t('picker.search')} autoFocus
+            placeholder={t('picker.search')} aria-label={t('picker.searchShort')} autoFocus
             style={{ width: '100%', padding: '11px 38px 11px 14px', backgroundColor: 'var(--surface-raised)', border: 'none', borderRadius: '12px', color: 'var(--text)', fontSize: '13.5px', outline: 'none', boxSizing: 'border-box' }}
           />
           <Search size={17} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
@@ -167,16 +174,16 @@ export const SelectExerciseModal: React.FC<SelectExerciseModalProps> = ({
             {muscleGroups.map((group) => <option key={group} value={group}>{valueLabel(t, 'muscle', group)}</option>)}
           </select>
           {muscleGroupError && <span role="alert" style={{ color: 'var(--negative)', fontWeight: 400 }}>{muscleGroupError}</span>}
-          {!muscleGroupsLoaded && <span role="status" style={{ color: 'var(--text-muted)', fontWeight: 400 }}>Loading muscle groups...</span>}
+          {!muscleGroupsLoaded && <span role="status" style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('picker.loadingGroups')}</span>}
         </label>
 
         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingRight: '2px', scrollbarWidth: 'thin', scrollbarColor: 'var(--control) transparent' }}>
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '32px 0', color: 'var(--text-muted)', fontSize: '13px' }}>Loading exercises...</div>
+            <div style={{ textAlign: 'center', padding: '32px 0', color: 'var(--text-muted)', fontSize: '13px' }}>{t('picker.loading')}</div>
           ) : loadError ? (
             <div role="alert" style={{ textAlign: 'center', padding: '32px 0', color: 'var(--negative)', fontSize: '13px' }}>{loadError}</div>
           ) : availableExercises.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '32px 0', color: 'var(--text-muted)', fontSize: '13px' }}>No exercises found</div>
+            <div style={{ textAlign: 'center', padding: '32px 0', color: 'var(--text-muted)', fontSize: '13px' }}>{t('picker.none')}</div>
           ) : (
             availableExercises.map((ex) => (
               <div
@@ -198,7 +205,7 @@ export const SelectExerciseModal: React.FC<SelectExerciseModalProps> = ({
                   <div style={{ overflow: 'hidden' }}>
                     <div style={{ fontSize: '13.5px', fontWeight: 600, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'flex', alignItems: 'center', gap: '6px' }}>
                       {ex.name}
-                      {ex.is_custom && <span style={{ fontSize: '9px', backgroundColor: 'var(--surface-raised)', color: 'var(--text-muted)', padding: '2px 5px', borderRadius: '4px', fontWeight: 700 }}>CUSTOM</span>}
+                      {ex.is_custom && <span style={{ fontSize: '9px', backgroundColor: 'var(--surface-raised)', color: 'var(--text-muted)', padding: '2px 5px', borderRadius: '4px', fontWeight: 700 }}>{t('picker.customTag')}</span>}
                     </div>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {valueLabel(t, 'muscle', ex.muscle_group || ex.muscles?.[0] || ex.category || 'General')}
@@ -213,7 +220,7 @@ export const SelectExerciseModal: React.FC<SelectExerciseModalProps> = ({
                       onClick={(e) => { e.stopPropagation(); onClose(); navigate(`/exercises/custom/${ex.id}`); }}
                       style={{ background: 'none', border: 'none', color: 'var(--text-muted)', padding: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
                     >
-                      <Pencil size={15} />
+                      <Pencil size={15} aria-hidden="true" />
                     </button>
                   )}
                   <button
@@ -222,7 +229,7 @@ export const SelectExerciseModal: React.FC<SelectExerciseModalProps> = ({
                     onClick={(e) => { e.stopPropagation(); onSelectExercise(ex); onClose(); }}
                     style={{ background: 'none', border: 'none', color: 'var(--text-muted)', padding: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
                   >
-                    <Plus size={16} />
+                    <Plus size={16} aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -235,7 +242,7 @@ export const SelectExerciseModal: React.FC<SelectExerciseModalProps> = ({
         <div style={{ marginTop: '10px', paddingTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--line)' }}>
           {!isPremium && (
             <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <Sparkles size={12} style={{ color: 'var(--text)' }} /> Premium feature
+              <Sparkles size={12} aria-hidden="true" style={{ color: 'var(--text)' }} /> {t('picker.premiumFeature')}
             </span>
           )}
           <button
