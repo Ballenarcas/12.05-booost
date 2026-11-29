@@ -838,9 +838,30 @@ a.profile-row-button { text-decoration: none; }
 }
 
 /* ---- Body Measurements preview subpage ---- */
+/* The unit toggle is wider than the back button, so both side columns match it and the title stays centred. */
+.measurements-screen .friends-header {
+  grid-template-columns: 92px minmax(0, 1fr) 92px;
+}
+.measurements-screen .friends-header h1 {
+  font-size: 22px;
+}
+.measurements-log-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 14px 4px 10px;
+}
+.measurements-log-button svg {
+  flex: none;
+}
 .measurements-unit-toggle {
+  position: relative;
+  z-index: 1;
+  justify-self: end;
   display: inline-grid;
-  grid-template-columns: repeat(2, 34px);
+  grid-template-columns: repeat(2, 44px);
   padding: 2px;
   border-radius: 31px;
   background: var(--hifi-card);
@@ -855,7 +876,7 @@ a.profile-row-button { text-decoration: none; }
   background: transparent;
   cursor: pointer;
   font-family: var(--hifi-mono);
-  font-size: 12px;
+  font-size: 11px;
   text-transform: uppercase;
 }
 .measurements-unit-toggle button[aria-pressed="true"] {
