@@ -1196,6 +1196,22 @@ export async function purchasePremium(plan: PremiumPlan): Promise<PremiumStatus>
   return status
 }
 
+/** Deletes the account and all its data; the password confirms it. Signs out on success. */
+export async function deleteAccount(password: string): Promise<void> {
+  const response = await apiFetch(`${API_URL}/api/v1/users/me/delete`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+    signal: AbortSignal.timeout(WRITE_TIMEOUT_MS),
+  })
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as { detail?: unknown } | null
+    throw new Error(typeof body?.detail === 'string' ? body.detail : t('api.deleteAccount'))
+  }
+  // Nothing of the account may stay on the device, workouts in progress included.
+  clearSession()
+}
+
 export async function cancelPremium(): Promise<void> {
   const response = await apiFetch(`${API_URL}/api/v1/premium/cancel`, {
     method: 'POST',

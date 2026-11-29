@@ -37,6 +37,7 @@
 .profile-save { animation: content-in var(--motion) var(--ease-out); }
 .profile-row-button { display: flex; width: 100%; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 0; border: 0; color: var(--text-muted); background: transparent; cursor: pointer; font-size: 0.9375rem; font-weight: 500; text-align: left; }
 .profile-row-button.is-danger { justify-content: flex-start; gap: 0.5rem; color: var(--negative); }
+a.profile-row-button { text-decoration: none; }
 .profile-save { display: flex; width: fit-content; min-height: 2.75rem; margin-left: auto; padding: 0 1.5rem; font-size: 0.875rem; }
 /* Profile, Friends ("8/PERFIL", "9/PERFIL"), and Body Measurements preview screens. */
 

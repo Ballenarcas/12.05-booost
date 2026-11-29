@@ -205,6 +205,12 @@ def _remove_files(bucket: str, paths: list[str]) -> None:
         logger.exception("Could not delete stored files")
 
 
+def remove_user_media(avatar_paths: list[str], photo_paths: list[str]) -> None:
+    """Removes a deleted account's avatar and post photos from storage; best effort, like _remove_files."""
+    _remove_files(AVATARS, [path for path in avatar_paths if path])
+    _remove_files(PHOTOS, [path for path in photo_paths if path])
+
+
 def _fallback_media_url(bucket: str, path: str) -> str:
     return f"/api/v1/social/media/{media_token.sign(bucket, path)}"
 

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { usePageNavigate } from '../utils/usePageNavigate'
-import { AlertCircle, ArrowLeft, CheckCircle2, ChevronRight, Loader2, LogOut, Minus, Plus, Settings } from 'lucide-react'
+import { AlertCircle, ArrowLeft, CheckCircle2, ChevronRight, ExternalLink, Loader2, LogOut, Minus, Plus, Settings, Trash2 } from 'lucide-react'
 import {
   cancelPremium,
   clearSession,
+  deleteAccount,
   fetchBodyMeasurements,
   fetchWorkoutStatistics,
   getCurrentUser,
@@ -14,6 +15,7 @@ import {
   updateUserSettings,
 } from '../services/api'
 import { describeError } from '../utils/errors.js'
+import { PRIVACY_URL, TERMS_URL } from '../utils/legal'
 import { MAX_BODY_WEIGHT_KG, MIN_BODY_WEIGHT_KG } from '../utils/bodyLimits'
 import { useDialogBehavior } from '../utils/useDialogBehavior'
 import { applyTheme, getTheme } from '../utils/theme'
@@ -89,6 +91,17 @@ function Profile() {
 
   const cancelDialogRef = useDialogBehavior(isCancelOpen, () => setIsCancelOpen(false))
   const logoutDialogRef = useDialogBehavior(isLogoutOpen, () => setIsLogoutOpen(false))
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const [deletePassword, setDeletePassword] = useState('')
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const closeDelete = () => {
+    if (isDeleting) return
+    setIsDeleteOpen(false)
+    setDeletePassword('')
+    setDeleteError(null)
+  }
+  const deleteDialogRef = useDialogBehavior(isDeleteOpen, closeDelete)
   const subscriptionSectionRef = useRef<HTMLElement | null>(null)
   const heightInputRef = useRef<HTMLInputElement | null>(null)
   const weightInputRef = useRef<HTMLInputElement | null>(null)
@@ -265,6 +278,19 @@ function Profile() {
     if (target === 'height') heightInputRef.current?.focus()
     else subscriptionSectionRef.current?.scrollIntoView({ block: 'start' })
   }, [settingsOpen])
+
+  const confirmDeleteAccount = async () => {
+    if (!deletePassword || isDeleting) return
+    setIsDeleting(true)
+    setDeleteError(null)
+    try {
+      await deleteAccount(deletePassword)
+      navigate('/welcome', { replace: true })
+    } catch (error) {
+      setDeleteError(describeError(error, t('profile.errorDelete')))
+      setIsDeleting(false)
+    }
+  }
 
   const confirmLogout = () => {
     clearSession()
@@ -680,9 +706,25 @@ function Profile() {
               <span className="settings-label">{t('profile.faq')}</span>
               <ChevronRight size={18} aria-hidden="true" />
             </button>
+            {TERMS_URL && (
+              <a href={TERMS_URL} target="_blank" rel="noopener noreferrer" className="profile-row-button">
+                <span className="settings-label">{t('premiumPage.terms')}</span>
+                <ExternalLink size={17} aria-hidden="true" />
+              </a>
+            )}
+            {PRIVACY_URL && (
+              <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="profile-row-button">
+                <span className="settings-label">{t('premiumPage.privacy')}</span>
+                <ExternalLink size={17} aria-hidden="true" />
+              </a>
+            )}
             <button type="button" onClick={() => setIsLogoutOpen(true)} className="profile-row-button is-danger">
               <LogOut size={17} aria-hidden="true" />
               {t('profile.logOut')}
+            </button>
+            <button type="button" onClick={() => setIsDeleteOpen(true)} className="profile-row-button is-danger">
+              <Trash2 size={17} aria-hidden="true" />
+              {t('profile.deleteAccount')}
             </button>
           </div>
         </section>
@@ -703,6 +745,45 @@ function Profile() {
                 {isCancelling ? t('profile.cancelling') : t('profile.cancelPremium')}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {isDeleteOpen && (
+        <div className="modal-backdrop">
+          <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="delete-account-title" tabIndex={-1} ref={deleteDialogRef}>
+            <p className="eyebrow">{t('profile.account')}</p>
+            <h2 id="delete-account-title">{t('profile.deleteQuestion')}</h2>
+            <p>{t('profile.deleteBody')}</p>
+            {isPremium && <p>{t('profile.deletePremium')}</p>}
+            <form
+              onSubmit={(event) => {
+                event.preventDefault()
+                void confirmDeleteAccount()
+              }}
+            >
+              <div className="workout-name-field">
+                <label htmlFor="delete-account-password">{t('profile.deletePassword')}</label>
+                <input
+                  id="delete-account-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={deletePassword}
+                  disabled={isDeleting}
+                  onChange={(event) => setDeletePassword(event.target.value)}
+                />
+              </div>
+              {deleteError && <p className="form-error" role="alert">{deleteError}</p>}
+              <div className="modal-actions">
+                <button className="secondary-action" type="button" disabled={isDeleting} onClick={closeDelete}>
+                  {t('profile.deleteKeep')}
+                </button>
+                <button className="danger-action" type="submit" disabled={isDeleting || !deletePassword}>
+                  {isDeleting && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+                  {isDeleting ? t('profile.deleting') : t('profile.deleteConfirm')}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
