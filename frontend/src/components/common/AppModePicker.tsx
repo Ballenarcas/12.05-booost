@@ -23,6 +23,7 @@ interface AppModePickerProps {
   legend: string
   hint?: string
   disabled?: boolean
+  hideLegend?: boolean
 }
 
 /** Accessible 3-option radio picker for choosing workouts, nutrition, or full BOOOST. */
@@ -33,13 +34,14 @@ export default function AppModePicker({
   legend,
   hint,
   disabled = false,
+  hideLegend = false,
 }: AppModePickerProps) {
   const t = useT()
   const baseId = useId()
 
   return (
     <fieldset className="app-mode-fieldset" disabled={disabled}>
-      <legend className="app-mode-legend">{legend}</legend>
+      <legend className={hideLegend ? 'visually-hidden' : 'app-mode-legend'}>{legend}</legend>
       {hint && <p className="app-mode-hint">{hint}</p>}
       <div className="app-mode-options">
         {MODE_OPTIONS.map(({ value: optionValue, titleKey, descKey, Icon }) => {

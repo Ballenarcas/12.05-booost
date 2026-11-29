@@ -83,6 +83,8 @@ async def localized_validation_exception(_request: Request, exc: RequestValidati
 
 
 @app.exception_handler(httpx.ConnectError)
+@app.exception_handler(httpx.RemoteProtocolError)
+@app.exception_handler(httpx.NetworkError)
 async def database_unreachable(_request, _exc) -> JSONResponse:
     logger.warning("Database connection failed")
     return JSONResponse(
