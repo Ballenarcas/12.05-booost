@@ -3,7 +3,7 @@ import Collapse from '../components/ui/Collapse'
 import { useEffect, useMemo, useState } from 'react'
 import { usePageNavigate } from '../utils/usePageNavigate'
 import PremiumUpsellButton from '../components/premium/PremiumUpsellButton'
-import { activeWorkoutStorageKey, deleteRoutine, deleteWorkoutHistoryEntry, fetchDashboardSummary, fetchRoutines, fetchWorkoutHistory, getActiveDeloadPct, getCachedDashboardSummary, getCurrentUser, readSavedCopy, type DashboardSummary } from '../services/api'
+import { activeWorkoutStorageKey, deleteRoutine, deleteWorkoutHistoryEntry, fetchDashboardSummary, fetchRoutines, fetchWorkoutHistory, getActiveDeloadPct, getCachedDashboardSummary, getCurrentUser, planTodaysWorkout, readSavedCopy, type DashboardSummary } from '../services/api'
 import { describeError } from '../utils/errors.js'
 import { lastLifts, type LastLift } from '../utils/lastLifts'
 import { OvertrainingBanner } from '../components/workout/OvertrainingBanner'
@@ -163,10 +163,27 @@ function Workouts() {
   const [summary, setSummary] = useState<DashboardSummary | null>(() => getCachedDashboardSummary())
   const [activeDeloadPct, setActiveDeloadPct] = useState<number>(() => getActiveDeloadPct(currentUserId))
 
+  const [planning, setPlanning] = useState(false)
+
   useEffect(() => {
     let isMounted = true
     fetchDashboardSummary()
-      .then((data) => { if (isMounted) setSummary(data) })
+      .then(async (data) => {
+        if (!isMounted) return
+        setSummary(data)
+        // Same as Home: without a plan for today, the trainer makes one, so this tab never waits on Home.
+        if (data.plan || data.completed_workout_today || !currentUserId) return
+        setPlanning(true)
+        try {
+          await planTodaysWorkout(currentUserId)
+          const refreshed = await fetchDashboardSummary({ forceRefresh: true })
+          if (isMounted) setSummary(refreshed)
+        } catch {
+          // Routines and history still work when planning is unavailable.
+        } finally {
+          if (isMounted) setPlanning(false)
+        }
+      })
       .catch(() => undefined) // The AI card keeps its loading text; routines and history still work.
     return () => {
       isMounted = false
@@ -403,8 +420,8 @@ function Workouts() {
           <h2 className="hifi-section-title" id="ai-workout-title">{t('welcome.aiWorkout')}</h2>
         </div>
         <div className="hifi-card workouts-ai-card">
-          {!summary ? (
-            <p className="hifi-muted" role="status">{t('home.loadingWorkout')}</p>
+          {!summary || (planning && !plan && !completedToday) ? (
+            <p className="hifi-muted" role="status" aria-busy="true">{summary ? t('home.planning') : t('home.loadingWorkout')}</p>
           ) : completedToday ? (
             <p className="workouts-plan-intro">{t('home.completedToday')}<span>{completedToday.name}</span></p>
           ) : plan?.is_rest_day ? (
@@ -419,6 +436,9 @@ function Workouts() {
                 <WorkoutPhoto name={plan.title} exercises={plan.exercises} size={88} />
                 <div className="workouts-plan-body">
                   <h3>{plan.title}</h3>
+                  {plan.routine_id === null ? (
+                    <span className="hifi-badge">{t('home.aiGenerated')}</span>
+                  ) : plan.ai_adjusted && <span className="hifi-badge">{t('home.aiAdjusted')}</span>}
                   <div className="hifi-card-footer">
                     <p className="hifi-caption">
                       {planDuration ? <span>{t('home.minutes', { value: planDuration })}</span> : null}
@@ -428,9 +448,10 @@ function Workouts() {
                   </div>
                 </div>
               </div>
+              {plan.ai_adjusted && plan.ai_reasoning && <p className="hifi-muted">{plan.ai_reasoning}</p>}
             </>
           ) : (
-            <p className="hifi-muted">{t('workouts.planOnHome')}</p>
+            <p className="hifi-muted">{t('home.noWorkout')}</p>
           )}
         </div>
       </section>

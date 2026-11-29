@@ -328,7 +328,18 @@ export async function fetchDashboardSummary(options: { forceRefresh?: boolean } 
   return request
 }
 
-export async function planTodaysWorkout(userId: string): Promise<void> {
+// Home and Workouts both ask for today's plan; one request in flight serves both.
+const planRequests = new Map<string, Promise<void>>()
+
+export function planTodaysWorkout(userId: string): Promise<void> {
+  const pending = planRequests.get(userId)
+  if (pending) return pending
+  const request = requestTodaysPlan(userId).finally(() => planRequests.delete(userId))
+  planRequests.set(userId, request)
+  return request
+}
+
+async function requestTodaysPlan(userId: string): Promise<void> {
   const response = await apiFetch(`${API_URL}/api/v1/workouts/plan-today?user_id=${encodeURIComponent(userId)}&${localDayQuery()}`, {
     method: 'POST',
     signal: AbortSignal.timeout(DASHBOARD_TIMEOUT_MS),
