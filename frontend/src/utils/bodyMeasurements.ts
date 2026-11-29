@@ -12,6 +12,29 @@ export function unitToCm(value: number, unit: LengthUnit): number {
   return unit === 'cm' ? value : value * CM_PER_INCH
 }
 
+const LB_PER_KG = 2.2046226218
+
+/** 'cm' is the metric system (cm, kg) and 'in' the imperial one (in, lb); percentages never change. */
+export function displayUnit(field: MeasurementField, unit: LengthUnit): 'cm' | 'in' | 'kg' | 'lb' | '%' {
+  if (field.endsWith('_cm')) return unit
+  if (field === 'weight_kg') return unit === 'in' ? 'lb' : 'kg'
+  return '%'
+}
+
+/** A stored value (cm, kg or %) in the chosen system. */
+export function toDisplayValue(field: MeasurementField, value: number, unit: LengthUnit): number {
+  if (field.endsWith('_cm')) return cmToUnit(value, unit)
+  if (field === 'weight_kg' && unit === 'in') return value * LB_PER_KG
+  return value
+}
+
+/** A value typed in the chosen system, back in the stored unit (cm, kg or %). */
+export function fromDisplayValue(field: MeasurementField, value: number, unit: LengthUnit): number {
+  if (field.endsWith('_cm')) return unitToCm(value, unit)
+  if (field === 'weight_kg' && unit === 'in') return value / LB_PER_KG
+  return value
+}
+
 /** Parses what the user typed: a comma or a dot as decimal separator; empty means no value. */
 export function parseDecimal(text: string): number | null | 'invalid' {
   const trimmed = text.trim().replace(',', '.')

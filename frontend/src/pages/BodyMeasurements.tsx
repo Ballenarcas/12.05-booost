@@ -17,14 +17,15 @@ import {
   type TapeField,
 } from '../types/body'
 import {
-  cmToUnit,
   dateFromKey,
+  displayUnit,
   filledCount,
+  fromDisplayValue,
   latestReading,
   localDateKey,
   parseDecimal,
   roundTenth,
-  unitToCm,
+  toDisplayValue,
   type FieldReading,
   type LengthUnit,
 } from '../utils/bodyMeasurements'
@@ -71,6 +72,8 @@ function isLength(field: MeasurementField): field is TapeField {
   return field.endsWith('_cm')
 }
 
+const ALL_FIELDS = [...COMPOSITION_FIELDS, ...TAPE_FIELDS] as const
+
 type Draft = Record<MeasurementField, string>
 
 function emptyDraft(): Draft {
@@ -79,17 +82,24 @@ function emptyDraft(): Draft {
 
 /** A stored value as the user would type it: in the chosen unit, with the language's decimal mark. */
 function inputText(name: MeasurementField, value: number, unit: LengthUnit): string {
-  const shown = String(roundTenth(isLength(name) ? cmToUnit(value, unit) : value))
+  const shown = String(roundTenth(toDisplayValue(name, value, unit)))
   return locale().startsWith('es') ? shown.replace('.', ',') : shown
 }
 
-/** The form for one day: that day's check-in when there is one, otherwise empty. */
-function draftFor(entries: BodyMeasurement[], day: string, unit: LengthUnit): Draft {
+/**
+ * The form for one day: that day's check-in when there is one. A new day starts from what was known
+ * on that day: the latest value of each measurement up to it, and the profile weight when the day is
+ * not older than any check-in (a backdated day keeps the weight it had then).
+ */
+function draftFor(entries: BodyMeasurement[], day: string, unit: LengthUnit, profileWeight: number | null): Draft {
   const entry = entries.find((item) => item.measured_on === day)
+  const known = entries.filter((item) => item.measured_on <= day)
+  const isNewest = known.length === entries.length
   const next = emptyDraft()
-  if (!entry) return next
-  for (const field of [...COMPOSITION_FIELDS, ...TAPE_FIELDS]) {
-    const value = entry[field]
+  for (const field of ALL_FIELDS) {
+    const value = entry
+      ? entry[field]
+      : field === 'weight_kg' && isNewest && profileWeight !== null ? profileWeight : latestReading(known, field)?.value ?? null
     if (value !== null) next[field] = inputText(field, value, unit)
   }
   return next
@@ -137,8 +147,8 @@ export default function BodyMeasurements() {
   }
 
   const number = (value: number, digits = 1) => value.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits })
-  const unitLabel = (field: MeasurementField) => (isLength(field) ? unit : field === 'weight_kg' ? 'kg' : '%')
-  const display = (field: MeasurementField, value: number) => (isLength(field) ? cmToUnit(value, unit) : value)
+  const unitLabel = (field: MeasurementField) => displayUnit(field, unit)
+  const display = (field: MeasurementField, value: number) => toDisplayValue(field, value, unit)
   const formatChange = (field: MeasurementField, change: number) => {
     const shown = roundTenth(display(field, change))
     const sign = shown > 0 ? '+' : shown < 0 ? '−' : '±'
@@ -217,8 +227,8 @@ export default function BodyMeasurements() {
         </button>
         <h1>{t('profile.bodyMeasurements')}</h1>
         <div className="measurements-unit-toggle" role="group" aria-label={t('body.unit')}>
-          <button type="button" aria-pressed={unit === 'cm'} onClick={() => setUnit('cm')}>cm</button>
-          <button type="button" aria-pressed={unit === 'in'} onClick={() => setUnit('in')}>in</button>
+          <button type="button" aria-pressed={unit === 'cm'} aria-label={t('body.unitMetric')} onClick={() => setUnit('cm')}>kg·cm</button>
+          <button type="button" aria-pressed={unit === 'in'} aria-label={t('body.unitImperial')} onClick={() => setUnit('in')}>lb·in</button>
         </div>
       </header>
 
@@ -234,7 +244,7 @@ export default function BodyMeasurements() {
       <section className="hifi-section" aria-labelledby="comp-title">
         <div className="hifi-section-heading">
           <h2 className="hifi-section-title" id="comp-title">{t('body.composition')}</h2>
-          <button type="button" className="hifi-pill" onClick={() => openForm()} disabled={!userId}>
+          <button type="button" className="hifi-pill measurements-log-button" onClick={() => openForm()} disabled={!userId}>
             <Plus size={16} aria-hidden="true" /> {t('body.logMeasurement')}
           </button>
         </div>
@@ -247,7 +257,7 @@ export default function BodyMeasurements() {
               <div className="profile-preview-card measurements-stat" key={field}>
                 <span className="profile-stat-label">{t(COMPOSITION_LABELS[field])}</span>
                 <p className="profile-stat-val">
-                  {value !== null ? number(value) : '–'}
+                  {value !== null ? number(display(field, value)) : '–'}
                   {value !== null && <small>{unitLabel(field)}</small>}
                 </p>
                 {reading?.change != null && (
@@ -291,7 +301,7 @@ export default function BodyMeasurements() {
                     <span className="measurements-trend-bars" aria-hidden="true">
                       <span className="hifi-bar"><span style={{ width: `${share * 100}%` }} /></span>
                     </span>
-                    <span>{number(kg)} kg</span>
+                    <span>{number(display('weight_kg', kg))} {unitLabel('weight_kg')}</span>
                   </li>
                 )
               })}
@@ -334,7 +344,7 @@ export default function BodyMeasurements() {
             <ul className="measurements-tape-list">
               {list.map((entry) => {
                 const parts = [
-                  entry.weight_kg !== null ? `${number(entry.weight_kg)} kg` : null,
+                  entry.weight_kg !== null ? `${number(display('weight_kg', entry.weight_kg))} ${unitLabel('weight_kg')}` : null,
                   entry.body_fat_pct !== null ? t('body.fatShort', { value: number(entry.body_fat_pct) }) : null,
                   entry.muscle_mass_pct !== null ? t('body.muscleShort', { value: number(entry.muscle_mass_pct) }) : null,
                   tapeSummary(entry),
@@ -377,6 +387,7 @@ export default function BodyMeasurements() {
           unit={unit}
           initialDate={formDate}
           entries={list}
+          profileWeight={profileWeight}
           onClose={() => setFormOpen(false)}
           onSaved={onSaved}
         />
@@ -390,14 +401,15 @@ interface MeasurementFormProps {
   unit: LengthUnit
   initialDate: string
   entries: BodyMeasurement[]
+  profileWeight: number | null
   onClose: () => void
   onSaved: (entry: BodyMeasurement) => void
 }
 
-function MeasurementForm({ userId, unit, initialDate, entries, onClose, onSaved }: MeasurementFormProps) {
+function MeasurementForm({ userId, unit, initialDate, entries, profileWeight, onClose, onSaved }: MeasurementFormProps) {
   const t = useT()
   const [date, setDate] = useState(initialDate)
-  const [draft, setDraft] = useState<Draft>(() => draftFor(entries, initialDate, unit))
+  const [draft, setDraft] = useState<Draft>(() => draftFor(entries, initialDate, unit, profileWeight))
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const dialogRef = useDialogBehavior(true, () => { if (!saving) onClose() })
@@ -413,12 +425,12 @@ function MeasurementForm({ userId, unit, initialDate, entries, onClose, onSaved 
   const changeDate = (next: string) => {
     setDate(next)
     // Choosing a day that already has a check-in edits it; leaving it starts from what was typed.
-    if (entries.some((entry) => entry.measured_on === next)) setDraft(draftFor(entries, next, unit))
-    else if (existing) setDraft(emptyDraft())
+    if (entries.some((entry) => entry.measured_on === next)) setDraft(draftFor(entries, next, unit, profileWeight))
+    else if (existing) setDraft(draftFor(entries, next, unit, profileWeight))
   }
 
   const label = (field: MeasurementField) => (isLength(field) ? t(TAPE_LABELS[field]) : t(COMPOSITION_LABELS[field as keyof typeof COMPOSITION_LABELS]))
-  const unitFor = (field: MeasurementField) => (isLength(field) ? unit : field === 'weight_kg' ? 'kg' : '%')
+  const unitFor = (field: MeasurementField) => displayUnit(field, unit)
   const placeholder = (field: MeasurementField) => {
     const last = latestReading(entries, field)
     return last ? inputText(field, last.value, unit) : ''
@@ -441,11 +453,11 @@ function MeasurementForm({ userId, unit, initialDate, entries, onClose, onSaved 
         payload[field] = null
         continue
       }
-      const stored = roundTenth(isLength(field) ? unitToCm(parsed, unit) : parsed)
+      const stored = roundTenth(fromDisplayValue(field, parsed, unit))
       const { min, max } = MEASUREMENT_LIMITS[field]
       if (stored < min || stored > max) {
-        const shownMin = roundTenth(isLength(field) ? cmToUnit(min, unit) : min)
-        const shownMax = roundTenth(isLength(field) ? cmToUnit(max, unit) : max)
+        const shownMin = roundTenth(toDisplayValue(field, min, unit))
+        const shownMax = roundTenth(toDisplayValue(field, max, unit))
         setError(t('body.errorRange', { field: label(field), min: shownMin, max: shownMax, unit: unitFor(field) }))
         return
       }
@@ -500,7 +512,7 @@ function MeasurementForm({ userId, unit, initialDate, entries, onClose, onSaved 
           <X size={20} aria-hidden="true" />
         </button>
         <h2 id="measurement-form-title">{existing ? t('body.editTitle') : t('body.newTitle')}</h2>
-        <p>{t('body.formHint')}</p>
+        <p>{t(existing ? 'body.formHint' : 'body.formPrefilledHint')}</p>
 
         <form
           onSubmit={(event) => {

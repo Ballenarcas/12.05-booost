@@ -23,3 +23,18 @@ def test_dashboard_dns_failure_returns_503(monkeypatch):
 
     assert response.status_code == 503
     assert "database" in response.json()["detail"].lower()
+
+
+def test_dashboard_disconnect_returns_503(monkeypatch):
+    def fail(*_):
+        raise httpx.RemoteProtocolError("Server disconnected without sending a response.")
+
+    monkeypatch.setattr(dashboard_facade, "get_summary", fail)
+
+    response = client.get(
+        "/api/v1/dashboard/summary",
+        headers=auth_headers(uuid4()),
+    )
+
+    assert response.status_code == 503
+    assert "database" in response.json()["detail"].lower()

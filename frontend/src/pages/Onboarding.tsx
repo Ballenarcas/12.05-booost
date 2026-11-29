@@ -4,7 +4,8 @@ import { Check, Eye, EyeOff } from 'lucide-react'
 import { submitUserOnboarding } from '../services/api'
 import { describeError } from '../utils/errors.js'
 import { MAX_BODY_WEIGHT_KG, MIN_BODY_WEIGHT_KG } from '../utils/bodyLimits'
-import type { FitnessGoal, UserOnboardingFormData } from '../types'
+import AppModePicker from '../components/common/AppModePicker'
+import type { AppMode, FitnessGoal, UserOnboardingFormData } from '../types'
 import { useT } from '../i18n'
 import { PRIVACY_URL, TERMS_URL } from '../utils/legal'
 
@@ -20,12 +21,13 @@ const initialFormData: UserOnboardingFormData = {
   weight: '',
   height: '',
   mainGoal: 'Hypertrophy',
+  appMode: 'both',
 }
 
 function Onboarding() {
   const t = useT()
   const navigate = usePageNavigate()
-  const [step, setStep] = useState<1 | 2 | 3>(1)
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
   const [formData, setFormData] = useState<UserOnboardingFormData>(initialFormData)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
@@ -157,15 +159,23 @@ function Onboarding() {
     }
   }
 
+  const handleStep2Next = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (validateScreen2()) {
+      setSubmitError(null)
+      setStep(3)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
   const handleCompleteSignUp = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!validateScreen2()) return
 
     setIsSubmitting(true)
     setSubmitError(null)
     try {
       await submitUserOnboarding(formData)
-      setStep(3) // Success state
+      setStep(4) // Success state
       setTimeout(() => {
         navigate('/')
       }, 1600)
@@ -184,14 +194,14 @@ function Onboarding() {
   const handleBack = () => {
     setErrors({})
     setSubmitError(null)
-    setStep(1)
+    setStep((current) => (current === 3 ? 2 : 1))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   return (
     <div className="onboarding-container hifi-theme">
-      {/* Screen 3: Success Confirmation */}
-      {step === 3 && (
+      {/* Screen 4: Success Confirmation */}
+      {step === 4 && (
         <div className="completion-overlay">
           <div className="completion-icon-wrapper">
             <Check size={34} aria-hidden="true" />
@@ -203,19 +213,19 @@ function Onboarding() {
         </div>
       )}
 
-      {/* Screens 1 & 2 */}
-      {step !== 3 && (
+      {/* Screens 1, 2 & 3 */}
+      {step !== 4 && (
         <div className="onboarding-content">
           {/* Progress Header */}
           <div className="onboarding-progress">
             <div className="onboarding-progress-bar">
               <div
                 className="onboarding-progress-fill"
-                style={{ width: step === 1 ? '50%' : '100%' }}
+                style={{ width: `${(step / 3) * 100}%` }}
               />
             </div>
             <span className="onboarding-step-counter">
-              {t('signup.step', { step, total: 2 })}
+              {t('signup.step', { step, total: 3 })}
             </span>
           </div>
 
@@ -390,7 +400,7 @@ function Onboarding() {
                 </p>
               </header>
 
-              <form className="onboarding-form" onSubmit={handleCompleteSignUp} noValidate>
+              <form className="onboarding-form" onSubmit={handleStep2Next} noValidate>
                 {/* Birth Date */}
                 <div className="form-field">
                   <label htmlFor="birthDate" className="form-label">
@@ -490,13 +500,51 @@ function Onboarding() {
                   {errors.mainGoal && <span className="error-text">{errors.mainGoal}</span>}
                 </div>
 
+                {/* Screen 2 Actions */}
+                <div className="onboarding-actions">
+                  <button
+                    type="submit"
+                    className="btn-primary-outline"
+                  >
+                    {t('signup.next')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary-outline"
+                    onClick={handleBack}
+                  >
+                    {t('common.back')}
+                  </button>
+                </div>
+              </form>
+            </>
+          )}
+
+          {/* SCREEN 3: APP EXPERIENCE */}
+          {step === 3 && (
+            <>
+              <header className="onboarding-header">
+                <h1 className="onboarding-title">{t('appMode.title')}</h1>
+                <p className="onboarding-subtitle">{t('appMode.hint')}</p>
+              </header>
+
+              <form className="onboarding-form" onSubmit={handleCompleteSignUp} noValidate>
+                <AppModePicker
+                  name="onboarding-app-mode"
+                  legend={t('appMode.title')}
+                  hideLegend
+                  value={formData.appMode}
+                  disabled={isSubmitting}
+                  onChange={(mode: AppMode) => handleInputChange('appMode', mode)}
+                />
+
                 {submitError && (
                   <div className="global-error-banner" role="alert">
                     {submitError}
                   </div>
                 )}
 
-                {/* Screen 2 Actions */}
+                {/* Screen 3 Actions */}
                 <div className="onboarding-actions">
                   <button
                     type="submit"

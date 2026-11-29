@@ -1,5 +1,7 @@
 import threading
+import time
 from functools import lru_cache
+from typing import Any
 
 import httpx
 
@@ -12,10 +14,31 @@ except ImportError:
 
 from app.core.config import get_settings
 
-
-from typing import Any
-
 REQUEST_TIMEOUT_SECONDS = 120  # the Supabase client's own default
+IDEMPOTENT_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+MAX_DISCONNECT_RETRIES = 2
+RETRY_BACKOFF_SECONDS = 0.05
+KEEPALIVE_EXPIRY_SECONDS = 4.0
+
+
+class _RetryingTransport(httpx.BaseTransport):
+    """Retries idempotent reads when Supabase closes an idle keep-alive socket mid-request."""
+
+    def __init__(self, transport: httpx.BaseTransport) -> None:
+        self._transport = transport
+
+    def handle_request(self, request: httpx.Request) -> httpx.Response:
+        for attempt in range(MAX_DISCONNECT_RETRIES + 1):
+            try:
+                return self._transport.handle_request(request)
+            except (httpx.RemoteProtocolError, httpx.ReadError):
+                if request.method not in IDEMPOTENT_METHODS or attempt >= MAX_DISCONNECT_RETRIES:
+                    raise
+                time.sleep(RETRY_BACKOFF_SECONDS * (attempt + 1))
+        raise RuntimeError("Unreachable retry loop exit")
+
+    def close(self) -> None:
+        self._transport.close()
 
 
 @lru_cache
@@ -28,9 +51,25 @@ def get_supabase(admin: bool = False) -> Any | None:
     key = (settings.supabase_service_role_key or settings.supabase_key) if admin else settings.supabase_key
     if not key:
         return None
-    # The default HTTP/2 shares one connection between our parallel reads, and when the server
-    # closes it they all fail with "Server disconnected". HTTP/1.1 was as fast and never dropped.
-    http_client = httpx.Client(http2=False, timeout=REQUEST_TIMEOUT_SECONDS, follow_redirects=True)
+    # Keep HTTP/1.1 because HTTP/2 multiplexes onto one connection, and cap keepalive_expiry
+    # below upstream idle timeouts plus retry idempotent reads if a pooled socket drops cleanly.
+    transport = _RetryingTransport(
+        httpx.HTTPTransport(
+            http2=False,
+            retries=1,
+            limits=httpx.Limits(
+                max_connections=100,
+                max_keepalive_connections=20,
+                keepalive_expiry=KEEPALIVE_EXPIRY_SECONDS,
+            ),
+        )
+    )
+    http_client = httpx.Client(
+        http2=False,
+        timeout=REQUEST_TIMEOUT_SECONDS,
+        follow_redirects=True,
+        transport=transport,
+    )
     return create_client(settings.supabase_url, key, options=ClientOptions(httpx_client=http_client))
 
 

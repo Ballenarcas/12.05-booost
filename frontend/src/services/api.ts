@@ -18,6 +18,7 @@ const adjustmentRequests = new Map<string, Promise<CalorieAdjustmentData>>()
 const workoutStatisticsCache = new Map<string, { data: WorkoutStatistics; expiresAt: number }>()
 const nutritionStatisticsCache = new Map<string, { data: NutritionStatistics; expiresAt: number }>()
 const WORKOUT_STATISTICS_CACHE_TTL_MS = 30_000
+const advancedWorkoutStatisticsCache = new Map<string, { data: AdvancedWorkoutStatistics; expiresAt: number }>()
 const NUTRITION_CACHE_PREFIX = 'booost_nutrition:'
 const NUTRITION_CACHE_TTL_MS = 60_000
 import type { BodyMeasurement, BodyMeasurementSave, BodyMeasurementSaved } from '../types/body'
@@ -34,6 +35,7 @@ import type {
   SocialMe,
 } from '../types/social'
 import type {
+  AdvancedWorkoutStatistics,
   LiveWorkoutAdjustmentRequest,
   LiveWorkoutAdjustmentResponse,
   Routine,
@@ -51,8 +53,10 @@ import type {
 } from '../types/workout'
 import type { WorkoutLogCreate } from '../types/workout'
 import { DEFAULT_STATISTICS_RANGE } from '../utils/workoutStatistics'
+import { USER_UPDATED_EVENT, getAppMode, hasNutrition, hasWorkouts, normalizeAppMode } from '../utils/appMode'
 import { getLanguage, onLanguageChange, t } from '../i18n'
 import type {
+  AppMode,
   ChatQuota,
   ChatReply,
   ConversationDetail,
@@ -172,6 +176,7 @@ export function clearSession({ keepWorkouts = false } = {}): void {
   nutritionRequests.clear()
   adjustmentRequests.clear()
   workoutStatisticsCache.clear()
+  advancedWorkoutStatisticsCache.clear()
   nutritionStatisticsCache.clear()
   routinesRequests.clear()
   exerciseListCache.clear()
@@ -662,6 +667,9 @@ function invalidateWorkoutStatisticsCache(userId: string): void {
   for (const key of workoutStatisticsCache.keys()) {
     if (key.startsWith(prefix)) workoutStatisticsCache.delete(key)
   }
+  for (const key of advancedWorkoutStatisticsCache.keys()) {
+    if (key.startsWith(prefix)) advancedWorkoutStatisticsCache.delete(key)
+  }
   forgetSavedStatistics(userId)
 }
 
@@ -679,14 +687,20 @@ function invalidateNutritionStatisticsCache(userId?: string): void {
 
 /** Loads what the main pages show in the background, so their first visit is instant too. */
 export function prefetchMainPages(): void {
-  const userId = getCurrentUser()?.id
+  const user = getCurrentUser()
+  const userId = user?.id
   if (!userId) return
+  const mode = getAppMode(user)
   const quietly = (request: Promise<unknown>) => { void request.catch(() => undefined) }
-  quietly(fetchWorkoutStatistics(userId, DEFAULT_STATISTICS_RANGE))
-  quietly(fetchNutritionStatistics(userId, DEFAULT_STATISTICS_RANGE))
-  quietly(fetchRoutines())
-  quietly(fetchWorkoutHistory(userId))
-  quietly(fetchTodayNutrition(userId))
+  if (hasWorkouts(mode)) {
+    quietly(fetchWorkoutStatistics(userId, DEFAULT_STATISTICS_RANGE))
+    quietly(fetchRoutines())
+    quietly(fetchWorkoutHistory(userId))
+  }
+  if (hasNutrition(mode)) {
+    quietly(fetchNutritionStatistics(userId, DEFAULT_STATISTICS_RANGE))
+    quietly(fetchTodayNutrition(userId))
+  }
   quietly(fetchSocialMe())
   quietly(fetchFeed('discover'))
 }
@@ -722,6 +736,39 @@ export async function fetchWorkoutStatistics(
   } catch {
     // The fresh response is still shown when storage is unavailable or full.
   }
+  return data
+}
+
+/** Premium statistics (estimated 1RM, plateaus, hard sets, cardio). Throws PremiumRequiredError on a 403. */
+export async function fetchAdvancedWorkoutStatistics(
+  userId: string,
+  range: WorkoutStatisticsRange,
+  signal?: AbortSignal,
+): Promise<AdvancedWorkoutStatistics> {
+  const timezoneOffsetMinutes = new Date().getTimezoneOffset()
+  const cacheKey = `${userId}:${range}:${timezoneOffsetMinutes}`
+  const cached = advancedWorkoutStatisticsCache.get(cacheKey)
+  if (cached && cached.expiresAt > Date.now()) return cached.data
+  if (cached) advancedWorkoutStatisticsCache.delete(cacheKey)
+
+  const query = new URLSearchParams({
+    user_id: userId,
+    range,
+    timezone_offset_minutes: String(timezoneOffsetMinutes),
+  })
+  const timeout = AbortSignal.timeout(DASHBOARD_TIMEOUT_MS)
+  const response = await apiFetch(`${API_URL}/api/v1/workouts/statistics/advanced?${query}`, {
+    cache: 'no-store',
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+  })
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as { detail?: unknown } | null
+    const detail = typeof body?.detail === 'string' ? body.detail : null
+    if (response.status === 403) throw new PremiumRequiredError(detail ?? t('advStats.locked'))
+    throw new Error(t('advStats.error'))
+  }
+  const data = await response.json() as AdvancedWorkoutStatistics
+  advancedWorkoutStatisticsCache.set(cacheKey, { data, expiresAt: Date.now() + WORKOUT_STATISTICS_CACHE_TTL_MS })
   return data
 }
 
@@ -811,7 +858,8 @@ export async function loginUser(email: string, password: string): Promise<import
     throw new Error(t('api.signInNow'))
   }
 
-  const profile = await response.json() as import('../types').UserProfile & { access_token: string }
+  const rawProfile = await response.json() as import('../types').UserProfile & { access_token: string }
+  const profile = { ...rawProfile, app_mode: normalizeAppMode(rawProfile.app_mode) }
   clearSession({ keepWorkouts: true })
   try {
     localStorage.setItem(SESSION_KEY, profile.access_token)
@@ -819,6 +867,7 @@ export async function loginUser(email: string, password: string): Promise<import
   } catch {
     throw new Error(t('api.keepSignedIn'))
   }
+  window.dispatchEvent(new Event(USER_UPDATED_EVENT))
   return profile
 }
 
@@ -1082,6 +1131,7 @@ export async function submitUserOnboarding(formData: import('../types').UserOnbo
   const calculatedAge = calculateAgeFromBirthDate(formData.birthDate)
   const ageInt = calculatedAge !== undefined ? Math.floor(calculatedAge) : undefined
 
+  const appMode = normalizeAppMode(formData.appMode)
   const payload = {
     name: formData.firstName.trim(),
     surname: formData.lastName.trim(),
@@ -1092,6 +1142,7 @@ export async function submitUserOnboarding(formData: import('../types').UserOnbo
     weight: formData.weight ? parseFloat(formData.weight) : undefined,
     height: formData.height ? parseInt(formData.height, 10) : undefined,
     objective: formData.mainGoal,
+    app_mode: appMode,
   }
 
   const localProfile: import('../types').UserProfile = {
@@ -1104,6 +1155,7 @@ export async function submitUserOnboarding(formData: import('../types').UserOnbo
     weight: payload.weight,
     height: payload.height,
     objective: payload.objective,
+    app_mode: appMode,
   }
 
   const response = await apiFetch(`${API_URL}/api/v1/users/onboarding`, {
@@ -1125,6 +1177,7 @@ export async function submitUserOnboarding(formData: import('../types').UserOnbo
   }
 
   localProfile.id = data.user_id
+  localProfile.app_mode = normalizeAppMode(data.app_mode ?? appMode)
   if (data.calorie_goal) {
     localProfile.calorie_goal = data.calorie_goal
   }
@@ -1135,6 +1188,7 @@ export async function submitUserOnboarding(formData: import('../types').UserOnbo
   } catch {
     // Ignore
   }
+  window.dispatchEvent(new Event(USER_UPDATED_EVENT))
 
   return localProfile
 }
@@ -1247,6 +1301,54 @@ export async function cancelPremium(): Promise<void> {
     }
   }
   window.dispatchEvent(new Event(PREMIUM_UPDATED_EVENT))
+}
+
+function syncStoredAppMode(appMode: AppMode): void {
+  const user = getCurrentUser()
+  if (!user) return
+  try {
+    localStorage.setItem('booost_user', JSON.stringify({ ...user, app_mode: appMode }))
+  } catch {
+    // Server response remains authoritative when browser storage is unavailable.
+  }
+  window.dispatchEvent(new Event(USER_UPDATED_EVENT))
+}
+
+async function appModeRequest(init: RequestInit): Promise<AppMode> {
+  const response = await apiFetch(`${API_URL}/api/v1/settings/app-mode`, {
+    ...init,
+    signal: AbortSignal.timeout(WRITE_TIMEOUT_MS),
+  })
+  if (!response.ok) throw new Error(t('api.saveSettings'))
+  return normalizeAppMode(((await response.json()) as { app_mode?: unknown }).app_mode)
+}
+
+export async function fetchAppMode(): Promise<AppMode> {
+  const mode = await appModeRequest({})
+  const user = getCurrentUser()
+  if (user && normalizeAppMode(user.app_mode) !== mode) {
+    syncStoredAppMode(mode)
+  }
+  return mode
+}
+
+export async function saveAppMode(appMode: AppMode): Promise<AppMode> {
+  const saved = await appModeRequest({
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ app_mode: appMode }),
+  })
+  const user = getCurrentUser()
+  if (user?.id) {
+    try {
+      localStorage.removeItem(`${DASHBOARD_CACHE_PREFIX}${user.id}`)
+    } catch {
+      // Ignore storage failures.
+    }
+  }
+  clearDashboardCache()
+  syncStoredAppMode(saved)
+  return saved
 }
 
 async function muscleFocusRequest(init: RequestInit): Promise<string | null> {

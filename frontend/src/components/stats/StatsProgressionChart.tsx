@@ -16,7 +16,7 @@ interface StatsProgressionChartProps {
   points: ProgressionDatum[]
   granularity: 'day' | 'week'
   range: NutritionStatisticsRange
-  unit: 'kg' | 'kcal'
+  unit: 'kg' | 'kcal' | 'min'
   weeklyIsAverage?: boolean
   ariaLabel: string
   emptyTitle: string
@@ -83,7 +83,7 @@ function smoothLine(points: Point[]) {
   return { path, pointAt }
 }
 
-function formatReadingValue(value: number, unit: 'kg' | 'kcal', isWeeklyAvg: boolean): string {
+function formatReadingValue(value: number, unit: 'kg' | 'kcal' | 'min', isWeeklyAvg: boolean): string {
   const formatted = valueFormatter.format(Math.round(value * 10) / 10)
   return isWeeklyAvg ? t('stats.perDay', { value: formatted, unit }) : `${formatted} ${unit}`
 }
