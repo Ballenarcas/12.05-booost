@@ -103,6 +103,12 @@ export function formatFatigueDay(value: string): string {
   }).format(date)
 }
 
+/** A calendar day as "Oct 27", without applying a UTC shift. */
+export function formatShortDay(value: string): string {
+  const date = parseCalendarDate(value)
+  return date ? new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric' }).format(date) : value
+}
+
 export function formatStatisticsDateRange(start: string, end: string): string {
   const startDate = new Date(start)
   const endDate = new Date(end)
