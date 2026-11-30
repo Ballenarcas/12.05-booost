@@ -1,4 +1,4 @@
-import { AlertCircle, CalendarCheck2, CheckCircle2, ChevronLeft, Sparkles } from 'lucide-react'
+import { AlertCircle, CalendarCheck2, CheckCircle2, ChevronLeft, Wand } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import {
   applyOvertrainingMods,
@@ -283,7 +283,7 @@ export default function OvertrainingAlerts() {
                       t('ot.errorDeloadApply'),
                     )}
                   >
-                    <Sparkles size={15} aria-hidden="true" style={{ marginRight: 6, verticalAlign: 'text-bottom' }} />
+                    <Wand size={15} aria-hidden="true" style={{ marginRight: 6, verticalAlign: 'text-bottom' }} />
                     {busy === 'apply' ? t('ot.applying') : t('ot.startDeloadWeek', { pct: status.volume_reduction_pct })}
                   </button>
                 )}

@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { usePageNavigate, useGoBack } from '../utils/usePageNavigate'
-import { Crown, Loader2, Sparkles, X } from 'lucide-react'
+import { Crown, Loader2, Wand, X } from 'lucide-react'
 import {
   addMealLog,
   decideCalorieAdjustment,
@@ -511,7 +511,7 @@ export function LogMeals() {
           {isSubmitting ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" /> {t('common.saving')}</> : t('add.saveMeal')}
         </button>
         <button type="button" className="hifi-link-button add-food-tip" onClick={handleOpenTip}>
-          <Sparkles size={14} aria-hidden="true" /> {t('add.aiTip')}
+          <Wand size={14} aria-hidden="true" /> {t('add.aiTip')}
         </button>
       </form>
 

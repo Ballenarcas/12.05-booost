@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Check, ChevronUp, Clock3, Crown, Dumbbell, Flame, Info, Minus, MoreVertical, Plus, Repeat2, Sparkles, Trash2, X, Play, Pause } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, ChevronUp, Clock3, Crown, Dumbbell, Flame, Info, Minus, MoreVertical, Plus, Repeat2, Trash2, Wand, X, Play, Pause } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { usePageNavigate } from '../utils/usePageNavigate'
@@ -1286,7 +1286,7 @@ function ActiveWorkout() {
               aria-label={t('aw.askAi')}
               title={t('aw.askAi')}
             >
-              <Sparkles size={15} aria-hidden="true" />
+              <Wand size={15} aria-hidden="true" />
               <span>{t('aw.aiAdjust')}</span>
             </button>
           </div>

@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Sparkles,
   Trash2,
+  Wand,
 } from 'lucide-react'
 import {
   addMealLog,
@@ -370,7 +371,7 @@ export default function ScanMeal() {
               <div className="scan-error-actions">
                 {imageBlob && (
                   <button type="button" className="scan-secondary" onClick={handleTryAgain}>
-                    <Sparkles size={16} aria-hidden="true" /> {t('common.retry')}
+                    <Wand size={16} aria-hidden="true" /> {t('common.retry')}
                   </button>
                 )}
                 <button type="button" className="scan-secondary" onClick={handleRetake}>
