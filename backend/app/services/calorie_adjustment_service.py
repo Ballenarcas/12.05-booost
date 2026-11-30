@@ -9,7 +9,7 @@ hold a fat-loss target or raise a maintenance target, but it never deepens a
 deficit.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from typing import Any, Literal
 from uuid import UUID
 
@@ -428,20 +428,25 @@ def _utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _day_key(consumed_at: Any) -> str | None:
+def _day_key(consumed_at: Any, tz: tzinfo = timezone.utc) -> str | None:
     if not consumed_at:
         return None
     text = str(consumed_at).replace("Z", "+00:00")
     try:
-        return datetime.fromisoformat(text).astimezone(timezone.utc).date().isoformat()
+        return datetime.fromisoformat(text).astimezone(tz).date().isoformat()
     except ValueError:
         return text[:10]
 
 
-def collect_metrics(session: Any, user_id: UUID, today: str | None = None) -> dict[str, Any]:
-    """Read users, meals and workout sets from the existing tables. Seven day window."""
-    day = today or _utc_now().date().isoformat()
-    window_start = datetime.fromisoformat(f"{day}T00:00:00+00:00") - timedelta(days=EVALUATION_DAYS - 1)
+def collect_metrics(
+    session: Any, user_id: UUID, today: str | None = None, tz: tzinfo = timezone.utc,
+) -> dict[str, Any]:
+    """Read users, meals and workout sets from the existing tables. Seven day window.
+
+    ``tz`` is the user's UTC offset, so a meal at 00:30 local counts for the day it was eaten.
+    """
+    day = today or _utc_now().astimezone(tz).date().isoformat()
+    window_start = datetime.fromisoformat(f"{day}T00:00:00").replace(tzinfo=tz) - timedelta(days=EVALUATION_DAYS - 1)
     volume_start = window_start - timedelta(days=EVALUATION_DAYS)
 
     users = _rows(
@@ -450,11 +455,9 @@ def collect_metrics(session: Any, user_id: UUID, today: str | None = None) -> di
     )
     user = users[0] if users else {}
     goal = int(user.get("calorie_goal") or 0)
-    deficit_floor = 0
-    maintenance = 0
-    if user.get("weight") and user.get("height") and user.get("age"):
-        maintenance = calculate_calorie_goal(user["weight"], user["height"], user["age"], user.get("gender"), None)
-        deficit_floor = maintenance - MAX_DAILY_DEFICIT
+    # Missing body data falls back to typical values, so the 500 kcal floor always applies.
+    maintenance = calculate_calorie_goal(user.get("weight"), user.get("height"), user.get("age"), user.get("gender"), None)
+    deficit_floor = maintenance - MAX_DAILY_DEFICIT
 
     meals = _rows(
         session.table("meals").select("calories,consumed_at")
@@ -463,7 +466,7 @@ def collect_metrics(session: Any, user_id: UUID, today: str | None = None) -> di
     )
     daily: dict[str, float] = {}
     for row in meals:
-        key = _day_key(row.get("consumed_at"))
+        key = _day_key(row.get("consumed_at"), tz)
         if key:
             daily[key] = daily.get(key, 0.0) + float(row.get("calories") or 0)
 
@@ -634,6 +637,7 @@ def get_adjustment(
     user_id: UUID,
     db_session: Any = None,
     today: str | None = None,
+    tz: tzinfo = timezone.utc,
 ) -> dict[str, Any]:
     """Return the current proposal. A decided one is not recomputed until the cooldown ends."""
     session = db_session or get_supabase(admin=True)
@@ -649,7 +653,7 @@ def get_adjustment(
         row = latest[0]
         has_new_fatigue = _high_fatigue_after(session, user_id, row.get("created_at"))
         if row.get("status") == "pending":
-            metrics = collect_metrics(session, user_id, today)
+            metrics = collect_metrics(session, user_id, today, tz)
             if has_new_fatigue:
                 proposal = propose_adjustment(metrics)
                 if proposal["has_change"] and proposal["proposed_goal"] != int(row.get("proposed_goal") or 0):
@@ -666,7 +670,7 @@ def get_adjustment(
         if _is_within_cooldown(row.get("created_at"), _utc_now()) and not has_new_fatigue:
             return _response(row)
 
-    metrics = collect_metrics(session, user_id, today)
+    metrics = collect_metrics(session, user_id, today, tz)
 
     proposal = propose_adjustment(metrics)
     if not proposal["has_change"]:

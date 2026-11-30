@@ -96,6 +96,14 @@ def test_today_window_queries_carry_local_day_bounds():
     assert lt_calls[0][1] == ("consumed_at", "2026-10-17T00:00:00")
 
 
+def test_today_reports_a_failed_meal_read_instead_of_an_empty_day():
+    supabase = _supabase_with(_user_row(), [])
+    supabase._meals_mock.select.side_effect = RuntimeError("connection reset")
+    with patch("app.services.nutrition_service.get_supabase", return_value=supabase):
+        response = client.get("/api/v1/nutrition/today", params=WINDOW, headers=auth_headers(USER_ID))
+    assert response.status_code == 500
+
+
 def test_today_clamps_remaining_at_zero():
     huge_meal = {**MEAL_TODAY, "calories": 4000, "proteins": 500.0, "carbs": 900.0, "fats": 300.0}
     supabase = _supabase_with(_user_row(), [huge_meal])

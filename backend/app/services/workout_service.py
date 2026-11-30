@@ -853,7 +853,8 @@ def update_workout_history_entry(
 
     existing_sets = (
         supabase.table("workout_sets")
-        .select("exercise_id,exercise_order,set_number,reps,weight,rpe,is_done")
+        # Every stored column, so a failed edit restores cardio time and distance too.
+        .select("exercise_id,exercise_order,set_number,reps,weight,rpe,is_done,duration_seconds,distance_km")
         .eq("workout_id", str(workout_id))
         .execute()
         .data or []

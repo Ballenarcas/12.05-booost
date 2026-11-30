@@ -54,11 +54,16 @@ def _session() -> Any:
     return session
 
 
-def _used(session: Any, user_id: UUID) -> int:
+def _question_ids(session: Any, user_id: UUID) -> list[str]:
+    """The user's questions inside the limit window, oldest first."""
     since = datetime.now(timezone.utc) - LIMIT_WINDOW
     rows = (session.table(MESSAGES).select("id").eq("user_id", str(user_id)).eq("role", "user")
-            .gte("created_at", since.isoformat()).execute().data or [])
-    return len(rows)
+            .gte("created_at", since.isoformat()).order("created_at").order("id").execute().data or [])
+    return [str(row["id"]) for row in rows]
+
+
+def _used(session: Any, user_id: UUID) -> int:
+    return len(_question_ids(session, user_id))
 
 
 def _quota(session: Any, user_id: UUID, premium: bool | None = None) -> ChatQuota:
@@ -152,7 +157,9 @@ class AIChatFacade:
         question_id = None
         try:
             question_id = save("user", content, [])["id"]
-            if _used(session, user_id) > limit:
+            # Only questions past the limit are refused, so of two sent together for the last slot, the first wins.
+            ids = _question_ids(session, user_id)
+            if str(question_id) in ids[limit:]:
                 raise DailyLimitReached()
             text, exercise_ids = self._answer(session, user_id, day, content, history, medical, premium)
             saved = save("assistant", text, exercise_ids)

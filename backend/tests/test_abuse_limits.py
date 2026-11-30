@@ -24,6 +24,34 @@ def test_daily_ai_limit_stops_the_next_call():
     use_ai_call(uuid4())  # other users keep their own limit
 
 
+def test_failed_logins_block_the_email_for_a_while():
+    from app.core.login_quota import MAX_FAILURES, WINDOW_SECONDS, clear_failed_logins, login_blocked, record_failed_login
+
+    email = f"{uuid4()}@example.com"
+    for _ in range(MAX_FAILURES):
+        assert not login_blocked(email, now=1000)
+        record_failed_login(email, now=1000)
+    assert login_blocked(email, now=1000)
+    assert not login_blocked("other@example.com", now=1000)
+    assert not login_blocked(email, now=1000 + WINDOW_SECONDS)
+    record_failed_login(email, now=5000)
+    clear_failed_logins(email)  # a successful sign-in starts over
+    assert not login_blocked(email, now=5000)
+
+
+def test_meal_scan_counts_against_the_daily_ai_limit():
+    user_id = uuid4()
+    for _ in range(MAX_AI_CALLS_PER_DAY):
+        use_ai_call(user_id)
+    png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
+    response = client.post(
+        "/api/v1/nutrition/scan",
+        files={"file": ("meal.png", png, "image/png")},
+        headers=auth_headers(user_id),
+    )
+    assert response.status_code == 429
+
+
 def test_food_search_requires_login():
     assert client.get("/api/v1/nutrition/search-foods?q=rice").status_code == 401
 

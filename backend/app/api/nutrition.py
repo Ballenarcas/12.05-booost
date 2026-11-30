@@ -5,6 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 
+from app.core.ai_quota import use_ai_call
 from app.core.auth import current_user
 from app.core.local_day import LocalDay, local_day
 from app.schemas.meal_scan import MealScanResult
@@ -85,6 +86,7 @@ def scan_meal_photo(
     if not data or not looks_like_image(data):
         raise HTTPException(status_code=415, detail="That file is not a supported photo.")
 
+    use_ai_call(user_id)  # each scan is a paid vision call
     try:
         return nutrition_facade.scan_meal(data, content_type)
     except MealScanNoFood as err:

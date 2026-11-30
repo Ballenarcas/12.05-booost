@@ -131,9 +131,21 @@ def purchase_premium_db(user_id: str, plan: PremiumPlan) -> PremiumPurchaseRespo
     )
 
 
+def subscription_is_running(row: dict | None) -> bool:
+    """True while the paid period is running, including a cancelled one that has not ended yet.
+
+    ``users.is_premium`` is never cleared when a period ends, so this is the only Premium rule.
+    """
+    if not row or row.get("status") not in ACTIVE_SUBSCRIPTION_STATUSES:
+        return False
+    period_end = _parse_timestamp(row.get("current_period_end"))
+    return period_end is not None and period_end > datetime.now(timezone.utc)
+
+
 def has_active_premium(user_id: str, client=None) -> bool:
-    """True while the paid period is running, including a cancelled one that has not ended yet."""
     client = client or get_supabase(admin=True)
+    if client is None:
+        raise RuntimeError("Database connection unavailable")
     rows = (
         client.table(SUBSCRIPTIONS_TABLE_NAME)
         .select("status,current_period_end")
@@ -141,25 +153,7 @@ def has_active_premium(user_id: str, client=None) -> bool:
         .limit(1)
         .execute()
     ).data or []
-    if not rows or rows[0].get("status") not in ACTIVE_SUBSCRIPTION_STATUSES:
-        return False
-    period_end = _parse_timestamp(rows[0].get("current_period_end"))
-    return period_end is not None and period_end > datetime.now(timezone.utc)
-
-
-def has_premium_flag(user_id: str, client=None) -> bool:
-    """True when the users table marks the account as premium."""
-    client = client or get_supabase(admin=True)
-    if client is None:
-        raise RuntimeError("Database connection unavailable")
-    rows = (
-        client.table(USERS_TABLE_NAME)
-        .select("is_premium")
-        .eq("id", user_id)
-        .limit(1)
-        .execute()
-    ).data or []
-    return bool(rows and rows[0].get("is_premium") is True)
+    return subscription_is_running(rows[0] if rows else None)
 
 
 def cancel_premium_db(user_id: str) -> PremiumCancelResponse:

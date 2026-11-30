@@ -1,4 +1,3 @@
-from datetime import date
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -79,10 +78,10 @@ def conversational_setup(
 @router.get("/calorie-adjustment", response_model=CalorieAdjustmentResponse)
 def get_calorie_adjustment(
     user_id: UUID = Depends(current_user),
-    today: date | None = None,
+    day: LocalDay = Depends(local_day),
 ):
     try:
-        return ai_facade.calorie_adjustment(user_id=user_id, today=today.isoformat() if today else None)
+        return ai_facade.calorie_adjustment(user_id=user_id, today=day.local_date.isoformat(), tz=day.start.tzinfo)
     except RuntimeError as error:
         raise HTTPException(status_code=502, detail="Could not build the calorie adjustment.") from error
     except Exception as error:

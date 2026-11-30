@@ -231,14 +231,31 @@ def test_metrics_set_a_deficit_floor_500_kcal_under_maintenance():
     assert metrics["days_within"] == 7
 
 
-def test_metrics_without_a_body_profile_have_no_deficit_floor():
-    from app.services.calorie_adjustment_service import collect_metrics
+def test_metrics_without_a_body_profile_still_have_a_deficit_floor():
+    from app.services.calorie_adjustment_service import MAX_DAILY_DEFICIT, collect_metrics
 
+    supabase = _supabase([])
+    supabase._users.select.return_value.eq.return_value.limit.return_value.execute.return_value = MagicMock(
+        data=[{"calorie_goal": 1655, "objective": "Lose Weight", "weight": None, "height": None, "age": None}]
+    )
     with patch("app.services.calorie_adjustment_service.get_activity_summary", return_value=None):
-        metrics = collect_metrics(_supabase([]), USER_ID, today="2026-10-14")
+        metrics = collect_metrics(supabase, USER_ID, today="2026-10-14")
 
-    assert metrics["maintenance"] == 0
-    assert metrics["deficit_floor"] == 0
+    maintenance = calculate_calorie_goal(None, None, None, None, None)
+    assert metrics["deficit_floor"] == maintenance - MAX_DAILY_DEFICIT
+    # The goal is already 500 under the typical maintenance, so it must not go lower.
+    assert propose_adjustment({**metrics, "goal": 1655, "compliance": 1.0, "avg_intake": 1700})["has_change"] is False
+
+
+def test_meals_count_for_the_users_local_day():
+    from datetime import timedelta
+
+    from app.services.calorie_adjustment_service import _day_key
+
+    madrid = timezone(timedelta(hours=1))
+    # 00:30 in Madrid on the 14th is still the 13th in UTC.
+    assert _day_key("2026-10-13T23:30:00Z", madrid) == "2026-10-14"
+    assert _day_key("2026-10-13T23:30:00Z") == "2026-10-13"
 
 
 def test_metrics_split_volume_by_week_and_keep_the_latest_fatigue():

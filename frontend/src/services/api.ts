@@ -1532,7 +1532,7 @@ export async function fetchCalorieAdjustment(userId: string): Promise<CalorieAdj
   if (existing) return existing
 
   const request = apiFetch(
-    `${API_URL}/api/v1/ai/calorie-adjustment?user_id=${encodeURIComponent(userId)}`,
+    `${API_URL}/api/v1/ai/calorie-adjustment?user_id=${encodeURIComponent(userId)}&${localDayQuery()}`,
     { signal: AbortSignal.timeout(DASHBOARD_TIMEOUT_MS) },
   )
     .then((response) => {

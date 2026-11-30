@@ -35,7 +35,6 @@ _MAX_REVOCATION_CACHE_ENTRIES = 10_000
 _DB_CACHE_TTL_SECONDS = 30.0
 _revoked_before: dict[str, int] = {}
 _db_revocation_cache: dict[str, tuple[float, int | None]] = {}
-_password_changed_column_available = True
 
 
 def _normalize_user_key(user_id: str) -> str:
@@ -66,11 +65,6 @@ def _parse_timestamp_ms(value: object) -> int | None:
     return int(parsed.timestamp() * 1000)
 
 
-def _is_missing_password_changed_column(err: Exception) -> bool:
-    text = str(err)
-    return "password_changed_at" in text or "PGRST204" in text or "42703" in text
-
-
 def revoke_user_sessions(user_id: str, at: datetime | None = None) -> None:
     """Invalidate all tokens issued at or before ``at`` for ``user_id``."""
     ts_ms = int((at or datetime.now(timezone.utc)).timestamp() * 1000)
@@ -82,7 +76,6 @@ def revoke_user_sessions(user_id: str, at: datetime | None = None) -> None:
 
 
 def _revoked_at_ms(user_id: str) -> int | None:
-    global _password_changed_column_available
     now_mono = time.monotonic()
     with _lock:
         mem_ms = _revoked_before.get(user_id)
@@ -92,10 +85,6 @@ def _revoked_at_ms(user_id: str) -> int | None:
             if mem_ms is not None and db_ms is not None:
                 return max(mem_ms, db_ms)
             return mem_ms if mem_ms is not None else db_ms
-        column_available = _password_changed_column_available
-
-    if not column_available:
-        return mem_ms
 
     supabase = get_supabase(admin=True)
     if supabase is None:
@@ -114,14 +103,8 @@ def _revoked_at_ms(user_id: str) -> int | None:
         )
         if rows:
             db_ms = _parse_timestamp_ms(rows[0].get("password_changed_at"))
-    except Exception as err:
-        if _is_missing_password_changed_column(err):
-            with _lock:
-                if _password_changed_column_available:
-                    logger.warning("users.password_changed_at column is missing; using in-process session revocation only.")
-                    _password_changed_column_available = False
-        else:
-            logger.warning("Could not check session revocation timestamp", exc_info=True)
+    except Exception:
+        logger.warning("Could not check session revocation timestamp", exc_info=True)
         return mem_ms
 
     with _lock:
