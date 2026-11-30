@@ -29,7 +29,6 @@ interface FavoriteMealsModalProps {
   onDelete: (favorite: FavoriteMeal) => Promise<void>;
 }
 
-const rowStyle = { backgroundColor: 'var(--surface)', borderRadius: '16px', padding: '14px 16px', border: '1px solid var(--line)', display: 'flex', alignItems: 'center', gap: '12px' } as const;
 const iconButton = { background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '6px', display: 'flex' } as const;
 
 export default function FavoriteMealsModal({ favorites, isLoading, loadError, onClose, onLog, onEdit, onDelete }: FavoriteMealsModalProps) {
@@ -158,7 +157,6 @@ export default function FavoriteMealsModal({ favorites, isLoading, loadError, on
                     max={toInputDate(new Date())}
                     value={pastDate}
                     onChange={(event) => setPastDate(event.target.value)}
-                    style={{ colorScheme: 'dark' }}
                   />
                 </div>
                 <div className="form-group">
@@ -169,7 +167,6 @@ export default function FavoriteMealsModal({ favorites, isLoading, loadError, on
                     type="time"
                     value={pastTime}
                     onChange={(event) => setPastTime(event.target.value)}
-                    style={{ colorScheme: 'dark' }}
                   />
                 </div>
               </div>
@@ -227,17 +224,17 @@ export default function FavoriteMealsModal({ favorites, isLoading, loadError, on
                 <p className="calc-disclaimer">{t('fav.noMatch', { query: query.trim() })}</p>
               ) : (
                 shown.map((favorite) => (
-                  <div key={favorite.id} style={rowStyle}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text)', overflowWrap: 'anywhere' }}>
-                        {valueLabel(t, 'mealType', favorite.meal_type).toLocaleUpperCase(locale())}: {favorite.name.toLocaleUpperCase(locale())}
-                      </div>
-                      <div style={{ marginTop: '4px', color: 'var(--text-muted)', fontSize: '12.5px', display: 'flex', flexWrap: 'wrap', columnGap: '8px' }}>
-                        {[`${favorite.calories} kcal`, t('fav.macroP', { g: favorite.proteins_g }), t('fav.macroC', { g: favorite.carbs_g }), t('fav.macroF', { g: favorite.fats_g })].map((part) => (
-                          <span key={part} style={{ whiteSpace: 'nowrap' }}>{part}</span>
-                        ))}
-                      </div>
+                  <div key={favorite.id} className="fav-row">
+                    <div className="fav-row-title">
+                      <span className="fav-row-type">{valueLabel(t, 'mealType', favorite.meal_type).toLocaleUpperCase(locale())}</span>
+                      <span className="fav-row-name">{favorite.name}</span>
                     </div>
+                    <div className="fav-row-macros">
+                      {[`${favorite.calories} kcal`, t('fav.macroP', { g: favorite.proteins_g }), t('fav.macroC', { g: favorite.carbs_g }), t('fav.macroF', { g: favorite.fats_g })].map((part) => (
+                        <span key={part}>{part}</span>
+                      ))}
+                    </div>
+                    <div className="fav-row-actions">
                     <button type="button" style={iconButton} onClick={() => onEdit(favorite)} disabled={!!busyId} aria-label={t('fav.editAria', { name: favorite.name })}>
                       <Pencil size={17} />
                     </button>
@@ -255,13 +252,14 @@ export default function FavoriteMealsModal({ favorites, isLoading, loadError, on
                     </button>
                     <button
                       type="button"
+                      className="hifi-pill fav-row-add"
                       onClick={() => startLogging(favorite)}
                       disabled={!!busyId}
                       aria-label={t('fav.addAria', { name: favorite.name })}
-                      style={{ display: 'flex', alignItems: 'center', gap: '4px', border: '1px solid var(--line)', borderRadius: '12px', color: 'var(--text)', backgroundColor: 'var(--surface-raised)', cursor: 'pointer', fontSize: '13px', fontWeight: 700, padding: '8px 12px' }}
                     >
-                      <Plus size={15} aria-hidden="true" /> {t('hydration.add')}
+                      <Plus size={14} aria-hidden="true" /> {t('hydration.add')}
                     </button>
+                    </div>
                   </div>
                 ))
               )}

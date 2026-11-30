@@ -9,23 +9,50 @@
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
-:root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal) {
-  border: 0;
-  border-radius: 20px;
+/* Every pop-up is Liquid Glass Regular Large (Figma 2:47): the frosted material of the dock and the
+   cards, with the same sheen and lit rim, instead of a flat white card. */
+:root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet, dialog.ot-popup) {
+  border: 1px solid var(--lg-large-border);
+  border-radius: 28px;
   color: var(--text);
-  background: var(--surface);
-  box-shadow: 0 12px 40px rgba(16, 32, 56, 0.18);
+  background: var(--lg-large-bg);
+  -webkit-backdrop-filter: var(--lg-large-blur);
+  backdrop-filter: var(--lg-large-blur);
+  box-shadow: var(--lg-large-shadow);
   font-family: var(--hifi-sans);
 }
 /* Bottom sheets keep the AI Insight sheet's large rounded top. */
-:root .date-sheet {
-  border-radius: 28px 28px 20px 20px;
-  color: var(--text);
-  background: var(--surface);
-  box-shadow: 0 -4px 24px rgba(16, 32, 56, 0.16);
-  font-family: var(--hifi-sans);
+:root .date-sheet { border-radius: 34px 34px 24px 24px; }
+/* The sheen and the rim are layers under the content, as on the glass cards (components/glass.css).
+   The native <dialog> keeps its own fixed position, so it gets the material without the layers. */
+:root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet) {
+  position: relative;
+  isolation: isolate;
 }
-:root[data-theme="dark"] :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet) { box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55); }
+:root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet)::before,
+:root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+:root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet)::before {
+  background: var(--lg-card-sheen);
+}
+:root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet)::after {
+  padding: 1.5px;
+  background: var(--lg-card-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet, dialog.ot-popup) {
+    background: var(--surface);
+  }
+}
 :root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet) :is(h2, h3, .modal-title) {
   color: var(--text);
   font-family: var(--hifi-sans);
@@ -220,3 +247,31 @@
   color: var(--text);
   background-color: var(--surface-raised);
 }
+
+/* Favourite meals list: the type in Space Mono over the full-width name, then the macros on one
+   line with the actions beside them, so long names no longer wrap into a narrow column. */
+.fav-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--hifi-card, var(--surface));
+  box-shadow: 0 1px 6px rgba(16, 40, 80, 0.08);
+}
+.fav-row-title { display: grid; gap: 2px; grid-column: 1 / -1; min-width: 0; }
+.fav-row-type { color: var(--hifi-muted, var(--text-muted)); font-family: var(--hifi-mono); font-size: 12px; }
+.fav-row-name { color: var(--hifi-ink, var(--text)); font-size: 16px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+.fav-row-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  min-width: 0;
+  color: var(--hifi-muted, var(--text-muted));
+  font-family: var(--hifi-mono);
+  font-size: 12.5px;
+}
+.fav-row-macros span { white-space: nowrap; }
+.fav-row-actions { display: flex; align-items: center; gap: 2px; }
+.fav-row-add { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; }
