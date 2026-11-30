@@ -3,6 +3,7 @@ import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { confirmPasswordReset } from '../services/api'
 import { describeError } from '../utils/errors.js'
+import LanguageSwitch from '../components/ui/LanguageSwitch'
 import { useT } from '../i18n'
 
 const MIN_PASSWORD_LENGTH = 12
@@ -26,6 +27,7 @@ function ResetPassword() {
   // Set when the server refused the reset: offer a new link instead of matching its wording.
   const [linkFailed, setLinkFailed] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [errors, setErrors] = useState<{ password?: string; confirm?: string }>({})
 
   useEffect(() => {
     if (window.location.search || window.location.hash) {
@@ -35,11 +37,15 @@ function ResetPassword() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (password !== confirm) {
-      setLinkFailed(false)
-      setNotice(t('reset.mismatch'))
-      return
+    // The same in-app messages as sign-up, instead of the browser's own bubbles.
+    const found = {
+      password: !password ? t('signup.errorPassword')
+        : password.length < MIN_PASSWORD_LENGTH ? t('signup.errorPasswordShort') : undefined,
+      confirm: !confirm ? t('signup.errorConfirm') : password !== confirm ? t('reset.mismatch') : undefined,
     }
+    setErrors(found)
+    setLinkFailed(false)
+    if (found.password || found.confirm) return
     setIsSubmitting(true)
     setNotice('')
     try {
@@ -56,7 +62,10 @@ function ResetPassword() {
   return (
     <main className="onboarding-container hifi-theme login-container">
       <div className="onboarding-content login-content">
-        <div className="login-mark">BOOOST</div>
+        <div className="login-top">
+          <div className="login-mark">BOOOST</div>
+          <LanguageSwitch />
+        </div>
         <header className="onboarding-header login-header">
           <h1 className="onboarding-title">{t('reset.newTitle')}</h1>
           <p className="onboarding-subtitle">{t('reset.minLength', { count: MIN_PASSWORD_LENGTH })}</p>
@@ -70,20 +79,22 @@ function ResetPassword() {
             </div>
           </div>
         ) : (
-          <form className="onboarding-form login-form" onSubmit={handleSubmit}>
+          <form className="onboarding-form login-form" onSubmit={handleSubmit} noValidate>
             <div className="form-field">
               <label htmlFor="new-password" className="form-label">{t('reset.newPassword')}</label>
               <div className="input-wrapper">
                 <input
                   id="new-password"
-                  className="form-input"
+                  className={`form-input${errors.password ? ' has-error' : ''}`}
+                  aria-invalid={Boolean(errors.password)}
+                  aria-describedby={errors.password ? 'new-password-error' : undefined}
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="new-password"
                   required
                   minLength={MIN_PASSWORD_LENGTH}
                   maxLength={128}
                   value={password}
-                  onChange={(event) => { setPassword(event.target.value); setNotice('') }}
+                  onChange={(event) => { setPassword(event.target.value); setNotice(''); setErrors((current) => ({ ...current, password: undefined })) }}
                 />
                 <button
                   type="button"
@@ -94,20 +105,24 @@ function ResetPassword() {
                   {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
                 </button>
               </div>
+              {errors.password && <span className="error-text" id="new-password-error">{errors.password}</span>}
             </div>
             <div className="form-field">
               <label htmlFor="confirm-password" className="form-label">{t('reset.repeatPassword')}</label>
               <input
                 id="confirm-password"
-                className="form-input"
+                className={`form-input${errors.confirm ? ' has-error' : ''}`}
+                aria-invalid={Boolean(errors.confirm)}
+                aria-describedby={errors.confirm ? 'confirm-password-error' : undefined}
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
                 required
                 minLength={MIN_PASSWORD_LENGTH}
                 maxLength={128}
                 value={confirm}
-                onChange={(event) => { setConfirm(event.target.value); setNotice('') }}
+                onChange={(event) => { setConfirm(event.target.value); setNotice(''); setErrors((current) => ({ ...current, confirm: undefined })) }}
               />
+              {errors.confirm && <span className="error-text" id="confirm-password-error">{errors.confirm}</span>}
             </div>
             <div className="onboarding-actions login-actions">
               <button type="submit" className="btn-primary-outline" disabled={isSubmitting}>

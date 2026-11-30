@@ -158,7 +158,7 @@
   transition: transform var(--motion-fast) var(--ease-out);
 }
 .scan-shutter:active { transform: scale(0.94); }
-.scan-back:focus-visible, .scan-import:focus-visible, .scan-shutter:focus-visible { outline: 2px solid #0052b1; outline-offset: 2px; }
+.scan-back:focus-visible, .scan-import:focus-visible, .scan-shutter:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 .scan-secondary {
   display: flex;

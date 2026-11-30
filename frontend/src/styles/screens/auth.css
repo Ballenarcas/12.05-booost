@@ -137,8 +137,8 @@
 /* Same focus mark as the rest of the redesign: a thin blue ring, the field keeps its colour. */
 .form-input:focus {
   outline: none;
-  border-color: #0052b1;
-  box-shadow: inset 0 0 0 0.5px #0052b1;
+  border-color: var(--focus-ring);
+  box-shadow: inset 0 0 0 0.5px var(--focus-ring);
 }
 
 .form-input.has-error {
@@ -255,7 +255,8 @@
   height: 100%;
   background-color: var(--surface);
   border: 1.5px solid var(--control);
-  border-radius: var(--radius-chip);
+  /* A rounded square, as in the Figma "Auditoría / Checkbox" component; round reads as a radio button. */
+  border-radius: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -264,10 +265,11 @@
 }
 
 .custom-checkbox input[type="checkbox"]:checked + .checkbox-visual {
-  background-color: var(--text);
-  border-color: var(--text);
-  
+  background-color: #326b59;
+  border-color: #326b59;
 }
+.custom-checkbox input[type="checkbox"]:checked + .checkbox-visual svg { color: #fff; }
+.custom-checkbox input[type="checkbox"]:focus-visible + .checkbox-visual { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 .checkbox-visual svg {
   color: var(--text);
@@ -386,7 +388,7 @@
   height: 4.5rem;
   border-radius: 50%;
   border: 2px solid var(--text);
-  background: rgba(139, 92, 246, 0.12);
+  background: var(--hifi-fill, #cee2fd);
   display: grid;
   place-items: center;
   color: var(--text);
@@ -473,7 +475,7 @@
   min-height: 2.75rem;
   align-items: center;
   align-self: flex-end;
-  color: #c4b5fd;
+  color: var(--accent-text);
   font-size: 0.85rem;
   font-weight: 600;
   text-decoration: none;
@@ -485,4 +487,4 @@
   text-underline-offset: 3px;
 }
 
-.login-notice a { color: #c4b5fd; font-weight: 700; }
+.login-notice a { color: var(--accent-text); font-weight: 700; }

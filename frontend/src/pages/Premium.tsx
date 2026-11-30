@@ -119,7 +119,7 @@ function Premium() {
 
   if (purchase || alreadyPremium) {
     return (
-      <div className="premium-screen">
+      <div className="premium-screen hifi-screen hifi-theme">
         <button className="premium-close" type="button" onClick={goBack} aria-label={t('premiumPage.close')}>
           <X size={19} aria-hidden="true" />
         </button>
@@ -134,7 +134,7 @@ function Premium() {
   }
 
   return (
-    <div className="premium-screen">
+    <div className="premium-screen hifi-screen hifi-theme">
       <button className="premium-close" type="button" onClick={goBack} aria-label={t('premiumPage.close')}>
         <X size={19} aria-hidden="true" />
       </button>

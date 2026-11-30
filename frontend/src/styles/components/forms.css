@@ -4,7 +4,7 @@
 .language-switch { display: inline-flex; flex: none; gap: 2px; padding: 3px; border-radius: 31px; background: var(--hifi-track); box-shadow: inset 0 1px 2px var(--hifi-shadow); }
 .language-switch button { min-height: 32px; padding: 4px 12px; border: 0; border-radius: 31px; color: var(--hifi-muted); background: transparent; cursor: pointer; font-family: var(--hifi-sans); font-size: 14px; transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out); }
 .language-switch button[aria-pressed="true"] { color: var(--hifi-ink); background: var(--hifi-button); box-shadow: 0 1px 3px var(--hifi-shadow); font-weight: 600; }
-.language-switch button:focus-visible { outline: 2px solid #0052b1; outline-offset: 2px; }
+.language-switch button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .hifi-theme :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"]) { font-family: var(--hifi-sans); }
 .hifi-theme :is(.settings-input, .picker-search, .hydration-amount-input) { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 

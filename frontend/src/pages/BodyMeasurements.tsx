@@ -231,7 +231,7 @@ export default function BodyMeasurements() {
           <h1>{t('profile.bodyMeasurements')}</h1>
         </header>
         <div className="card" style={{ margin: '24px 16px', padding: '24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'rgba(21, 99, 166, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)' }}>
+          <div className="hifi-icon-badge">
             <Crown size={24} aria-hidden="true" />
           </div>
           <h2 style={{ margin: 0, fontSize: '20px' }}>{t('aw.upgrade')}</h2>

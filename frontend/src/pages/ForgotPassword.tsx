@@ -3,7 +3,10 @@ import { ArrowLeft } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { requestPasswordReset } from '../services/api'
 import { describeError } from '../utils/errors.js'
+import LanguageSwitch from '../components/ui/LanguageSwitch'
 import { useT } from '../i18n'
+
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function ForgotPassword() {
   const t = useT()
@@ -12,9 +15,14 @@ function ForgotPassword() {
   const [sentMessage, setSentMessage] = useState('')
   const [notice, setNotice] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [emailError, setEmailError] = useState('')
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    // The same in-app messages as sign-up, instead of the browser's own bubbles.
+    const problem = !email.trim() ? t('signup.errorEmail') : EMAIL_SHAPE.test(email.trim()) ? '' : t('signup.errorEmailInvalid')
+    setEmailError(problem)
+    if (problem) return
     setIsSubmitting(true)
     setNotice('')
     try {
@@ -29,7 +37,10 @@ function ForgotPassword() {
   return (
     <main className="onboarding-container hifi-theme login-container">
       <div className="onboarding-content login-content">
-        <div className="login-mark">BOOOST</div>
+        <div className="login-top">
+          <div className="login-mark">BOOOST</div>
+          <LanguageSwitch />
+        </div>
         <header className="onboarding-header login-header">
           <h1 className="onboarding-title">{t('reset.forgotTitle')}</h1>
           <p className="onboarding-subtitle">
@@ -49,20 +60,23 @@ function ForgotPassword() {
             </div>
           </div>
         ) : (
-          <form className="onboarding-form login-form" onSubmit={handleSubmit}>
+          <form className="onboarding-form login-form" onSubmit={handleSubmit} noValidate>
             <div className="form-field">
               <label htmlFor="reset-email" className="form-label">{t('login.email')}</label>
               <input
                 id="reset-email"
-                className="form-input"
+                className={`form-input${emailError ? ' has-error' : ''}`}
+                aria-invalid={Boolean(emailError)}
+                aria-describedby={emailError ? 'reset-email-error' : undefined}
                 type="email"
                 placeholder={t('login.emailPlaceholder')}
                 autoComplete="email"
                 required
                 maxLength={255}
                 value={email}
-                onChange={(event) => { setEmail(event.target.value); setNotice('') }}
+                onChange={(event) => { setEmail(event.target.value); setNotice(''); setEmailError('') }}
               />
+              {emailError && <span className="error-text" id="reset-email-error">{emailError}</span>}
             </div>
             <div className="onboarding-actions login-actions">
               <button type="submit" className="btn-primary-outline" disabled={isSubmitting}>

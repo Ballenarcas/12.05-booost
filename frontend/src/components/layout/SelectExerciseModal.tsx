@@ -128,7 +128,7 @@ export const SelectExerciseModal: React.FC<SelectExerciseModalProps> = ({
       className="hifi-theme"
       style={{
         position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 99999,
-        backgroundColor: 'rgba(0, 0, 0, 0.4)', backdropFilter: 'blur(2px)', WebkitBackdropFilter: 'blur(2px)',
+        backgroundColor: 'rgba(16, 32, 56, 0.32)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)',
         display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', paddingTop: '15vh', boxSizing: 'border-box',
       }}
       onClick={onClose}

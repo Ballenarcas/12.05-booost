@@ -85,7 +85,7 @@
   text-align: left;
 }
 .workouts-item.is-history .workouts-item-toggle { align-items: flex-start; padding: 8px 12px; }
-.workouts-item-toggle:focus-visible { outline: 2px solid #0052b1; outline-offset: 2px; }
+.workouts-item-toggle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .workouts-item-text { display: grid; flex: 1; gap: 20px; min-width: 0; }
 .workouts-item.is-history .workouts-item-text { gap: 8px; }
 .workouts-item-name { overflow-wrap: anywhere; font-size: 20px; line-height: 1.2; }
@@ -93,7 +93,7 @@
 .workouts-item-meta.is-muted { gap: 0 8px; color: var(--hifi-muted); }
 .workouts-item-chevron { flex: none; color: var(--hifi-faint); transition: transform var(--motion) var(--ease-out); }
 .workouts-item-toggle[aria-expanded="true"] .workouts-item-chevron { transform: rotate(180deg); }
-.workouts-item-date { flex: none; padding: 4px 0; color: #6c6c6c; font-size: 14px; text-transform: uppercase; }
+.workouts-item-date { flex: none; padding: 4px 0; color: var(--hifi-muted); font-size: 14px; text-transform: uppercase; }
 :root[data-theme="dark"] .workouts-item-date { color: var(--hifi-muted); }
 .workouts-item-details { display: grid; gap: 16px; padding: 0 12px 12px; animation: content-in var(--motion) var(--ease-out); }
 .workouts-history-rows { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14px; }

@@ -27,9 +27,9 @@
 .hifi-pill:active { transform: scale(0.97); }
 .hifi-pill:disabled { cursor: not-allowed; opacity: 0.5; }
 .hifi-pill.is-big { padding: 8px 24px; background: rgba(255, 255, 255, 0.1); font-size: 18px; }
-.hifi-pill:focus-visible, .ai-insight-close:focus-visible, .ai-insight-why:focus-visible { outline: 2px solid #0052b1; outline-offset: 2px; }
+.hifi-pill:focus-visible, .ai-insight-close:focus-visible, .ai-insight-why:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .hifi-link-button { min-height: 44px; padding: 0; border: 0; color: var(--hifi-ink); background: transparent; cursor: pointer; font-family: var(--hifi-mono); font-size: 14px; text-transform: uppercase; }
-.hifi-link-button:focus-visible { outline: 2px solid #0052b1; outline-offset: 2px; }
+.hifi-link-button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* Buttons become the mockup's pressed-in white pill with Space Mono capitals. */
 .hifi-theme :is(.primary-button, .secondary-action, .action-button, .danger-action, .btn-primary-outline, .btn-secondary-outline, .btn-modal-submit, .btn-add-food),
@@ -46,11 +46,15 @@
 }
 .hifi-theme .danger-action, :is(.hifi-screen, .hifi-theme) .confirmation-modal .danger-action { color: var(--negative); }
 .hifi-theme :is(.primary-button, .secondary-action, .action-button, .btn-primary-outline, .btn-secondary-outline, .btn-modal-submit, .btn-add-food):disabled { color: var(--hifi-faint); background: var(--hifi-well); box-shadow: none; }
-.hifi-theme :is(.primary-button, .secondary-action, .action-button, .danger-action, .btn-primary-outline, .btn-secondary-outline):focus-visible { outline: 2px solid #0052b1; outline-offset: 2px; }
+.hifi-theme :is(.primary-button, .secondary-action, .action-button, .danger-action, .btn-primary-outline, .btn-secondary-outline):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* The white pill keeps its colour under the pointer: a tap leaves :hover stuck on phones, and the
    wireframe hover (black fill, screens/auth.css) made the dark label unreadable. Pressing sinks it instead. */
 .hifi-theme :is(.btn-primary-outline, .btn-secondary-outline):hover:not(:disabled) { border-color: transparent; color: var(--hifi-ink); background: var(--hifi-button); transform: none; }
 .hifi-theme :is(.primary-button, .secondary-action, .action-button, .danger-action, .btn-primary-outline, .btn-secondary-outline):active:not(:disabled) { box-shadow: inset 0 0 9px var(--hifi-shadow); transform: scale(0.98); }
+/* The main action of a sign-in or sign-up step uses the Figma "Button" Variante2 (brand fill), like
+   "Get started" on Welcome, so it stands out from the white "back" or "cancel" pill beside it. */
+.hifi-theme .btn-primary-outline:not(:disabled),
+.hifi-theme .btn-primary-outline:hover:not(:disabled) { color: var(--hifi-on-selected); background: var(--hifi-selected); }
 
 /* Round glass back button shared by redesigned subpages (Add food, Scan). */
 .scan-back {
@@ -66,7 +70,7 @@
   background: transparent;
   cursor: pointer;
 }
-.scan-back:focus-visible { outline: 2px solid #0052b1; outline-offset: 2px; }
+.scan-back:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .scan-back:active { transform: translateY(1px); }
 .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-top: 0.85rem; }
 .action-button, .primary-button { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; gap: 0.45rem; padding: 0 1.1rem; border-radius: var(--radius-pill); cursor: pointer; font-size: 0.9375rem; font-weight: 600; transition: transform 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out; }

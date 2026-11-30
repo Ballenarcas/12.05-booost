@@ -304,3 +304,45 @@
   .premium-plans { grid-template-columns: 1fr; }
   .premium-price-note { min-height: 0; }
 }
+
+/* ---- Figma "11/PREMIUM": the app's lavender ground, glass cards, Roboto text, Space Mono figures
+   and white pill buttons, so Premium no longer looks like a different app. ---- */
+.premium-screen { font-family: var(--hifi-sans); color: var(--hifi-ink); }
+.premium-feature,
+.premium-plan {
+  border: 0;
+  border-radius: 12px;
+  background: var(--hifi-card);
+  box-shadow: 0 2px 10px rgba(16, 40, 80, 0.08);
+}
+.premium-feature { padding: 0.85rem 1rem; }
+.premium-feature-icon { color: var(--hifi-ink); }
+.premium-feature p,
+.premium-price,
+.premium-price-note,
+.premium-plan h2,
+.premium-kicker { font-family: var(--hifi-mono); }
+.premium-plan h2 { font-weight: 400; text-transform: uppercase; }
+.premium-plan.is-featured { box-shadow: inset 0 0 0 1.5px var(--hifi-selected), 0 2px 10px rgba(16, 40, 80, 0.08); }
+.premium-plan-badge { color: var(--hifi-on-selected); background: var(--hifi-selected); font-family: var(--hifi-mono); }
+.premium-cta,
+.premium-cta.is-secondary,
+.premium-skip {
+  border: 0;
+  border-radius: 31px;
+  color: var(--hifi-ink);
+  background: var(--hifi-button);
+  box-shadow: inset 0 0 4px var(--hifi-shadow);
+  font-family: var(--hifi-mono);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+/* The one action to take: the Figma "Button" Variante2 (brand fill). */
+.premium-plan.is-featured .premium-cta,
+.premium-success .premium-cta { color: var(--hifi-on-selected); background: var(--hifi-selected); }
+.premium-cta:active:not(:disabled) { box-shadow: inset 0 0 9px var(--hifi-shadow); transform: scale(0.98); }
+.premium-cta:focus-visible, .premium-skip:focus-visible, .premium-close:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.premium-success-icon { color: var(--hifi-on-selected); background: var(--hifi-selected); }
+.premium-success h1 { font-weight: 500; }
+.premium-success .eyebrow { font-family: var(--hifi-mono); }
+.premium-close { background: var(--hifi-card); box-shadow: inset 0 0 4px var(--hifi-shadow); }
