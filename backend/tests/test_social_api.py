@@ -617,6 +617,13 @@ def test_for_you_still_hides_private_and_blocked_authors(world):
     assert not {hidden, blocked} & set(world.feed_ids(me, "discover"))
 
 
+def test_a_private_account_sees_its_own_posts_in_for_you(world):
+    me, other = world.db.make_user(private=True), world.db.make_user()
+    mine = world.db.make_post(me)
+    assert mine in world.feed_ids(me, "discover")
+    assert mine not in world.feed_ids(other, "discover")
+
+
 def test_bad_feed_cursors_are_refused(world):
     user = world.db.make_user()
     for mode, cursor in (("discover", "rank:-1"), ("discover", "rank:x"), ("discover", "rank:999999"),

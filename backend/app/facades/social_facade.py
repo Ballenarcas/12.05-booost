@@ -590,6 +590,18 @@ def _post_query(session: Any, before: datetime | None, limit: int = PAGE_POSTS) 
     return query.order("created_at", desc=True).limit(limit + 1)
 
 
+def _discover_rows(session: Any, viewer_id: str, before: datetime | None, limit: int) -> list[dict[str, Any]]:
+    """Public posts plus the viewer's own: a private account still sees what it posted."""
+    public, own = rules.together(
+        lambda: _post_query(session, before, limit).eq("author_private", False).execute().data or [],
+        lambda: (_post_query(session, before, limit).eq("user_id", viewer_id).eq("author_private", True)
+                 .execute().data or []),
+    )
+    rows = public + own
+    rows.sort(key=lambda row: str(row["created_at"]), reverse=True)
+    return rows[:limit + 1]
+
+
 def _page(session: Any, ctx: rules.ViewerContext, rows: list[dict[str, Any]],
           authors: dict[str, dict[str, Any]] | None = None, limit: int = PAGE_POSTS,
           timings: dict[str, float] | None = None) -> FeedPage:
@@ -846,9 +858,7 @@ class SocialFacade:
                  timings: dict[str, float]) -> FeedPage:
         """The ranked part of "For you". Its cursor is "rank:<offset>" while ranked posts remain, then
         the date of the oldest ranked post, so the plain date pages below carry on with no overlap."""
-        session, _, ctx, rows = _viewer(
-            user_id,
-            lambda s: _post_query(s, None, FYP_CANDIDATES).eq("author_private", False).execute().data or [])
+        session, _, ctx, rows = _viewer(user_id, lambda s: _discover_rows(s, user_id, None, FYP_CANDIDATES))
         candidates = rows[:FYP_CANDIDATES]
         # shortcut: offsets re-rank on every page, so a like arriving mid-scroll can repeat or skip
         # a post; the app drops repeats. Store a ranked snapshot per viewer if skips are noticed.
@@ -875,8 +885,7 @@ class SocialFacade:
         if mode != "following":
             # Discover rows don't depend on who asks, so they are read with the viewer's context.
             # Blocked authors are dropped when serializing, which keeps them out of the query string.
-            session, _, ctx, rows = _viewer(
-                user_id, lambda s: _post_query(s, before, page_limit).eq("author_private", False).execute().data or [])
+            session, _, ctx, rows = _viewer(user_id, lambda s: _discover_rows(s, user_id, before, page_limit))
             t1 = time.perf_counter()
             page = _page(session, ctx, rows, limit=page_limit, timings=timings)
             t2 = time.perf_counter()
