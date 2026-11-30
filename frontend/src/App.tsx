@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, RouterProvider } from 'react-router-dom'
 import MainLayout from './components/layout/MainLayout'
 import { getCurrentUser, prefetchMainPages } from './services/api'
 import { hasNutrition, hasWorkouts } from './utils/appMode'
@@ -97,55 +97,64 @@ function LogMealsRoute() {
   return <LogMeals />
 }
 
-function App() {
+function RootLayout() {
   const t = useT()
   return (
-    <BrowserRouter>
+    <>
       {/* Shown by CSS only on a phone held sideways; the page stays mounted underneath. */}
       <p className="rotate-notice" role="alert">{t('common.rotate')}</p>
       <Suspense fallback={<p className="visually-hidden" role="status" data-page-loading>{t('common.loading')}</p>}>
-        <Routes>
-          <Route path="/welcome" element={<Welcome />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/onboarding" element={<Onboarding />} />
-          <Route path="/log-meals" element={<LogMealsRoute />} />
-          <Route element={<ProtectedLayout />}>
-            <Route path="/" element={<Home />} />
-            <Route path="/workouts/statistics" element={<WorkoutStatistics />} />
-            <Route path="/statistics" element={<WorkoutStatistics />} />
-            <Route element={<RequireWorkouts />}>
-              <Route path="/workouts" element={<Workouts />} />
-              <Route path="/workouts/ai-weekly" element={<AiWeeklyRoutine />} />
-              <Route path="/workouts/create" element={<CreateRoutine />} />
-              <Route path="/workouts/active" element={<ActiveWorkout />} />
-              <Route path="/exercises/:id/guide" element={<ExerciseGuide />} />
-              <Route path="/exercises/custom" element={<CustomExercise />} />
-              <Route path="/exercises/custom/:id" element={<CustomExercise />} />
-              <Route path="/overtraining-alerts" element={<OvertrainingAlerts />} />
-            </Route>
-            <Route element={<RequireNutrition />}>
-              <Route path="/nutrition" element={<Nutrition />} />
-              <Route path="/scan-meal" element={<ScanMeal />} />
-              <Route path="/hydration/history" element={<HydrationHistory />} />
-            </Route>
-            <Route path="/premium" element={<Premium />} />
-            <Route path="/community" element={<Community />} />
-            <Route path="/community/post/:id" element={<CommunityPost />} />
-            <Route path="/community/u/:username" element={<CommunityProfile />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/profile/friends" element={<ProfileFriends />} />
-            <Route path="/profile/body-measurements" element={<BodyMeasurements />} />
-            <Route path="/settings" element={<Navigate to="/profile?settings=1" replace />} />
-            <Route path="/faq" element={<Faq />} />
-            <Route path="/coach/:conversationId?" element={<AiCoach />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Route>
-        </Routes>
+        <Outlet />
       </Suspense>
-    </BrowserRouter>
+    </>
   )
+}
+
+// A data router, so pages can use useBlocker to warn before losing unsaved changes.
+const router = createBrowserRouter(createRoutesFromElements(
+  <Route element={<RootLayout />}>
+    <Route path="/welcome" element={<Welcome />} />
+    <Route path="/login" element={<Login />} />
+    <Route path="/forgot-password" element={<ForgotPassword />} />
+    <Route path="/reset-password" element={<ResetPassword />} />
+    <Route path="/onboarding" element={<Onboarding />} />
+    <Route path="/log-meals" element={<LogMealsRoute />} />
+    <Route element={<ProtectedLayout />}>
+      <Route path="/" element={<Home />} />
+      <Route path="/workouts/statistics" element={<WorkoutStatistics />} />
+      <Route path="/statistics" element={<WorkoutStatistics />} />
+      <Route element={<RequireWorkouts />}>
+        <Route path="/workouts" element={<Workouts />} />
+        <Route path="/workouts/ai-weekly" element={<AiWeeklyRoutine />} />
+        <Route path="/workouts/create" element={<CreateRoutine />} />
+        <Route path="/workouts/active" element={<ActiveWorkout />} />
+        <Route path="/exercises/:id/guide" element={<ExerciseGuide />} />
+        <Route path="/exercises/custom" element={<CustomExercise />} />
+        <Route path="/exercises/custom/:id" element={<CustomExercise />} />
+        <Route path="/overtraining-alerts" element={<OvertrainingAlerts />} />
+      </Route>
+      <Route element={<RequireNutrition />}>
+        <Route path="/nutrition" element={<Nutrition />} />
+        <Route path="/scan-meal" element={<ScanMeal />} />
+        <Route path="/hydration/history" element={<HydrationHistory />} />
+      </Route>
+      <Route path="/premium" element={<Premium />} />
+      <Route path="/community" element={<Community />} />
+      <Route path="/community/post/:id" element={<CommunityPost />} />
+      <Route path="/community/u/:username" element={<CommunityProfile />} />
+      <Route path="/profile" element={<Profile />} />
+      <Route path="/profile/friends" element={<ProfileFriends />} />
+      <Route path="/profile/body-measurements" element={<BodyMeasurements />} />
+      <Route path="/settings" element={<Navigate to="/profile?settings=1" replace />} />
+      <Route path="/faq" element={<Faq />} />
+      <Route path="/coach/:conversationId?" element={<AiCoach />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Route>
+  </Route>,
+))
+
+function App() {
+  return <RouterProvider router={router} />
 }
 
 export default App

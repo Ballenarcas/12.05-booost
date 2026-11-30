@@ -35,6 +35,14 @@ def test_list_and_filter_exercises():
     assert any("squat" in e.name.lower() for e in search_results)
 
 
+def test_search_matches_words_in_any_order_without_accents():
+    for query in ("press banca", "banca press", "PRESS DE BANCA", "elevacion gemelos"):
+        results, total = list_exercises(query=query, limit=100)
+        assert total > 0, query
+    results, _ = list_exercises(query="press banca", limit=100)
+    assert any(e.name_es == "Press de banca con barra" for e in results)
+
+
 def test_get_exercise_by_id():
     exercise = get_exercise_by_id("0025")
     assert exercise is not None

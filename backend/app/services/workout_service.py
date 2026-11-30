@@ -1,4 +1,5 @@
 import logging
+import unicodedata
 from datetime import datetime, timezone
 from typing import Any
 from uuid import UUID, uuid4
@@ -128,6 +129,14 @@ def _resolve_exercise_id_for_user(exercise_id: str, user_id: UUID | None = None,
     raise ValueError(f"Unknown exercise '{exercise_id}'")
 
 
+_SEARCH_STOP_WORDS = frozenset({"de", "del", "con", "en", "la", "el", "a", "al", "y", "of", "with", "the", "on"})
+
+
+def _fold(text: str) -> str:
+    """Lowercase without accents, so "elevacion" matches "Elevación"."""
+    return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if not unicodedata.combining(c))
+
+
 def list_exercises(
     user_id: UUID | None = None,
     query: str | None = None,
@@ -171,15 +180,18 @@ def list_exercises(
             if any(eq_lower in eq.lower() for eq in e.equipment)
         ]
 
-    if query:
-        q_lower = query.lower().strip()
-        filtered = [
-            e
-            for e in filtered
-            if q_lower in e.name.lower()
-            or (e.name_es and q_lower in e.name_es.lower())
-            or any(q_lower in a.lower() for a in e.aliases)
-            or (e.description and q_lower in e.description.lower())
+    words = [word for word in _fold(query or "").split() if word not in _SEARCH_STOP_WORDS]
+    if words:
+        # Every word must appear, in any order and without accents: "press banca" finds
+        # "Press de banca con barra". Name matches come before description-only matches.
+        def has_all(text: str) -> bool:
+            folded = _fold(text)
+            return all(word in folded for word in words)
+
+        by_name = [e for e in filtered if has_all(" ".join([e.name, e.name_es or "", *e.aliases]))]
+        named = {id(e) for e in by_name}
+        filtered = by_name + [
+            e for e in filtered if id(e) not in named and e.description and has_all(e.description)
         ]
 
     total = len(filtered)

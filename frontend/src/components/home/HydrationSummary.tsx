@@ -125,7 +125,7 @@ export default function HydrationSummary({ detailed = false }: { detailed?: bool
           <span>/{data ? format(data.goal_ml) : '–'} ml</span>
         </p>
       </div>
-      <div className="hifi-card-footer">
+      <div className="hifi-card-footer is-wrapping">
         <p className="hifi-caption">
           {data ? (
             <>

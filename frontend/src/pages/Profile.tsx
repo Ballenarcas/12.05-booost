@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { useBlocker, useLocation, useSearchParams } from 'react-router-dom'
 import { usePageNavigate } from '../utils/usePageNavigate'
 import { AlertCircle, ArrowLeft, CheckCircle2, ChevronRight, ExternalLink, Loader2, LogOut, Minus, Plus, Settings, Trash2 } from 'lucide-react'
 import {
@@ -310,6 +310,14 @@ function Profile() {
   // The stepper writes "95.0" for a saved "95", so weight is compared as a number.
   const hasChanges = age !== saved.age || Number(weight) !== Number(saved.weight) || height !== saved.height
     || gender !== saved.gender || objective !== saved.objective
+  // Leaving the page (not opening settings on it) with unsaved changes asks first.
+  const leaveBlocker = useBlocker(({ currentLocation, nextLocation }) =>
+    hasChanges && currentLocation.pathname !== nextLocation.pathname)
+  useEffect(() => {
+    if (leaveBlocker.state !== 'blocked') return
+    if (window.confirm(t('profile.leaveUnsaved'))) leaveBlocker.proceed()
+    else leaveBlocker.reset()
+  }, [leaveBlocker, t])
   const initials = [user?.name, user?.surname].map((name) => name?.trim()[0] ?? '').join('').toUpperCase()
   const fullName = user ? `${user.name} ${user.surname}`.trim() : t('profile.title')
   // The day of the weigh-in behind the saved weight; no date when the weight came from elsewhere.

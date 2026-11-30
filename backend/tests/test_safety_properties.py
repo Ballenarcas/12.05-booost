@@ -87,8 +87,10 @@ def test_the_48h_intake_is_classified_by_its_ratio_to_the_goal(goal, ratio):
     database.rows["users"][0]["calorie_goal"] = goal
     calories = round(goal * 2 * ratio)
     day_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-    database.rows["meals"] = [{"calories": calories, "proteins": 0, "carbs": 0, "fats": 0,
-                               "consumed_at": (day_start - timedelta(hours=12)).isoformat()}]
+    # Logged on both full days before today, so the target is two days of the goal.
+    database.rows["meals"] = [{"calories": part, "proteins": 0, "carbs": 0, "fats": 0,
+                               "consumed_at": (day_start - timedelta(hours=hours)).isoformat()}
+                              for part, hours in ((calories // 2, 12), (calories - calories // 2, 36))]
     prompts = []
 
     async def recommend(prompt, _schema):

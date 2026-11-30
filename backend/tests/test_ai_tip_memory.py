@@ -73,6 +73,17 @@ def test_follow_up_when_the_user_returned_to_training():
     assert "follow_up_training" not in _kinds(_state(accepted_recent=[_agreed("training_gap", 3)], days_since_workout=6))
 
 
+def test_training_follow_up_does_not_push_a_session_on_a_rest_day():
+    agreed = [_agreed("training_gap", 3)]
+    training = _tip(_state(accepted_recent=agreed, days_since_workout=1), "follow_up_training")
+    resting = _tip(
+        _state(accepted_recent=agreed, days_since_workout=1, plan={"is_rest_day": True, "exercises": []}),
+        "follow_up_training",
+    )
+    assert "Plan your next session" in training["next_step"]
+    assert "recovery" in resting["next_step"]
+
+
 def test_model_is_told_what_the_user_agreed_to():
     state = _state(accepted_recent=[_agreed("protein_week"), _agreed("protein_behind"), _agreed("muscle_gap", 2, "Legs")])
     facts = " | ".join(personal_facts(state))

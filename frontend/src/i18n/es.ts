@@ -54,6 +54,7 @@ export const es: Record<MessageKey, string> = {
   'profile.mainGoal': 'Objetivo principal',
   'profile.chooseGoal': 'Elige tu objetivo principal',
   'profile.unsavedUpdate': 'Cambios del perfil sin guardar',
+  'profile.leaveUnsaved': 'Tienes cambios del perfil sin guardar. ¿Salir sin guardarlos?',
   'profile.progress': 'Progreso',
   'profile.last3Months': 'Últimos 3 meses',
   'profile.muscle': 'Músculo',

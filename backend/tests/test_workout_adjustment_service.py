@@ -221,7 +221,7 @@ async def test_daily_plan_uses_health_connect_activity(monkeypatch):
     prompt_data = json.loads(prompts[0])
     assert prompt_data["health_activity"]["connected"] is True
     assert prompt_data["health_activity"]["active_calories_avg_7d"] == 600
-    assert prompt_data["activity_burn_48h"] == 1200
+    assert prompt_data["activity_burn_48h"] == 600  # one logged day x 600
     assert prompt_data["calorie_status"] == "severe_deficit"
 
 
@@ -705,14 +705,34 @@ async def planned_prompt(monkeypatch, database):
 async def test_daily_plan_classifies_the_48h_intake(monkeypatch, calories, expected):
     database = FakeDatabase()
     day_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-    database.rows["meals"] = [{
-        "calories": calories, "proteins": 100, "carbs": 200, "fats": 60,
-        "consumed_at": (day_start - timedelta(hours=12)).isoformat(),
-    }]
+    # Split across yesterday and the day before, so the target is two days of the goal.
+    database.rows["meals"] = [
+        {"calories": calories / 2, "proteins": 50, "carbs": 100, "fats": 30,
+         "consumed_at": (day_start - timedelta(hours=hours)).isoformat()}
+        for hours in (12, 36)
+    ]
 
     prompt = await planned_prompt(monkeypatch, database)
 
     assert prompt["calorie_status"] == expected
+
+
+@pytest.mark.asyncio
+async def test_daily_plan_counts_only_full_logged_days(monkeypatch):
+    database = FakeDatabase()
+    day_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    # Yesterday at the goal, nothing the day before, a snack already today.
+    database.rows["meals"] = [
+        {"calories": 2000, "proteins": 100, "carbs": 200, "fats": 60,
+         "consumed_at": (day_start - timedelta(hours=12)).isoformat()},
+        {"calories": 300, "proteins": 10, "carbs": 40, "fats": 10,
+         "consumed_at": (day_start + timedelta(minutes=1)).isoformat()},
+    ]
+
+    prompt = await planned_prompt(monkeypatch, database)
+
+    assert prompt["calorie_status"] == "near_target"
+    assert prompt["last_48_hours_intake"]["calories"] == 2000
 
 
 @pytest.mark.asyncio

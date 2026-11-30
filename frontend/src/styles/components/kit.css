@@ -12,6 +12,9 @@
 .hifi-card { display: grid; gap: 16px; padding: 16px; border-radius: 12px; background: var(--lg-medium-bg); box-shadow: var(--lg-medium-shadow); -webkit-backdrop-filter: var(--lg-medium-blur); backdrop-filter: var(--lg-medium-blur); }
 .hifi-card-label { margin: 0; font-size: 16px; font-weight: 300; line-height: 12px; text-transform: uppercase; }
 .hifi-card-footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+/* Each caption line stays whole; when it cannot fit beside the actions, the actions move below. */
+.hifi-card-footer.is-wrapping { flex-wrap: wrap; }
+.hifi-card-footer.is-wrapping > .hifi-caption > span { white-space: nowrap; }
 .hifi-card-actions { display: flex; flex: none; align-items: center; gap: 12px; }
 .hifi-caption { display: grid; gap: 2px; margin: 0; color: var(--hifi-faint); font-family: var(--hifi-mono); font-size: 14px; line-height: 1.1; }
 .hifi-muted { margin: 0; color: var(--hifi-muted); font-size: 14px; line-height: 1.4; }

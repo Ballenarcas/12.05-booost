@@ -521,7 +521,8 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
     start, end = (day.start, day.end) if day else _today_window()
     today = (day.local_date if day else start.date()).isoformat()
     now = datetime.now(timezone.utc)
-    since_meals = now - timedelta(hours=48)
+    # The two full days before today: meals not yet logged today must not read as a deficit.
+    since_meals = start - timedelta(days=2)
     since_48h = now - timedelta(hours=RECOVERY_MIN_HOURS)
     since_72h = now - timedelta(hours=RECOVERY_PREFERRED_HOURS)
     uid = str(user_id)
@@ -545,7 +546,7 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
     def recent_meals() -> list[dict[str, Any]]:
         return _data(
             db_session.table("meals").select("calories,proteins,carbs,fats,consumed_at").eq("user_id", uid)
-            .gte("consumed_at", since_meals.isoformat()).lt("consumed_at", end.isoformat()).execute()
+            .gte("consumed_at", since_meals.isoformat()).lt("consumed_at", start.isoformat()).execute()
         )
 
     def user_routines() -> list[dict[str, Any]]:
@@ -788,16 +789,19 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
         for key, field in (("calories", "calories"), ("protein", "proteins"), ("carbs", "carbs"), ("fat", "fats"))
     }
     calorie_target = user.get("calorie_goal")
-    activity_burn_48h = activity.active_calories_avg_7d * 2 if activity.connected else 0
+    # A day with nothing logged means a forgotten log, not a day without food, so only
+    # the full days with meals (yesterday, the day before) count toward the target.
+    logged_days = {
+        1 if moment >= start - timedelta(days=1) else 2
+        for meal in meals
+        if (moment := instant(meal.get("consumed_at")))
+    }
+    logged_yesterday = 1 in logged_days
+    activity_burn_48h = activity.active_calories_avg_7d * len(logged_days) if activity.connected else 0
     net_calories = totals["calories"] - activity_burn_48h
     calorie_status = "unknown"
-    # A day with nothing logged means a forgotten log, not a day without food.
-    logged_yesterday = any(
-        (moment := instant(meal.get("consumed_at"))) and start - timedelta(days=1) <= moment < start
-        for meal in meals
-    )
     if calorie_target is not None and logged_yesterday:
-        target_48h = float(calorie_target) * 2
+        target_48h = float(calorie_target) * len(logged_days)
         if net_calories < target_48h * _DEFICIT_RATIO:
             calorie_status = "severe_deficit"
         elif net_calories > target_48h * _SURPLUS_RATIO:

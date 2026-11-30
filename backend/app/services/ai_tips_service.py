@@ -257,10 +257,19 @@ def _follow_ups(
                 if is_es
                 else "You said you'd get back to training, and you did."
             ),
+            # On a rest day the plan card says to recover, so the tip must not push another session.
             "next_step": (
-                "Planifica tu próxima sesión para esta semana."
-                if is_es
-                else "Plan your next session for this week."
+                (
+                    "Hoy toca descansar; retoma el plan en tu próxima sesión."
+                    if is_es
+                    else "Today is for recovery; pick the plan back up at your next session."
+                )
+                if (state.get("plan") or {}).get("is_rest_day")
+                else (
+                    "Planifica tu próxima sesión para esta semana."
+                    if is_es
+                    else "Plan your next session for this week."
+                )
             ),
             "reasoning": (
                 "Aceptaste un consejo de entrenamiento hace poco y tu registro muestra una sesión desde entonces."

@@ -53,6 +53,7 @@ export const en = {
   'profile.mainGoal': 'Main goal',
   'profile.chooseGoal': 'Choose your main goal',
   'profile.unsavedUpdate': 'Unsaved profile update',
+  'profile.leaveUnsaved': 'You have unsaved profile changes. Leave without saving them?',
   'profile.progress': 'Progress',
   'profile.last3Months': 'Last 3 months',
   'profile.muscle': 'Muscle',

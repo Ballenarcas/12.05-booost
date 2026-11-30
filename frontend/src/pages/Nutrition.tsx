@@ -653,7 +653,8 @@ export default function Nutrition() {
         </div>
       </section>
 
-      <HydrationSummary detailed />
+      {/* The card reads and logs today only; past days live in the hydration history. */}
+      {sameDay(selectedDate, today) && <HydrationSummary detailed />}
 
       {editingMeal && (
         <div className="modal-backdrop" onClick={() => !isSavingEdit && closeEditor()}>
