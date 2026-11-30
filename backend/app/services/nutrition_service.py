@@ -1,4 +1,6 @@
+import json
 import uuid
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
@@ -6,6 +8,7 @@ import logging
 from typing import Any
 
 import httpx
+from app.core.i18n import get_language
 from app.core.local_day import LocalDay
 from app.services.ai_tips_service import kcal_bonus
 from app.services.nutrition_math import compute_macro_targets
@@ -22,6 +25,7 @@ from app.schemas.nutrition import (
 )
 
 logger = logging.getLogger(__name__)
+MEAL_CATALOG_PATH = Path(__file__).resolve().parent.parent / "data" / "meal_catalog.json"
 
 
 def _missing_meal_ingredients_table(error: Exception) -> bool:
@@ -347,42 +351,43 @@ def _search_open_food_facts(query: str) -> tuple[FoodSearchItem, ...]:
     return tuple(items)
 
 
+@lru_cache
+def _spanish_food_names() -> dict[str, str]:
+    """English food name -> Spanish, from the catalog the diet filters also read."""
+    ingredients = json.loads(MEAL_CATALOG_PATH.read_text(encoding="utf-8"))["ingredients"]
+    return {name: entry["es"] for name, entry in ingredients.items() if entry.get("es")}
+
+
+def _local_food(item: dict) -> FoodSearchItem:
+    name = _spanish_food_names().get(item["name"], item["name"]) if get_language() == "es" else item["name"]
+    return FoodSearchItem(
+        id=item["id"],
+        name=name,
+        calories_per_100g=item["calories"],
+        proteins_per_100g=item["protein"],
+        carbs_per_100g=item["carbs"],
+        fats_per_100g=item["fat"],
+    )
+
+
 def search_foods(query: str) -> list[FoodSearchItem]:
     """Searches food database locally with Open Food Facts API fallback."""
     q = (query or "").strip().lower()
     results: list[FoodSearchItem] = []
     seen_names: set[str] = set()
 
-    # 1. Local catalog fuzzy / substring match
+    # 1. Local catalog fuzzy / substring match, in English, Spanish or an alias
     if q:
+        spanish = _spanish_food_names()
         for item in FOOD_DATABASE:
-            matched = q in item["name"].lower() or any(q in alias.lower() for alias in item.get("aliases", []))
-            if matched:
-                results.append(
-                    FoodSearchItem(
-                        id=item["id"],
-                        name=item["name"],
-                        calories_per_100g=item["calories"],
-                        proteins_per_100g=item["protein"],
-                        carbs_per_100g=item["carbs"],
-                        fats_per_100g=item["fat"],
-                    )
-                )
-                seen_names.add(item["name"].lower())
+            names = [item["name"], spanish.get(item["name"], ""), *item.get("aliases", [])]
+            if any(q in name.lower() for name in names if name):
+                food = _local_food(item)
+                results.append(food)
+                seen_names.add(food.name.lower())
     else:
         # Default top staple recommendations
-        for item in FOOD_DATABASE[:12]:
-            results.append(
-                FoodSearchItem(
-                    id=item["id"],
-                    name=item["name"],
-                    calories_per_100g=item["calories"],
-                    proteins_per_100g=item["protein"],
-                    carbs_per_100g=item["carbs"],
-                    fats_per_100g=item["fat"],
-                )
-            )
-        return results
+        return [_local_food(item) for item in FOOD_DATABASE[:12]]
 
     # 2. If fewer than 4 matches and query has 2+ characters, query Open Food Facts API
     if len(results) < 4 and len(q) >= 2:

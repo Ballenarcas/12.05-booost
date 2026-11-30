@@ -1,6 +1,8 @@
 /* Buttons: primary, secondary, danger, icon, pills, links and back buttons. */
 
-.hifi-text-link { color: var(--hifi-muted); font-family: var(--hifi-mono); font-size: 14px; text-transform: uppercase; }
+.hifi-text-link { position: relative; color: var(--hifi-muted); font-family: var(--hifi-mono); font-size: 14px; text-transform: uppercase; }
+/* Small text links and back links keep their look but get a finger-sized tap area. */
+.hifi-text-link::before, .ai-weekly-back::before { content: ""; position: absolute; inset: -14px -8px; }
 
 /* Button/Default: white pill pressed into the card. */
 .hifi-pill {

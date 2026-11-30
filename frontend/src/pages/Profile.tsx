@@ -310,14 +310,12 @@ function Profile() {
   // The stepper writes "95.0" for a saved "95", so weight is compared as a number.
   const hasChanges = age !== saved.age || Number(weight) !== Number(saved.weight) || height !== saved.height
     || gender !== saved.gender || objective !== saved.objective
-  // Leaving the page (not opening settings on it) with unsaved changes asks first.
+  // Leaving the page (not opening settings on it, nor signing out) with unsaved changes asks first.
   const leaveBlocker = useBlocker(({ currentLocation, nextLocation }) =>
-    hasChanges && currentLocation.pathname !== nextLocation.pathname)
-  useEffect(() => {
-    if (leaveBlocker.state !== 'blocked') return
-    if (window.confirm(t('profile.leaveUnsaved'))) leaveBlocker.proceed()
-    else leaveBlocker.reset()
-  }, [leaveBlocker, t])
+    hasChanges && currentLocation.pathname !== nextLocation.pathname
+    && !['/login', '/welcome'].includes(nextLocation.pathname))
+  const isLeaveOpen = leaveBlocker.state === 'blocked'
+  const leaveDialogRef = useDialogBehavior(isLeaveOpen, () => leaveBlocker.reset?.())
   const initials = [user?.name, user?.surname].map((name) => name?.trim()[0] ?? '').join('').toUpperCase()
   const fullName = user ? `${user.name} ${user.surname}`.trim() : t('profile.title')
   // The day of the weigh-in behind the saved weight; no date when the weight came from elsewhere.
@@ -828,6 +826,23 @@ function Profile() {
               </button>
               <button className="danger-action" type="button" onClick={confirmLogout}>
                 {t('profile.logOut')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isLeaveOpen && (
+        <div className="modal-backdrop">
+          <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="leave-title" tabIndex={-1} ref={leaveDialogRef}>
+            <h2 id="leave-title">{t('profile.leaveTitle')}</h2>
+            <p>{t('profile.leaveUnsaved')}</p>
+            <div className="modal-actions">
+              <button className="secondary-action" type="button" onClick={() => leaveBlocker.reset?.()}>
+                {t('profile.keepEditing')}
+              </button>
+              <button className="danger-action" type="button" onClick={() => leaveBlocker.proceed?.()}>
+                {t('profile.leaveWithoutSaving')}
               </button>
             </div>
           </div>

@@ -37,7 +37,7 @@ type PlateFood = {
 
 const MEAL_TYPES = ['Breakfast', 'Lunch', 'Snack', 'Dinner']
 // Used until a food from the search gives its real values.
-const DEFAULT_DENSITY = { caloriesPer100g: 130, proteinPer100g: 8, carbsPer100g: 15, fatPer100g: 3.5 }
+type FoodDensity = { caloriesPer100g: number; proteinPer100g: number; carbsPer100g: number; fatPer100g: number }
 
 function mealTypeForNow(): string {
   const hour = new Date().getHours()
@@ -97,12 +97,8 @@ export function LogMeals() {
   const [quantityGrams, setQuantityGrams] = useState('100')
   const [plateFoods, setPlateFoods] = useState<PlateFood[]>([])
   const [mealType, setMealType] = useState(mealTypeForNow)
-  const [selectedFoodDensity, setSelectedFoodDensity] = useState<{
-    caloriesPer100g: number
-    proteinPer100g: number
-    carbsPer100g: number
-    fatPer100g: number
-  }>(DEFAULT_DENSITY)
+  // Only a food picked from the list has real values; a typed name alone is never guessed.
+  const [selectedFoodDensity, setSelectedFoodDensity] = useState<FoodDensity | null>(null)
 
   // Food suggestions state
   const [suggestions, setSuggestions] = useState<FoodSearchItem[]>([])
@@ -258,6 +254,7 @@ export function LogMeals() {
 
   // 4. Live Automatic Nutrition Calculation (User NEVER inputs calories manually)
   const calculatedNutrition = useMemo(() => {
+    if (!selectedFoodDensity) return null
     const qty = Math.max(1, parseFloat(quantityGrams) || 100)
     const ratio = qty / 100
     return {
@@ -288,7 +285,7 @@ export function LogMeals() {
   }
 
   const handleAddFood = () => {
-    if (!foodInput.trim()) return
+    if (!foodInput.trim() || !selectedFoodDensity || !calculatedNutrition) return
     const quantity = Math.max(1, parseFloat(quantityGrams) || 100)
     setPlateFoods((foods) => [...foods, {
       name: foodInput.trim(),
@@ -301,7 +298,7 @@ export function LogMeals() {
     }])
     setFoodInput('')
     setQuantityGrams('100')
-    setSelectedFoodDensity(DEFAULT_DENSITY)
+    setSelectedFoodDensity(null)
     setSuggestions([])
     setIsFoodSearchOpen(false)
     setFoodSearchMessage(null)
@@ -349,10 +346,11 @@ export function LogMeals() {
   }
 
   const macroBars = [
-    { label: t('macro.protein'), value: calculatedNutrition.protein, target: nutritionData?.target_proteins_g ?? 0 },
-    { label: t('macro.fats'), value: calculatedNutrition.fat, target: nutritionData?.target_fats_g ?? 0 },
-    { label: t('macro.carbs'), value: calculatedNutrition.carbs, target: nutritionData?.target_carbs_g ?? 0 },
+    { label: t('macro.protein'), value: calculatedNutrition?.protein ?? 0, target: nutritionData?.target_proteins_g ?? 0 },
+    { label: t('macro.fats'), value: calculatedNutrition?.fat ?? 0, target: nutritionData?.target_fats_g ?? 0 },
+    { label: t('macro.carbs'), value: calculatedNutrition?.carbs ?? 0, target: nutritionData?.target_carbs_g ?? 0 },
   ]
+  const grams = (value: number) => `${value.toLocaleString(locale())} g`
 
   // Escape only closes the tip; accepting or declining stays a tap on its buttons.
   const tipDialogRef = useDialogBehavior(isTipOpen, () => { if (!isDeciding) { setIsTipOpen(false); setAdjustmentError(null) } })
@@ -413,7 +411,7 @@ export function LogMeals() {
                 setFoodInput(e.target.value)
                 setIsFoodSearchOpen(true)
                 setFoodSearchMessage(null)
-                setSelectedFoodDensity(DEFAULT_DENSITY)
+                setSelectedFoodDensity(null)
               }}
               onFocus={() => setIsFoodSearchOpen(true)}
               onKeyDown={(e) => {
@@ -432,7 +430,7 @@ export function LogMeals() {
                   <li key={item.id}>
                     <button type="button" onClick={() => handleSelectSuggestion(item)}>
                       <span>{item.name}</span>
-                      <small>{item.calories_per_100g} kcal / 100g</small>
+                      <small>{item.calories_per_100g} kcal / 100 g</small>
                     </button>
                   </li>
                 ))}
@@ -457,7 +455,7 @@ export function LogMeals() {
             </span>
             <span className="add-food-presets" role="group" aria-label={t('add.quickPortions')}>
               {['50', '100', '150', '200', '250'].map((g) => (
-                <button key={g} type="button" aria-pressed={quantityGrams === g} onClick={() => setQuantityGrams(g)}>{g}g</button>
+                <button key={g} type="button" aria-pressed={quantityGrams === g} onClick={() => setQuantityGrams(g)}>{g} g</button>
               ))}
             </span>
           </div>
@@ -467,7 +465,7 @@ export function LogMeals() {
           {macroBars.map((macro) => (
             <li key={macro.label}>
               <span className="add-food-macro-name">{macro.label}</span>
-              <span className="add-food-macro-value">{macro.value}g</span>
+              <span className="add-food-macro-value">{calculatedNutrition ? grams(macro.value) : '–'}</span>
               {/* The bar is this portion's share of the day's target for that macro. */}
               <span className="add-food-macro-bar" aria-hidden="true">
                 <span style={{ width: `${macro.target > 0 ? Math.min(100, (macro.value / macro.target) * 100) : 0}%` }} />
@@ -476,7 +474,10 @@ export function LogMeals() {
           ))}
         </ul>
 
-        <button type="button" className="hifi-pill add-food-add" onClick={handleAddFood} disabled={!foodInput.trim()}>
+        {foodInput.trim() && !calculatedNutrition && !isFoodSearchOpen && (
+          <p className="hifi-muted" role="status">{t('add.pickFood')}</p>
+        )}
+        <button type="button" className="hifi-pill add-food-add" onClick={handleAddFood} disabled={!foodInput.trim() || !calculatedNutrition}>
           + {t('add.addTo', { type: valueLabel(t, 'mealType', mealType).toLowerCase() })}
         </button>
 
@@ -489,8 +490,8 @@ export function LogMeals() {
               {plateFoods.map((food, index) => (
                 <li key={`${food.name}-${index}`}>
                   <span className="add-food-content-name">{food.name}</span>
-                  <span className="add-food-content-grams">{food.quantityGrams}g</span>
-                  <span className="add-food-content-kcal">{food.calories}kcal</span>
+                  <span className="add-food-content-grams">{grams(food.quantityGrams)}</span>
+                  <span className="add-food-content-kcal">{food.calories} kcal</span>
                   <button type="button" onClick={() => setPlateFoods((foods) => foods.filter((_, i) => i !== index))} aria-label={t('hydration.removeAria', { label: food.name })}>
                     <X size={16} aria-hidden="true" />
                   </button>
@@ -501,8 +502,8 @@ export function LogMeals() {
         </section>
 
         <dl className="add-food-totals">
-          <div><dt>{t('add.estimate')}</dt><dd>{foodInput.trim() ? `${calculatedNutrition.calories}kcal` : '–'}</dd></div>
-          <div><dt>{t('add.mealTotal')}</dt><dd>{plateNutrition.calories}kcal</dd></div>
+          <div><dt>{t('add.estimate')}</dt><dd>{calculatedNutrition ? `${calculatedNutrition.calories} kcal` : '–'}</dd></div>
+          <div><dt>{t('add.mealTotal')}</dt><dd>{plateNutrition.calories} kcal</dd></div>
         </dl>
 
         {errorMessage && <div className="inline-alert" role="alert">{errorMessage}</div>}

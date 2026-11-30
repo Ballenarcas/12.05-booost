@@ -194,6 +194,7 @@ class AIChatFacade:
             return coach.medical_refusal(), []
         earlier = " ".join(item["content"] for item in history if item["role"] == "user")
         facts, candidates, meals = coach.build_context(session, user_id, day, content, premium, earlier)
+        facts += coach.session_minutes(content)
         try:
             answer = chat_reply(history + [{"role": "user", "content": content}], facts, candidates, meals, get_language())
         except json.JSONDecodeError:  # a cut-off reply is a bad answer, not an unavailable coach
@@ -203,7 +204,8 @@ class AIChatFacade:
         meal_ids = answer.get("meal_ids", []) if isinstance(answer, dict) else []
         if not coach.is_safe_chat_reply(reply, ids, facts, candidates, meal_ids, meals):
             return coach.fallback_reply(), []
-        dishes = dict.fromkeys(meal_ids + coach.named_meals(reply, meals))
+        # The cards match the dishes the answer names, so the text and the buttons never disagree.
+        dishes = dict.fromkeys(coach.named_meals(reply, meals) or meal_ids)
         return reply.strip(), (list(dict.fromkeys(ids + coach.named_exercises(reply, candidates)))
                                + [f"{MEAL_PREFIX}{key}" for key in dishes])
 

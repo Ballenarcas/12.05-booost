@@ -18,7 +18,7 @@ from app.services.exercise_catalog import exercise_label, get_cached_exercise, l
 from app.services.fuzzy_matcher import get_fuzzy_matcher
 from app.services.meal_recommendation_service import coach_candidates
 from app.services.muscle_focus import get_muscle_focus
-from app.services.workout_program import load_staples
+from app.services.workout_program import FATIGUE_HIGH, load_staples
 from app.services.workout_service import list_user_routines, list_workout_history
 
 logger = logging.getLogger(__name__)
@@ -88,6 +88,52 @@ CATEGORY_WORDS = {
     "Calves": ("calf", "calves", "gemelo", "gemelos"),
     "Cardio": ("cardio", "running", "correr", "resistencia"),
 }
+
+# A sore joint keeps the coach away from the muscle groups that load it most.
+JOINT_CATEGORIES = {
+    "shoulder": {"Shoulders"}, "elbow": {"Arms"}, "knee": {"Legs"}, "hip": {"Legs"}, "ankle": {"Calves"},
+}
+HIGH_RPE = 9.0
+RECENT_PAIN_DAYS = 7
+# The catalog does not tag bench use, so a user without one gets no exercise that lies on it.
+NO_BENCH = re.compile(r"\b(?:sin|no tengo|no hay)\s+(?:un\s+)?banco|\b(?:no|without a?)\s+bench", re.IGNORECASE)
+BENCH_EXERCISE = re.compile(r"bench|\bfly\b|incline|decline|pullover", re.IGNORECASE)
+HARD_WORKOUT_DAYS = 3
+
+
+SESSION_MINUTES = re.compile(r"\b(\d{1,3})\s*(?:min|mins|minutes|minutos)\b", re.IGNORECASE)
+
+
+def session_minutes(question: str) -> list[str]:
+    """The time the user says they have, as a fact the reply may repeat. Only minutes, never kcal or grams."""
+    found = [int(value) for value in SESSION_MINUTES.findall(question) if 5 <= int(value) <= 240]
+    return [f"Time the user has for this session: {found[0]} minutes"] if found else []
+
+
+def recovery(entries: list[Any], day: LocalDay) -> tuple[set[str], set[str]]:
+    """Catalog categories still recovering, and joints that hurt recently.
+
+    A muscle trained today or yesterday is still recovering; after a very hard workout
+    (high fatigue or a set at RPE 9+) its muscles stay out for a few days, as in the daily plan.
+    """
+    recovering: set[str] = set()
+    joints: set[str] = set()
+    for entry in entries:
+        age = max(0, days_ago(entry.started_at, day))
+        categories = {
+            catalog.category for item in entry.exercises
+            if any(row.is_completed for row in item.sets) and (catalog := get_cached_exercise(str(item.exercise_id)))
+            and catalog.category and catalog.category != "Cardio"
+        }
+        hard = (entry.fatigue_level or 0) >= FATIGUE_HIGH or any(
+            (row.rpe or 0) >= HIGH_RPE for item in entry.exercises for row in item.sets if row.is_completed
+        )
+        if age <= 1 or (hard and age < HARD_WORKOUT_DAYS):
+            recovering |= categories
+        if age < RECENT_PAIN_DAYS:
+            joints |= {joint for joint in entry.joint_pain if joint in JOINT_CATEGORIES or joint in ("wrist", "lower_back")}
+    return recovering, joints
+
 
 # Models write look-alike hyphens and spaces, which would slip a name or amount past the checks.
 PLAIN_CHARACTERS = str.maketrans({code: "-" for code in range(0x2010, 0x2016)} | {0x00A0: " ", 0x2009: " ", 0x202F: " "})
@@ -265,6 +311,7 @@ def _history_facts(entries: list[Any], day: LocalDay) -> list[str]:
 
 def user_facts(
     session: Any, user_id: UUID, day: LocalDay, routines: list[Any], focus: str | None = None,
+    history: list[Any] | None = None,
 ) -> list[str]:
     state = collect_state(session, user_id, day)
     if focus:  # the setting outranks the muscle an accepted tip suggested
@@ -285,25 +332,49 @@ def user_facts(
     )
     if state.get("weight_kg"):
         facts.append(f"Body weight: {weight_text(state['weight_kg'])} kg")
-    history = list_workout_history(user_id, limit=RECENT_WORKOUTS).items
+    plan = state.get("plan")
+    if plan and plan.get("is_rest_day"):
+        facts.append("Today's plan from the app: rest day")
+    elif plan and plan.get("exercises"):
+        names = [meal_label(item.get("name")) for item in plan["exercises"] if item.get("name")]
+        facts.append(f"Today's plan from the app: {', '.join(names)}")
+    if history is None:
+        history = list_workout_history(user_id, limit=RECENT_WORKOUTS).items
+    recovering, joints = recovery(history, day)
+    if recovering:
+        facts.append(f"Muscle groups still recovering, do not train today: {', '.join(sorted(recovering))}")
+    if joints:
+        facts.append(f"Joints that hurt after recent workouts: {', '.join(sorted(joints))}")
     return facts + _routine_facts(routines) + _history_facts(history, day)
 
 
-def candidate_exercises(question: str, routines: list[Any], focus: str | None = None) -> list[dict[str, str]]:
+def candidate_exercises(
+    question: str, routines: list[Any], focus: str | None = None, avoid: set[str] = frozenset(),
+) -> list[dict[str, str]]:
     """The catalog exercises the model may recommend, most relevant first.
 
     The user's own and the ones they name come first. Everything else comes from the vetted
     staples, in priority order, so the coach suggests common exercises and not obscure variants.
     """
     found: dict[str, Exercise] = {}
+    no_bench = bool(NO_BENCH.search(question))
 
     def add(exercise_id: str) -> None:
         exercise = get_cached_exercise(exercise_id)
+        # Recovering muscles and sore joints are left out unless the user named the exercise.
+        if exercise and exercise.category in avoid and exercise.id not in named_ids:
+            return
+        if exercise and no_bench and BENCH_EXERCISE.search(exercise.name):
+            return
         if exercise and len(found) < MAX_CANDIDATE_EXERCISES:
             found.setdefault(exercise.id, exercise)
 
     pattern = _catalog_names()
     named = {name.lower() for name in pattern.findall(question)} if pattern else set()
+    named_ids = {
+        exercise.id for exercise in load_cached_exercises()
+        if named and {exercise.name.lower(), (exercise.name_es or "").lower()} & named
+    }
     if named:
         for exercise in load_cached_exercises():
             if {exercise.name.lower(), (exercise.name_es or "").lower()} & named:
@@ -353,5 +424,8 @@ def build_context(
     routines = list_user_routines(user_id)
     meals = candidate_meals(session, user_id, day, question, earlier) if premium else []
     focus = get_muscle_focus(session, user_id)
-    facts = user_facts(session, user_id, day, routines, focus)
-    return facts, candidate_exercises(question, routines, focus), meals
+    history = list_workout_history(user_id, limit=RECENT_WORKOUTS).items
+    facts = user_facts(session, user_id, day, routines, focus, history)
+    recovering, joints = recovery(history, day)
+    avoid = recovering | {category for joint in joints for category in JOINT_CATEGORIES.get(joint, set())}
+    return facts, candidate_exercises(question, routines, focus, avoid), meals

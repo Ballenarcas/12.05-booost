@@ -102,7 +102,9 @@ def meal_tags(meal: dict[str, Any]) -> set[str]:
     Diet tags need every ingredient to be known; a favorite with an unknown one gets none.
     """
     tags = {str(meal["meal_type"]).lower()}
-    known = _catalog()["ingredients"]
+    # Ingredients are stored in English or, when logged in Spanish, under their Spanish name.
+    ingredients = _catalog()["ingredients"]
+    known = {**{entry["es"]: entry for entry in ingredients.values() if entry.get("es")}, **ingredients}
     names = [item.name for item in meal["ingredients"]]
     if names and all(name in known for name in names):
         contains = {value for name in names for value in known[name]["contains"]}

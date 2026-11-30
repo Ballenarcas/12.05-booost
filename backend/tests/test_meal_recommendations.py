@@ -219,3 +219,18 @@ def test_refresh_replaces_the_set_and_stops_after_the_daily_limit(env):
     assert refreshed.refreshes_left == 0
     with pytest.raises(service.RefreshLimitReached):
         service.refresh_recommendations(uid, DAY)
+
+
+def test_food_search_shows_spanish_names_and_keeps_diet_tags():
+    from app.core.i18n import use_language
+    from app.schemas.nutrition import MealIngredient
+    from app.services import nutrition_service
+    from app.services.meal_recommendation_service import meal_tags
+
+    with use_language("es"):
+        names = [item.name for item in nutrition_service.search_foods("aceite")]
+    assert "Aceite de oliva" in names
+    oil = MealIngredient(name="Aceite de oliva", quantity_g=10, calories_per_100g=884,
+                         proteins_per_100g=0, carbs_per_100g=0, fats_per_100g=100)
+    tags = meal_tags({"meal_type": "lunch", "ingredients": [oil], "calories": 88, "proteins_g": 0, "carbs_g": 0, "fats_g": 10})
+    assert "vegan" in tags
