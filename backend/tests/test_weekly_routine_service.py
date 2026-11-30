@@ -38,6 +38,25 @@ def test_ai_weekly_endpoints_require_premium(monkeypatch):
     ).status_code == 403
 
 
+def test_an_ended_subscription_loses_the_premium_workout_features(monkeypatch):
+    """users.is_premium stays true after the paid period; only the subscription decides."""
+    from types import SimpleNamespace
+
+    class Subscriptions:
+        def __getattr__(self, _name):
+            return lambda *_a, **_k: self
+
+        def execute(self):
+            return SimpleNamespace(data=[{"status": "active", "current_period_end": "2020-01-01T00:00:00+00:00"}])
+
+    monkeypatch.setattr("app.services.premium_service.get_supabase",
+                        lambda admin=False: SimpleNamespace(table=lambda _name: Subscriptions()))
+    headers = auth_headers(str(uuid4()))
+    payload = {"days": ["mon", "wed", "fri"], "duration_minutes": 60, "equipment": ["bodyweight"]}
+    assert client.post("/api/v1/routines/ai-weekly/generate", json=payload, headers=headers).status_code == 403
+    assert client.get("/api/v1/workouts/statistics/advanced", headers=headers).status_code == 403
+
+
 def test_equipment_filter_restricts_exercises_strictly():
     filtered = service.filter_exercises_by_equipment(["dumbbell"])
     assert filtered

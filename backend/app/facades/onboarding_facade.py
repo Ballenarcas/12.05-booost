@@ -94,12 +94,9 @@ class OnboardingFacade:
             try:
                 result = supabase.table("users").insert(record).execute()
             except Exception as err:
-                text = str(err)
-                if "app_mode" not in text and "PGRST204" not in text and "42703" not in text:
-                    raise
-                logger.warning("users.app_mode column is missing; inserting onboarding user without app_mode.")
-                fallback_record = {k: v for k, v in record.items() if k != "app_mode"}
-                result = supabase.table("users").insert(fallback_record).execute()
+                if "23505" in str(err):  # another sign-up for this email won the race
+                    raise HTTPException(status_code=409, detail="This email is already registered. Sign in instead.") from err
+                raise
             saved_id = result.data[0].get("id") if result.data else None
             if saved_id:
                 user_id = saved_id
@@ -275,18 +272,9 @@ class OnboardingFacade:
 
             hashed = hash_password(payload.new_password)
             changed_at = datetime.now(timezone.utc)
-            try:
-                supabase.table("users").update(
-                    {"password": hashed, "password_changed_at": changed_at.isoformat()}
-                ).eq("id", reset["user_id"]).execute()
-            except Exception as err:
-                text = str(err)
-                if "password_changed_at" not in text and "PGRST204" not in text and "42703" not in text:
-                    raise
-                logger.warning("users.password_changed_at column is missing; skipping DB timestamp update.")
-                supabase.table("users").update(
-                    {"password": hashed}
-                ).eq("id", reset["user_id"]).execute()
+            supabase.table("users").update(
+                {"password": hashed, "password_changed_at": changed_at.isoformat()}
+            ).eq("id", reset["user_id"]).execute()
 
             revoke_user_sessions(str(reset["user_id"]), changed_at)
             supabase.table("password_resets").delete().eq("user_id", reset["user_id"]).execute()

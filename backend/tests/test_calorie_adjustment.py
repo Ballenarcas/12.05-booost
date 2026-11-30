@@ -247,6 +247,17 @@ def test_metrics_without_a_body_profile_still_have_a_deficit_floor():
     assert propose_adjustment({**metrics, "goal": 1655, "compliance": 1.0, "avg_intake": 1700})["has_change"] is False
 
 
+def test_meals_count_for_the_users_local_day():
+    from datetime import timedelta
+
+    from app.services.calorie_adjustment_service import _day_key
+
+    madrid = timezone(timedelta(hours=1))
+    # 00:30 in Madrid on the 14th is still the 13th in UTC.
+    assert _day_key("2026-10-13T23:30:00Z", madrid) == "2026-10-14"
+    assert _day_key("2026-10-13T23:30:00Z") == "2026-10-13"
+
+
 def test_metrics_split_volume_by_week_and_keep_the_latest_fatigue():
     from app.services.calorie_adjustment_service import collect_metrics
 

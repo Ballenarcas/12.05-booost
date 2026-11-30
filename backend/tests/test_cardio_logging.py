@@ -61,6 +61,41 @@ class _Query:
         return SimpleNamespace(data=self.rows)
 
 
+def test_a_failed_edit_restores_cardio_time_and_distance(monkeypatch):
+    from fastapi import HTTPException
+
+    from app.schemas.workout_log import WorkoutLogUpdate
+
+    stored = [{"exercise_id": CARDIO_ID, "exercise_order": 0, "set_number": 1, "reps": 0, "weight": 0,
+               "rpe": None, "is_done": True, "duration_seconds": 1800, "distance_km": 5.2}]
+    inserts: list = []
+
+    class Table(_Query):
+        def __init__(self, name):
+            super().__init__([{"id": "w"}] if name == "workouts" else stored)
+            self.name = name
+
+        def select(self, columns, *_a, **_k):
+            if self.name == "workout_sets":  # the read returns only the columns asked for
+                self.rows = [{key: row[key] for key in columns.split(",")} for row in stored]
+            return self
+
+        def insert(self, rows):
+            inserts.append(rows)
+            if len(inserts) == 1:
+                raise RuntimeError("insert failed")
+            return self
+
+    monkeypatch.setattr(workout_service, "get_supabase", lambda admin=False: SimpleNamespace(table=Table))
+    payload = WorkoutLogUpdate(name="Run", exercises=[ExerciseLogItem(exercise_id=CARDIO_ID, is_cardio=True, sets=[
+        SetLogItem(set_number=1, duration_seconds=600, is_completed=True),
+    ])])
+    with pytest.raises(HTTPException):
+        workout_service.update_workout_history_entry(uuid4(), uuid4(), payload)
+    [restored] = inserts[1]
+    assert (restored["duration_seconds"], restored["distance_km"]) == (1800, 5.2)
+
+
 def test_history_reads_old_cardio_rows_that_kept_time_in_reps(monkeypatch):
     workout = {
         "id": str(uuid4()), "routine_id": None, "name": "Run", "fatigue_level": None, "routines": None,

@@ -2,6 +2,7 @@ from types import SimpleNamespace
 from uuid import UUID
 
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from app.api import settings as settings_api
@@ -123,23 +124,16 @@ def test_onboarding_register_and_login_persist_and_return_app_mode() -> None:
     assert res.app_mode == "workouts"
     assert inserted[0]["app_mode"] == "workouts"
 
-    # Also verify graceful fallback if the app_mode column is missing from DB yet.
-    inserted_fallback: list[dict] = []
-
-    def missing_col_handler(op, payload, _filters):
-        if op == "select":
-            return []
+    # Two sign-ups racing for one email: the unique index stops the second, which is told to sign in.
+    def duplicate_handler(op, _payload, _filters):
         if op == "insert":
-            if "app_mode" in payload:
-                raise RuntimeError("PGRST204 Could not find the 'app_mode' column of 'users'")
-            inserted_fallback.append(payload)
-            return [{"id": "22222222-2222-2222-2222-222222222222"}]
+            raise RuntimeError('23505 duplicate key value violates unique constraint "users_email_key"')
         return []
 
-    fallback_facade = OnboardingFacade(supabase_provider=lambda admin: _FakeSession(missing_col_handler))
-    res_fallback = fallback_facade.register(req.model_copy(update={"app_mode": "nutrition"}))
-    assert res_fallback.app_mode == "nutrition"
-    assert "app_mode" not in inserted_fallback[0]
+    race_facade = OnboardingFacade(supabase_provider=lambda admin: _FakeSession(duplicate_handler))
+    with pytest.raises(HTTPException) as duplicate:
+        race_facade.register(req)
+    assert duplicate.value.status_code == 409
 
     login_session = _FakeSession(
         lambda *_args: [
