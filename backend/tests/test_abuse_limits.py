@@ -5,6 +5,7 @@ import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
+from app.api import nutrition as nutrition_api
 from app.api import workouts as workouts_api
 from app.core.ai_quota import MAX_AI_CALLS_PER_DAY, use_ai_call
 from main import app
@@ -44,11 +45,13 @@ def test_meal_scan_counts_against_the_daily_ai_limit():
     for _ in range(MAX_AI_CALLS_PER_DAY):
         use_ai_call(user_id)
     png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
-    response = client.post(
-        "/api/v1/nutrition/scan",
-        files={"file": ("meal.png", png, "image/png")},
-        headers=auth_headers(user_id),
-    )
+    # A Premium user: the limit is checked after the Premium gate.
+    with patch.object(nutrition_api.nutrition_facade, "require_scan_premium", lambda *_: None):
+        response = client.post(
+            "/api/v1/nutrition/scan",
+            files={"file": ("meal.png", png, "image/png")},
+            headers=auth_headers(user_id),
+        )
     assert response.status_code == 429
 
 
