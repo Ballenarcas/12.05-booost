@@ -205,8 +205,10 @@ def _load_today_meals(
                     ingredient_details_saved=has_ingredient_table and bool(ingredients_by_meal.get(str(row["id"]))),
                 )
             )
-    except Exception as err:
-        logger.error(f"Error fetching meals from Supabase: {err}")
+    except Exception:
+        # Never answer with an empty day: the user would see 0 kcal and log their meals twice.
+        logger.exception("Error fetching meals from Supabase")
+        raise
 
     return meals_data, total_calories, total_proteins, total_carbs, total_fats
 

@@ -450,11 +450,9 @@ def collect_metrics(session: Any, user_id: UUID, today: str | None = None) -> di
     )
     user = users[0] if users else {}
     goal = int(user.get("calorie_goal") or 0)
-    deficit_floor = 0
-    maintenance = 0
-    if user.get("weight") and user.get("height") and user.get("age"):
-        maintenance = calculate_calorie_goal(user["weight"], user["height"], user["age"], user.get("gender"), None)
-        deficit_floor = maintenance - MAX_DAILY_DEFICIT
+    # Missing body data falls back to typical values, so the 500 kcal floor always applies.
+    maintenance = calculate_calorie_goal(user.get("weight"), user.get("height"), user.get("age"), user.get("gender"), None)
+    deficit_floor = maintenance - MAX_DAILY_DEFICIT
 
     meals = _rows(
         session.table("meals").select("calories,consumed_at")

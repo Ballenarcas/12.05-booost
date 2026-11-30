@@ -10,10 +10,12 @@ from fastapi import HTTPException
 from app.core.auth import issue_access_token, revoke_user_sessions
 from app.core.config import get_settings
 from app.core.i18n import pick
+from app.core.login_quota import clear_failed_logins, login_blocked, record_failed_login
 from app.core.reset_quota import allow_reset_email
 from app.core.security import hash_password, verify_password
 from app.db.supabase_client import get_supabase
 from app.services.app_mode import normalize_app_mode
+from app.services.premium_service import subscription_is_running
 from app.services.user_profile_service import calculate_calorie_goal
 from app.schemas.user import (
     PasswordResetConfirm,
@@ -128,6 +130,11 @@ class OnboardingFacade:
     def login(self, payload: UserLoginRequest) -> UserLoginResponse:
         """Authenticate a user and return only public profile fields."""
         email = payload.email.strip().lower()
+        if login_blocked(email):
+            raise HTTPException(status_code=429, detail=pick(
+                "Too many failed sign-ins. Try again in 15 minutes.",
+                "Demasiados intentos fallidos. Inténtalo de nuevo en 15 minutos.",
+            ))
         try:
             supabase = (self.supabase_provider or get_supabase)(admin=True)
             if supabase is None:
@@ -150,7 +157,9 @@ class OnboardingFacade:
         user = result.data[0] if result.data else None
         stored_hash = (user or {}).get("password")
         if not verify_password(payload.password, stored_hash or _DUMMY_HASH) or not stored_hash:
+            record_failed_login(email)
             raise HTTPException(status_code=401, detail="Invalid email or password")
+        clear_failed_logins(email)
 
         is_premium = bool(user.get("is_premium"))
         premium_plan = None
@@ -170,13 +179,12 @@ class OnboardingFacade:
                 logger.warning("Could not load the user subscription: %s", err)
             else:
                 subscription = subscription_result.data[0] if subscription_result.data else None
+                is_premium = subscription_is_running(subscription)
                 if subscription:
                     premium_plan = subscription.get("plan")
                     premium_started_at = subscription.get("current_period_start")
                     premium_expires_at = subscription.get("current_period_end")
                     premium_cancel_at_period_end = bool(subscription.get("cancel_at_period_end"))
-                    if subscription.get("status") == "expired":
-                        is_premium = False
 
         token, expires_at = issue_access_token(str(user["id"]))
         return UserLoginResponse(

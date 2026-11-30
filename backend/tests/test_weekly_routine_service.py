@@ -14,7 +14,7 @@ client = TestClient(app)
 def test_ai_weekly_endpoints_require_premium(monkeypatch):
     uid = str(uuid4())
     headers = auth_headers(uid)
-    monkeypatch.setattr("app.facades.workout_facade.has_premium_flag", lambda _uid: False)
+    monkeypatch.setattr("app.facades.workout_facade.has_active_premium", lambda _uid: False)
 
     payload = {
         "days": ["mon", "wed", "fri"],
@@ -83,7 +83,7 @@ def test_duration_and_objective_shape_routine_sizing(monkeypatch):
 def test_natural_language_modify_swaps_exercise_and_drops_disallowed_ids(monkeypatch):
     uid = str(uuid4())
     headers = auth_headers(uid)
-    monkeypatch.setattr("app.facades.workout_facade.has_premium_flag", lambda _uid: True)
+    monkeypatch.setattr("app.facades.workout_facade.has_active_premium", lambda _uid: True)
     monkeypatch.setattr("app.facades.workout_facade.workout_facade._read_user_objective", lambda _uid: "Muscle gain")
 
     # Initial fallback draft with full_gym equipment
@@ -171,7 +171,7 @@ def test_natural_language_modify_swaps_exercise_and_drops_disallowed_ids(monkeyp
 def test_accept_endpoint_saves_each_day_as_a_routine(monkeypatch):
     uid = str(uuid4())
     headers = auth_headers(uid)
-    monkeypatch.setattr("app.facades.workout_facade.has_premium_flag", lambda _uid: True)
+    monkeypatch.setattr("app.facades.workout_facade.has_active_premium", lambda _uid: True)
     monkeypatch.setattr(service, "_request_weekly_json", lambda *_a, **_kw: (_ for _ in ()).throw(RuntimeError("offline")))
 
     created = []

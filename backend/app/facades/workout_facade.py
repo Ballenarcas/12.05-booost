@@ -39,7 +39,7 @@ from app.services import (
     workout_statistics_service,
 )
 from app.services.exercise_guide_service import guide_for
-from app.services.premium_service import has_premium_flag
+from app.services.premium_service import has_active_premium
 from app.services.warmup_service import build_warmup_recommendation
 from app.services.workout_adjustment_service import plan_daily_workout, suggest_live_adjustment
 
@@ -60,9 +60,9 @@ class WorkoutFacade:
 
     def _require_premium(self, user_id: UUID, detail: str) -> None:
         try:
-            is_premium = has_premium_flag(str(user_id))
+            is_premium = has_active_premium(str(user_id))
         except Exception as error:
-            logger.exception("Could not check the premium flag")
+            logger.exception("Could not check the Premium subscription")
             raise HTTPException(status_code=503, detail="Could not check your Premium status. Please try again.") from error
         if not is_premium:
             raise HTTPException(status_code=403, detail=detail)
