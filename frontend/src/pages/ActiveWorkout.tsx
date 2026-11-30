@@ -1759,7 +1759,9 @@ function ActiveWorkout() {
         <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeFinish() }}>
           <div className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="finish-title" tabIndex={-1} ref={finishDialogRef}>
             <button className="modal-close" type="button" onClick={closeFinish} aria-label={t('common.close')}><X size={20} /></button>
-            <p className="eyebrow">{session?.editWorkoutId ? t('aw.editHistory') : t('aw.sessionComplete')}</p>
+            {(session?.editWorkoutId || completedSets > 0 || completedCardio > 0) && (
+              <p className="eyebrow">{session?.editWorkoutId ? t('aw.editHistory') : t('aw.sessionComplete')}</p>
+            )}
             <h2 id="finish-title">{session?.editWorkoutId ? t('aw.saveChangesQuestion') : t('aw.finishQuestion')}</h2>
             {isEditingWorkout
               ? <p>{t('aw.editKeepsDate')}</p>

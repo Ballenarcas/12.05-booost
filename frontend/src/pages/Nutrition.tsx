@@ -296,6 +296,8 @@ export default function Nutrition() {
   const oldestDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() - MAX_DAYS_BACK);
   const canGoBack = !sameDay(selectedDate, oldestDay) && selectedDate > oldestDay;
   const canGoForward = !sameDay(selectedDate, today);
+  // A past day being viewed is the day the new meal is logged to.
+  const addMeal = () => navigate('/log-meals', sameDay(selectedDate, today) ? {} : { state: { date: toInputDate(selectedDate) } });
   const moveDay = (step: number) => {
     if (step < 0 ? !canGoBack : !canGoForward) return;
     setSelectedDate((current) => new Date(current.getFullYear(), current.getMonth(), current.getDate() + step));
@@ -520,8 +522,7 @@ export default function Nutrition() {
         <button
           className="hifi-pill"
           type="button"
-          // A past day being viewed is the day the new meal is logged to.
-          onClick={() => navigate('/log-meals', sameDay(selectedDate, today) ? {} : { state: { date: toInputDate(selectedDate) } })}
+          onClick={addMeal}
         >
           {t('meals.addMeal')}
         </button>
@@ -590,7 +591,10 @@ export default function Nutrition() {
           {isLoading ? (
             <p className="visually-hidden" role="status">{t('meals.loading')}</p>
           ) : meals.length === 0 ? (
-            <p className="hifi-muted">{t('meals.none')}</p>
+            <div>
+              <p className="hifi-muted">{t('meals.none')}</p>
+              <button className="hifi-pill" type="button" style={{ marginTop: 12 }} onClick={addMeal}>{t('meals.addMeal')}</button>
+            </div>
           ) : (
             meals.map((meal) => {
               const isFavorite = favoritesByKey.has(favoriteKey(meal.meal_type, meal.meal_name));
@@ -622,7 +626,7 @@ export default function Nutrition() {
                         </button>
                         <ChevronDown className="meals-card-chevron" size={22} strokeWidth={1.5} aria-hidden="true" />
                       </span>
-                      <span className="meals-card-kcal">{meal.item_calories}kcal</span>
+                      <span className="meals-card-kcal">{meal.item_calories} kcal</span>
                     </span>
                   </div>
                   <Collapse open={openMealId === meal.id}>

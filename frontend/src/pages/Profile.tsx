@@ -43,7 +43,8 @@ function splitWeight(raw: string): { whole: string; decimal: string } {
   if (!raw.trim() || !Number.isFinite(num)) return { whole: '–', decimal: '' }
   const fixed = num.toFixed(1)
   const [whole, dec] = fixed.split('.')
-  return { whole, decimal: dec && dec !== '0' ? `.${dec}` : '' }
+  const separator = (1.5).toLocaleString(locale())[1]
+  return { whole, decimal: dec && dec !== '0' ? `${separator}${dec}` : '' }
 }
 
 function formatProgressHours(seconds: number): { value: string; unit: string } {
@@ -306,11 +307,16 @@ function Profile() {
     navigate('/login', { replace: true })
   }
 
-  const hasChanges = age !== saved.age || weight !== saved.weight || height !== saved.height
+  // The stepper writes "95.0" for a saved "95", so weight is compared as a number.
+  const hasChanges = age !== saved.age || Number(weight) !== Number(saved.weight) || height !== saved.height
     || gender !== saved.gender || objective !== saved.objective
   const initials = [user?.name, user?.surname].map((name) => name?.trim()[0] ?? '').join('').toUpperCase()
   const fullName = user ? `${user.name} ${user.surname}`.trim() : t('profile.title')
-  const heroDate = new Date().toLocaleDateString(locale(), { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
+  // The day of the weigh-in behind the saved weight; no date when the weight came from elsewhere.
+  const weighIn = bodyEntries?.find((entry) => entry.weight_kg !== null)
+  const heroDate = weighIn && weighIn.weight_kg === Number(saved.weight)
+    ? new Date(`${weighIn.measured_on}T00:00`).toLocaleDateString(locale(), { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
+    : ''
   const weightParts = splitWeight(weight)
   const timeSplit = formatProgressHours(workoutStats?.total_duration_seconds ?? 0)
   const totalWorkoutsLabel = formatWorkoutCount(workoutStats?.total_workouts ?? 0)
@@ -371,7 +377,7 @@ function Profile() {
       <section className="profile-hero-card" aria-label={t('profile.bodySummary')}>
         <div className="profile-hero-card-top">
           <span className="hifi-card-label">{t('profile.weight')}</span>
-          <span className="profile-hero-date">{heroDate}</span>
+          {heroDate && <span className="profile-hero-date">{heroDate}</span>}
         </div>
 
         <div className="profile-weight-row">
@@ -415,7 +421,7 @@ function Profile() {
               className="profile-weight-readout"
               aria-live="polite"
               title={t('profile.editWeightHint')}
-              aria-label={weightParts.whole === '–' ? t('profile.editWeight') : t('profile.editWeightCurrent', { value: `${weightParts.decimal}` })}
+              aria-label={weightParts.whole === '–' ? t('profile.editWeight') : t('profile.editWeightCurrent', { value: `${weightParts.whole}${weightParts.decimal}` })}
               onClick={startWeightEdit}
             >
               <span className="profile-weight-int">{weightParts.whole}</span>

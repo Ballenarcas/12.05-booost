@@ -250,7 +250,7 @@ function WorkoutStatisticsPage() {
     date: day.date,
     summaryLabel: `${t(day.workout_count === 1 ? 'stats.workoutOne' : 'stats.workoutMany', { count: day.workout_count })}, ${formatCompactDuration(day.total_duration_seconds)}`,
     pills: day.items.map((item) => ({
-      label: item.label.toLocaleUpperCase(locale()),
+      label: valueLabel(t, 'muscle', item.label).toLocaleUpperCase(locale()),
       value: pillDurationLabel(item.duration_seconds, item.volume_kg),
     })),
   }))
