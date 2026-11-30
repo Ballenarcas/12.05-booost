@@ -20,7 +20,10 @@ function AvatarImage({ src, size, priority }: { src: string; size: number; prior
       alt=""
       width={size}
       height={size}
-      loading={priority ? 'eager' : 'lazy'}
+      // Never lazy: a lazy avatar (Profile photo, composer) could stay unloaded behind its initials.
+      // Avatars are ~10 KB, so loading them at once costs little; priority only orders the downloads.
+      loading="eager"
+      fetchPriority={priority ? 'high' : 'auto'}
       decoding="async"
       onLoad={() => setLoaded(true)}
       onError={() => setFailed(true)}
