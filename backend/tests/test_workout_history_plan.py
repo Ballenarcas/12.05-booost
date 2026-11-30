@@ -233,3 +233,148 @@ async def test_a_day_without_logs_is_not_a_deficit(monkeypatch, hours_ago, statu
 def test_lose_weight_gets_the_fat_loss_programme():
     assert objective_guidance("Lose Weight")["branch"] == "fat_loss"
     assert objective_guidance("Weight Loss")["branch"] == "fat_loss"
+
+
+# --- Fatigue, RPE and weekly frequency decide the day, not the model ---
+
+REST_REPLY = {
+    "routine_id": None, "workout_name": "Rest day", "rest_day": True, "adjusted": True,
+    "reasoning": "Recover.", "exercises": [],
+}
+
+
+def _hours_ago(name, hours, fatigue=None):
+    started = NOW - timedelta(hours=hours)
+    return {"id": str(uuid4()), "name": name, "start_time": started.isoformat(),
+            "end_time": started.isoformat(), "fatigue_level": fatigue}
+
+
+def _with_catalog(database, *groups):
+    database.rows["exercises"] += [
+        {"id": f"{group}-{index}", "muscle_group": group} for group in groups for index in range(5)
+    ]
+    return database
+
+
+def test_weekly_frequency_counts_sessions_per_main_group():
+    counts = service.weekly_frequency([{"Chest", "Shoulders"}, {"Chest"}, {"Legs", "Calves"}])
+    assert counts == {"chest": 2, "shoulders": 1, "legs": 1, "back": 0}
+    assert service.groups_below_target(counts) == {"shoulders", "legs", "back"}
+
+
+def test_options_short_of_twice_a_week_come_first():
+    options = [{"name": "Push", "muscle_groups": ["Chest"]}, {"name": "Pull", "muscle_groups": ["Back"]}]
+    assert [row["name"] for row in service.sort_by_weekly_need(options, {"back"})] == ["Pull", "Push"]
+    assert [row["name"] for row in service.sort_by_weekly_need(options, set())] == ["Push", "Pull"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("fatigue, rpe", [(10, None), (None, 9.5)])
+async def test_a_hard_last_workout_is_not_repeated_the_next_time(monkeypatch, fatigue, rpe):
+    # Past 48h the chest day would normally be offered again; after a very hard session it is not.
+    chest = _hours_ago("Chest day", 49, fatigue)
+    sets = [{**row, "rpe": rpe} for row in _sets(chest, "Chest")]
+    database = _with_catalog(_database([chest], sets), "Chest")
+    _model(monkeypatch, REST_REPLY)
+
+    await service.plan_daily_workout(UUID(database.rows["users"][0]["id"]), database)
+
+    assert _plan_writes(database)["title"] != "Chest day"
+
+
+@pytest.mark.asyncio
+async def test_the_model_cannot_turn_a_recovered_day_into_rest(monkeypatch):
+    workout = _workout("Upper A", 6)
+    database = _with_catalog(_database([workout], _sets(workout, "Chest")), "Chest")
+    prompts = _model(monkeypatch, REST_REPLY)
+
+    await service.plan_daily_workout(UUID(database.rows["users"][0]["id"]), database)
+
+    assert "always set rest_day false" in prompts[0]
+    plan = _plan_writes(database)
+    assert plan["is_rest_day"] is False
+    assert plan["title"] == "Upper A"
+
+
+@pytest.mark.asyncio
+async def test_rest_once_every_main_group_was_trained_twice_this_week(monkeypatch):
+    # A Sunday, with two sessions for each main group earlier that week.
+    sunday = NOW.date() + timedelta(days=6 - NOW.weekday())
+    start = datetime(sunday.year, sunday.month, sunday.day, tzinfo=timezone.utc)
+    day = service.LocalDay(sunday, start, start + timedelta(days=1))
+    workouts, sets = [], []
+    for offset, groups in ((6, ("Chest", "Shoulders")), (5, ("Back",)), (4, ("Legs",)),
+                           (3, ("Chest", "Shoulders")), (2, ("Back",)), (1, ("Legs",))):
+        started = start - timedelta(days=offset) + timedelta(hours=10)
+        workout = {"id": str(uuid4()), "name": f"Day {offset}", "start_time": started.isoformat(),
+                   "end_time": started.isoformat()}
+        workouts.append(workout)
+        for group in groups:
+            sets += _sets(workout, group)
+    database = _with_catalog(_database(workouts, sets), "Chest", "Shoulders", "Back", "Legs")
+    prompts = _model(monkeypatch, REST_REPLY)
+
+    await service.plan_daily_workout(UUID(database.rows["users"][0]["id"]), database, day)
+
+    plan = _plan_writes(database)
+    assert plan["is_rest_day"] is True
+    assert prompts == []  # decided by the rule, without asking the model
+
+
+# --- Rest days are guaranteed; a weekly routine decides them when there is one ---
+
+def test_rest_after_three_days_in_a_row_or_five_days_in_a_week():
+    assert service.forced_rest_reason({1, 2, 3}, 3) is not None
+    assert service.forced_rest_reason({1, 2, 4}, 3) is None
+    assert service.forced_rest_reason({2, 3, 4}, 3) is None  # yesterday was already a rest day
+    assert service.forced_rest_reason(set(), 5) is not None
+    assert service.forced_rest_reason({1}, 4) is None
+
+
+def _three_days_in_a_row():
+    workouts, sets = [], []
+    for days_ago, group in ((1, "Chest"), (2, "Back"), (3, "Legs")):
+        workout = _workout(f"Day {days_ago}", days_ago)
+        workouts.append(workout)
+        sets += _sets(workout, group)
+    return workouts, sets
+
+
+@pytest.mark.asyncio
+async def test_without_a_weekly_routine_three_days_in_a_row_means_rest(monkeypatch):
+    database = _with_catalog(_database(*_three_days_in_a_row()), "Chest", "Back", "Legs")
+    prompts = _model(monkeypatch, REST_REPLY)
+    start = NOW.replace(hour=0, minute=0, second=0, microsecond=0)
+    day = service.LocalDay(start.date(), start, start + timedelta(days=1))
+
+    await service.plan_daily_workout(UUID(database.rows["users"][0]["id"]), database, day)
+
+    plan = _plan_writes(database)
+    assert plan["is_rest_day"] is True
+    assert "rutina semanal" in plan["ai_reasoning"] or "weekly routine" in plan["ai_reasoning"]
+    assert prompts == []
+
+
+@pytest.mark.asyncio
+async def test_a_weekly_routine_decides_the_training_days(monkeypatch):
+    database = _with_catalog(_database(*_three_days_in_a_row()), "Chest", "Back", "Legs", "Shoulders")
+    start = NOW.replace(hour=0, minute=0, second=0, microsecond=0)
+    day = service.LocalDay(start.date(), start, start + timedelta(days=1))
+    weekday = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")[start.weekday()]
+    routine_id = str(uuid4())
+    database.rows["routines"] = [{"id": routine_id, "name": "Shoulders", "scheduled_day": weekday}]
+    database.rows["routine_exercises"] = [
+        {"routine_id": routine_id, "exercise_id": f"Shoulders-{index}", "target_sets": 3, "target_reps": 10,
+         "set_order": index, "exercises": {"name": f"Shoulders {index}", "muscle_group": "Shoulders"}}
+        for index in range(5)
+    ]
+    _model(monkeypatch, {
+        "routine_id": routine_id, "workout_name": "Shoulders", "rest_day": False, "adjusted": False,
+        "reasoning": "As planned.", "exercises": [],
+    })
+
+    await service.plan_daily_workout(UUID(database.rows["users"][0]["id"]), database, day)
+
+    plan = _plan_writes(database)
+    assert plan["is_rest_day"] is False  # scheduled today, even after three days in a row
+    assert plan["title"] == "Shoulders"

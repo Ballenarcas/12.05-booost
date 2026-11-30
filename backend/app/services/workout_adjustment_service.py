@@ -54,6 +54,59 @@ MAX_HISTORY_OPTIONS = 3
 FATIGUE_WINDOW_DAYS = 7
 FATIGUE_RECENT_DAYS = 3  # only a recent session should ease tomorrow's plan
 AI_TIMEOUT_SECONDS = 25.0
+# Each main muscle group should be trained twice per week (Monday to Sunday); once all are, rest.
+WEEKLY_FREQUENCY_TARGET = 2
+FREQUENCY_GROUPS = frozenset({"chest", "back", "shoulders", "legs"})
+# A set this hard (or high fatigue) means the muscles of that workout need longer than 48h.
+HIGH_RPE = 9.0
+# Without a weekly routine, rest is still guaranteed: after this many days in a row, and past
+# this many training days in the week (so at least two rest days).
+MAX_CONSECUTIVE_TRAINING_DAYS = 3
+MAX_TRAINING_DAYS_PER_WEEK = 5
+
+
+def forced_rest_reason(days_ago_trained: set[int], week_training_days: int) -> str | None:
+    """Why today must be a rest day when no weekly routine sets the schedule, or None.
+
+    days_ago_trained holds 1 for yesterday, 2 for the day before, and so on.
+    """
+    if set(range(1, MAX_CONSECUTIVE_TRAINING_DAYS + 1)) <= days_ago_trained:
+        return pick(
+            f"You have trained {MAX_CONSECUTIVE_TRAINING_DAYS} days in a row, so today is a rest day.",
+            f"Llevas {MAX_CONSECUTIVE_TRAINING_DAYS} días seguidos entrenando, así que hoy toca descansar.",
+        )
+    if week_training_days >= MAX_TRAINING_DAYS_PER_WEEK:
+        return pick(
+            f"You have already trained {week_training_days} days this week, so today is a rest day.",
+            f"Ya has entrenado {week_training_days} días esta semana, así que hoy toca descansar.",
+        )
+    return None
+
+
+WEEKLY_ROUTINE_HINT = (
+    "Create your weekly routine to fix which days you train and rest.",
+    "Crea tu rutina semanal para fijar qué días entrenas y cuáles descansas.",
+)
+
+
+def weekly_frequency(sessions: list[set[str]]) -> dict[str, int]:
+    """How many of this week's sessions trained each main muscle group."""
+    counts = {group: 0 for group in FREQUENCY_GROUPS}
+    for groups in sessions:
+        for group in {g.strip().lower() for g in groups if g} & FREQUENCY_GROUPS:
+            counts[group] += 1
+    return counts
+
+
+def groups_below_target(counts: dict[str, int]) -> set[str]:
+    return {group for group, count in counts.items() if count < WEEKLY_FREQUENCY_TARGET}
+
+
+def sort_by_weekly_need(options: list[dict[str, Any]], needed: set[str]) -> list[dict[str, Any]]:
+    """Options covering more muscle groups still short of twice this week come first; ties keep their order."""
+    def covered(option: dict[str, Any]) -> int:
+        return len({g.strip().lower() for g in option.get("muscle_groups") or [] if g} & needed)
+    return sorted(options, key=lambda option: -covered(option))
 
 
 def _is_gpt_oss(model: str) -> bool:
@@ -525,6 +578,8 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
     since_meals = start - timedelta(days=2)
     since_48h = now - timedelta(hours=RECOVERY_MIN_HOURS)
     since_72h = now - timedelta(hours=RECOVERY_PREFERRED_HOURS)
+    local_date = day.local_date if day else start.date()
+    week_start = start - timedelta(days=local_date.weekday())
     uid = str(user_id)
 
     def existing_plan_today() -> list[dict[str, Any]]:
@@ -553,7 +608,8 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
         return _data(db_session.table("routines").select("id,name,scheduled_day").eq("user_id", uid).execute())
 
     def recently_trained() -> dict[str, Any]:
-        """Exercise ids and muscle groups trained in the last 72h (preferred) and 48h (minimum)."""
+        """Exercise ids and muscle groups trained in the last 72h (preferred) and 48h (minimum),
+        plus this week's sessions per muscle group and how hard the latest workout was."""
         empty: dict[str, Any] = {
             "ex_48h": set(),
             "muscles_48h": set(),
@@ -561,10 +617,16 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
             "muscles_72h": set(),
             "muscle_last_trained": {},
             "latest_workout_muscles": set(),
+            "latest_workout_exercises": set(),
+            "latest_max_rpe": None,
+            "week_sessions": [],
+            "days_ago_trained": set(),
+            "week_training_days": 0,
         }
         recent_workouts = _data(
             db_session.table("workouts").select("id,start_time").eq("user_id", uid)
-            .gte("start_time", since_72h.isoformat()).execute()
+            .gte("start_time", min(since_72h, week_start, start - timedelta(days=MAX_CONSECUTIVE_TRAINING_DAYS)).isoformat())
+            .execute()
         )
         if not recent_workouts:
             return empty
@@ -577,24 +639,27 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
         if not workout_started:
             return empty
         recent_sets = _data(
-            db_session.table("workout_sets").select("workout_id,exercise_id")
+            db_session.table("workout_sets").select("workout_id,exercise_id,rpe")
             .in_("workout_id", list(workout_started)).eq("is_done", True).execute()
         )
         ex_48h: set[str] = set()
         ex_72h: set[str] = set()
+        all_ex: set[str] = set()
         for row in recent_sets:
             if not row.get("exercise_id"):
                 continue
             ex_id = str(row["exercise_id"])
             wid = str(row.get("workout_id") or "")
             started = workout_started.get(wid, now)
-            ex_72h.add(ex_id)
+            all_ex.add(ex_id)
+            if started >= since_72h:
+                ex_72h.add(ex_id)
             if started >= since_48h:
                 ex_48h.add(ex_id)
-        if not ex_72h:
+        if not all_ex:
             return empty
         recent_rows = _data(
-            db_session.table("exercises").select("id,muscle_group").in_("id", sorted(ex_72h)).execute()
+            db_session.table("exercises").select("id,muscle_group").in_("id", sorted(all_ex)).execute()
         )
         exercise_muscle = {
             str(row["id"]): row["muscle_group"]
@@ -605,6 +670,8 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
         muscles_72h: set[str] = set()
         muscle_last_trained: dict[str, datetime] = {}
         muscles_by_workout: dict[str, set[str]] = {}
+        exercises_by_workout: dict[str, set[str]] = {}
+        rpe_by_workout: dict[str, list[float]] = {}
         for row in recent_sets:
             ex_id = str(row.get("exercise_id") or "")
             mg = exercise_muscle.get(ex_id)
@@ -612,17 +679,37 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
                 continue
             wid = str(row.get("workout_id") or "")
             started = workout_started.get(wid, now)
+            muscles_by_workout.setdefault(wid, set()).add(mg)
+            exercises_by_workout.setdefault(wid, set()).add(ex_id)
+            if isinstance(row.get("rpe"), (int, float)):
+                rpe_by_workout.setdefault(wid, []).append(float(row["rpe"]))
+            if started < since_72h:
+                continue  # older sessions this week only count toward the weekly frequency
             muscles_72h.add(mg)
             if started >= since_48h:
                 muscles_48h.add(mg)
             prev = muscle_last_trained.get(mg)
             if prev is None or started > prev:
                 muscle_last_trained[mg] = started
-            muscles_by_workout.setdefault(wid, set()).add(mg)
         latest_workout_muscles: set[str] = set()
-        if muscles_by_workout:
-            latest_wid = max(muscles_by_workout, key=lambda wid: workout_started.get(wid, now))
+        latest_workout_exercises: set[str] = set()
+        latest_max_rpe: float | None = None
+        recent_wids = [wid for wid in muscles_by_workout if workout_started.get(wid, now) >= since_72h]
+        if recent_wids:
+            latest_wid = max(recent_wids, key=lambda wid: workout_started.get(wid, now))
             latest_workout_muscles = muscles_by_workout[latest_wid]
+            latest_workout_exercises = exercises_by_workout.get(latest_wid, set())
+            latest_max_rpe = max(rpe_by_workout.get(latest_wid) or [0.0]) or None
+        week_sessions = [
+            groups for wid, groups in muscles_by_workout.items()
+            if week_start <= workout_started.get(wid, now) < start
+        ]
+        # Training days by how many local days ago they were (1 = yesterday), from workouts with done sets.
+        trained_starts = [workout_started[wid] for wid in exercises_by_workout if wid in workout_started]
+        days_ago_trained = {(start - started) // timedelta(days=1) + 1 for started in trained_starts if started < start}
+        week_training_days = len({
+            (start - started) // timedelta(days=1) for started in trained_starts if week_start <= started < start
+        })
         return {
             "ex_48h": ex_48h,
             "muscles_48h": muscles_48h,
@@ -630,6 +717,11 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
             "muscles_72h": muscles_72h,
             "muscle_last_trained": muscle_last_trained,
             "latest_workout_muscles": latest_workout_muscles,
+            "latest_workout_exercises": latest_workout_exercises,
+            "latest_max_rpe": latest_max_rpe,
+            "week_sessions": week_sessions,
+            "days_ago_trained": days_ago_trained,
+            "week_training_days": week_training_days,
         }
 
     try:
@@ -659,6 +751,7 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
                 muscles_72h = trained["muscles_72h"]
                 muscle_last_trained = trained["muscle_last_trained"]
                 latest_workout_muscles = trained["latest_workout_muscles"]
+                week_counts = weekly_frequency(trained["week_sessions"])
             if not users:
                 raise HTTPException(status_code=404, detail="User not found")
             user = users[0]
@@ -703,10 +796,21 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
             if len(exercises_by_routine.get(str(routine["id"]), [])) >= 1
         ]
 
+    # Rest days come from rules, never from fatigue alone: high fatigue or a very hard set (RPE >= 9)
+    # in the latest workout keeps that workout's muscles out today, so another muscle group is trained.
+    fatigue = _recent_fatigue(db_session, user_id)
+    fatigue_is_high = fatigue["latest"] >= FATIGUE_HIGH
+    latest_was_hard = fatigue_is_high or (trained["latest_max_rpe"] or 0) >= HIGH_RPE
+    if latest_was_hard:
+        muscles_48h = muscles_48h | latest_workout_muscles
+        muscles_72h = muscles_72h | latest_workout_muscles
+        ex_48h = ex_48h | trained["latest_workout_exercises"]
+        ex_72h = ex_72h | trained["latest_workout_exercises"]
+    needed = groups_below_target(week_counts)
+
     # Priority 1: Accepted weekly plan (scheduled_day) -> Priority 2: Saved routines -> Priority 3: New generated workout.
     scheduled_routines = [r for r in all_routines if r.get("scheduled_day")]
     using_weekly_plan = False
-    used_48h_failsafe = False
     safe_routines: list[dict[str, Any]] = []
     if scheduled_routines:
         today_scheduled = [r for r in scheduled_routines if r.get("scheduled_day") == today_weekday]
@@ -726,31 +830,45 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
             safe_routines = safe_scheduled
             using_weekly_plan = True
 
+    if not scheduled_routines:
+        # No weekly routine sets the rest days, so the rules guarantee them.
+        rest_reason = forced_rest_reason(trained["days_ago_trained"], trained["week_training_days"])
+        if rest_reason is None and not needed:
+            rest_reason = pick(
+                "Chest, back, shoulders and legs have each been trained twice this week. Today is a rest day.",
+                "Pecho, espalda, hombros y piernas ya se han entrenado dos veces esta semana. Hoy es día de descanso.",
+            )
+        if rest_reason:
+            return _save_rest_day(db_session, user_id, today, f"{rest_reason} {pick(*WEEKLY_ROUTINE_HINT)}", adjusted=True)
+
     if not safe_routines:
         eligible_routines = [
             routine for routine in all_routines if len(routine["exercises"]) >= MIN_PLAN_EXERCISES
         ]
-        safe_routines, used_48h_failsafe = _filter_routines_for_recovery(
+        safe_routines, _ = _filter_routines_for_recovery(
             eligible_routines, muscles_72h, muscles_48h, muscle_last_trained, latest_workout_muscles,
         )
+        safe_routines = sort_by_weekly_need(safe_routines, needed)
     objective = user.get("objective")
-    fatigue = _recent_fatigue(db_session, user_id)
-    fatigue_is_high = fatigue["latest"] >= FATIGUE_HIGH
     joint_pain = _recent_joint_pain(db_session, user_id)
     active_deload_pct = overtraining_service.get_active_deload_pct(user_id, db_session)
     guidance = fatigue_adjusted_guidance(objective_guidance(objective), fatigue["latest"])
     from_history = False
     if not safe_routines:
-        safe_routines = _load_history_sessions(
+        safe_routines = sort_by_weekly_need(_load_history_sessions(
             db_session, user_id, muscles_72h, guidance, fallback_blocked_muscle_groups=muscles_48h,
-        )
+        ), needed)
         from_history = bool(safe_routines)
     session: dict[str, Any] | None = None
     available_exercises: list[dict[str, Any]] = []
     if not safe_routines:
         catalog = _load_exercise_catalog(db_session)
         seed = f"{user_id}:{today}"
-        session = build_session(catalog, muscles_72h, ex_72h, seed)
+        # Prefer muscle groups still short of twice this week; any recovered group otherwise.
+        met_this_week = FREQUENCY_GROUPS - needed
+        session = (
+            build_session(catalog, muscles_72h | met_this_week, ex_72h, seed) if met_this_week else None
+        ) or build_session(catalog, muscles_72h, ex_72h, seed)
         if session:
             available_exercises = session_pool(session)
         elif recent_covers_whole_body(muscles_72h):
@@ -841,8 +959,8 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
             )
         else:
             order_hint = (
-                " They are ordered most-rested muscles first, so prefer the first unless user_commitments point to another."
-                if used_48h_failsafe else ""
+                " They are ordered best first: muscle groups still short of twice this week, then the most rested,"
+                " so prefer the first unless user_commitments point to another."
             )
             plan_instruction = (
                 "Choose one supplied routine and return its id. Return every exercise in that routine, "
@@ -919,8 +1037,10 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
         "instruction": plan_instruction
             + " Set adjusted true if you changed a saved routine or created a new workout; otherwise use false."
             + " Health Connect steps and active calories are energy already spent outside training. When they are high,"
-            + " prefer recovery or hold the current volume instead of adding load; mention the activity in the reasoning."
-            + " If recovery is the better choice today, set rest_day true, return routine_id null, workout_name \"Rest day\", an empty exercises array, and a short reasoning."
+            + " hold the current volume instead of adding load; mention the activity in the reasoning."
+            + " Today is a training day: rest days are already decided by the app's recovery and weekly-frequency rules,"
+            + " so always set rest_day false. The options already exclude the muscles that need rest, so handle"
+            + " fatigue, a calorie deficit or joint pain by trimming sets, reps or load, never by skipping the session."
             + (
                 f" Recent self-reported fatigue is {fatigue['latest']}/10 after the latest workout"
                 f" (7-day average {fatigue['average']}/10)."
@@ -960,13 +1080,24 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
     ):
         raise HTTPException(status_code=502, detail="The AI returned an invalid workout plan")
 
-    if result["rest_day"] and from_history and calorie_status != "severe_deficit":
-        # These muscles are already known to be recovered, so nothing justifies a rest day.
-        result.update(rest_day=False, adjusted=False, exercises=[])
     if result["rest_day"]:
-        return _save_rest_day(
-            db_session, user_id, today, result["reasoning"], bool(result["adjusted"]),
-        )
+        # Rest days are the rules' call; these options are recovered, so train them as supplied.
+        if safe_routines:
+            result.update(rest_day=False, adjusted=False, exercises=[], routine_id=str(safe_routines[0]["id"]))
+        elif session:
+            result.update(
+                rest_day=False, adjusted=True, routine_id=None,
+                exercises=fallback_exercises(session, guidance),
+                workout_name=template_label(session["template"], session["label"]),
+                reasoning=pick(
+                    "Your recovered muscles are ready, so today trains them with a balanced session.",
+                    "Tus músculos recuperados están listos, así que hoy toca una sesión equilibrada para ellos.",
+                ),
+            )
+        else:
+            return _save_rest_day(
+                db_session, user_id, today, result["reasoning"], bool(result["adjusted"]),
+            )
 
     selected_routine_id = str(result["routine_id"]) if result.get("routine_id") else None
     if safe_routines:
@@ -1012,7 +1143,7 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
 
     by_id = {str(row.get("exercise_id")): row for row in routine_exercises}
     recommendations = {item["exercise_id"]: item for item in result["exercises"]}
-    if set(recommendations) != set(by_id) and not from_history:
+    if result["adjusted"] and set(recommendations) != set(by_id) and not from_history:
         raise HTTPException(status_code=502, detail="The AI returned an invalid exercise plan")
 
     plan_exercises = []
@@ -1038,6 +1169,15 @@ async def plan_daily_workout(user_id: UUID, db_session: Any, day: LocalDay | Non
             f"Basado en tu sesión «{workout_name}» del {selected_routine['last_done']}. Sus músculos ya están recuperados.",
         )
         result["reasoning"] = f"{reason} {result['reasoning']}" if result["adjusted"] else reason
+        result["adjusted"] = True
+
+    if latest_was_hard and latest_workout_muscles:
+        hard_note = pick(
+            "Your last workout was very hard, so its muscles rest today and other muscle groups are trained.",
+            "Tu último entreno fue muy duro, así que sus músculos descansan hoy y se entrenan otros grupos.",
+        )
+        existing = result["reasoning"].strip()
+        result["reasoning"] = f"{existing} {hard_note}" if existing else hard_note
         result["adjusted"] = True
 
     if fatigue_is_high:

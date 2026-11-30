@@ -937,6 +937,8 @@ async def test_daily_plan_ppl_72h_window_prevents_repeating_push_on_day_3(monkey
 
 @pytest.mark.asyncio
 async def test_daily_plan_6day_ppl_48h_failsafe_rotates_to_oldest_trained_muscle(monkeypatch):
+    # This checks the 48h rotation alone; the rest after 3 days in a row has its own tests.
+    monkeypatch.setattr(service, "MAX_CONSECUTIVE_TRAINING_DAYS", 7)
     database = FakeDatabase()
     push_id, pull_id, legs_id = database.routine_id, str(uuid4()), str(uuid4())
     push_ex, pull_ex, legs_ex = database.exercise_id, str(uuid4()), str(uuid4())
