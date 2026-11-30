@@ -20,7 +20,16 @@ import { useAppMode } from '../utils/useAppMode'
 import { useDialogBehavior } from '../utils/useDialogBehavior'
 import { usePageNavigate } from '../utils/usePageNavigate'
 
-const SUGGESTIONS = ['coach.suggestWorkouts', 'coach.suggestFood', 'coach.suggestProgress'] as const
+// Each suggestion belongs to the part of the app it needs; 'any' always shows.
+const SUGGESTIONS = [
+  ['coach.suggestToday', 'workouts'],
+  ['coach.suggestDinner', 'nutrition'],
+  ['coach.suggestShortTime', 'workouts'],
+  ['coach.suggestProtein', 'nutrition'],
+  ['coach.suggestWeek', 'any'],
+  ['coach.suggestNoBench', 'workouts'],
+  ['coach.suggestImprove', 'workouts'],
+] as const
 
 function localMessage(content: string): ChatMessage {
   return { id: `local-${Date.now()}`, role: 'user', content, exercises: [], created_at: new Date().toISOString() }
@@ -53,11 +62,9 @@ export default function AiCoach() {
   const appMode = useAppMode()
   const workoutsEnabled = hasWorkouts(appMode)
   const nutritionEnabled = hasNutrition(appMode)
-  const visibleSuggestions = SUGGESTIONS.filter((key) => (
-    key === 'coach.suggestWorkouts' ? workoutsEnabled
-      : key === 'coach.suggestFood' ? nutritionEnabled
-        : true
-  ))
+  const visibleSuggestions = SUGGESTIONS
+    .filter(([, area]) => (area === 'workouts' ? workoutsEnabled : area === 'nutrition' ? nutritionEnabled : true))
+    .map(([key]) => key)
 
   useEffect(() => {
     let mounted = true

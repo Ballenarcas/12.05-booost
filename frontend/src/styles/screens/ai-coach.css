@@ -14,11 +14,12 @@
 .coach-menu-list button { min-height: 44px; padding: 0 12px; border: 0; color: var(--hifi-ink); background: transparent; cursor: pointer; text-align: left; }
 
 .coach-empty { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
-.coach-orb { width: 8rem; height: 8rem; margin-bottom: 2.5rem; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 50%; background: radial-gradient(circle, #1f6fb2 0%, #8fbbe2 65%, #a9cdee 100%); box-shadow: 0 0 32px 8px rgba(90, 150, 215, 0.55); }
+.coach-orb { width: 7rem; height: 7rem; margin-bottom: 1.5rem; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 50%; background: radial-gradient(circle, #1f6fb2 0%, #8fbbe2 65%, #a9cdee 100%); box-shadow: 0 0 32px 8px rgba(90, 150, 215, 0.55); }
 :root[data-theme="dark"] .coach-orb { border-color: rgba(255, 255, 255, 0.35); background: radial-gradient(circle, #6272a8 0%, #3d5183 70%, #34487a 100%); box-shadow: 0 0 32px 8px rgba(80, 115, 180, 0.45); }
 .coach-hello { margin: 0; color: var(--hifi-muted); font-size: 16px; }
-.coach-empty h2 { max-width: 15ch; margin: 0 0 2.5rem; font-size: 32px; font-weight: 500; line-height: 1.15; }
-.coach-suggestions { display: grid; justify-items: center; gap: 10px; }
+.coach-empty h2 { max-width: 15ch; margin: 0 0 1.5rem; font-size: 32px; font-weight: 500; line-height: 1.15; }
+/* Chips wrap into rows so the full list stays above the message box on a phone. */
+.coach-suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .coach-suggestion { min-height: 44px; padding: 8px 16px; border: 0; border-radius: var(--radius-pill); color: var(--hifi-ink); background: transparent; box-shadow: inset 1px 1px 4px var(--hifi-shadow); cursor: pointer; font-size: 15px; }
 
 .coach-thread { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 16px 0; }
