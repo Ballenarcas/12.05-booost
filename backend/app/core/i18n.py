@@ -172,6 +172,7 @@ _ERROR_EXACT_ES: dict[str, str] = {
     "Favorite not found": "Favorito no encontrado.",
     "You already have a favorite with this name and meal type.": "Ya tienes un favorito con este nombre y tipo de comida.",
     "Meal recommendations are a Premium feature.": "Las recomendaciones de comidas son una función Premium.",
+    "Meal scanning is a Premium feature.": "El escaneo de comidas es una función Premium.",
     "You've used today's refreshes. New suggestions come tomorrow.": "Has usado todas las actualizaciones de hoy. Mañana tendrás nuevas sugerencias.",
     "This suggestion was already added or dismissed.": "Esta sugerencia ya se añadió o se descartó.",
     "Recommendation not found": "Sugerencia no encontrada.",

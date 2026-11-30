@@ -122,6 +122,7 @@ def test_scan_endpoint_returns_the_estimate(monkeypatch):
         items=[MealScanItem(name="Chicken", grams=150, calories=247)],
         total_calories=247,
     )
+    monkeypatch.setattr(nutrition_api.nutrition_facade, "require_scan_premium", lambda *_: None)
     monkeypatch.setattr(nutrition_api.nutrition_facade, "scan_meal", lambda *_: expected)
 
     response = client.post(
@@ -169,6 +170,7 @@ def test_scan_endpoint_maps_errors(monkeypatch, error, status):
     def fail(*_):
         raise error
 
+    monkeypatch.setattr(nutrition_api.nutrition_facade, "require_scan_premium", lambda *_: None)
     monkeypatch.setattr(nutrition_api.nutrition_facade, "scan_meal", fail)
 
     response = client.post(

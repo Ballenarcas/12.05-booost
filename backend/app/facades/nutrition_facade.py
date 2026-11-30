@@ -14,6 +14,7 @@ from app.schemas.nutrition import (
 from app.schemas.nutrition_statistics import NutritionStatisticsRange, NutritionStatisticsResponse
 from app.core.local_day import LocalDay
 from app.services import meal_recommendation_service, meal_scan_service, nutrition_service, nutrition_statistics_service
+from app.services.premium_service import has_active_premium
 
 
 def _resolve_window(today_start: datetime | None, today_end: datetime | None) -> tuple[datetime, datetime]:
@@ -34,6 +35,10 @@ class NutritionFacade:
     ) -> DailyNutritionResponse:
         start, end = _resolve_window(today_start, today_end)
         return nutrition_service.get_user_nutrition_today(user_id, start, end)
+
+    def require_scan_premium(self, user_id: UUID) -> None:
+        if not has_active_premium(str(user_id)):
+            raise PermissionError("Meal scanning is a Premium feature.")
 
     def scan_meal(self, image: bytes, content_type: str) -> MealScanResult:
         return meal_scan_service.estimate_meal_from_image(image, content_type)

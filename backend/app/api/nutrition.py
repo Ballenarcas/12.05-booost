@@ -86,6 +86,10 @@ def scan_meal_photo(
     if not data or not looks_like_image(data):
         raise HTTPException(status_code=415, detail="That file is not a supported photo.")
 
+    try:
+        nutrition_facade.require_scan_premium(user_id)
+    except PermissionError as err:
+        raise HTTPException(status_code=403, detail=str(err)) from err
     use_ai_call(user_id)  # each scan is a paid vision call
     try:
         return nutrition_facade.scan_meal(data, content_type)
