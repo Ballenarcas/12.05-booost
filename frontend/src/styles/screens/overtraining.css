@@ -35,7 +35,7 @@
   background: linear-gradient(135deg, rgba(21, 99, 166, 0.1) 0%, var(--hifi-card) 60%);
 }
 .hifi-card.ot-banner:active { transform: scale(0.99); }
-.hifi-card.ot-banner:focus-visible { outline: 2px solid #0052b1; outline-offset: 2px; }
+.hifi-card.ot-banner:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 .ot-banner-icon {
   display: grid;
@@ -99,7 +99,7 @@
   font: inherit;
   font-size: 15px;
 }
-.ot-back:focus-visible { outline: 2px solid #0052b1; outline-offset: 2px; border-radius: 8px; }
+.ot-back:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 8px; }
 .ot-page-title-row { display: grid; gap: 4px; }
 .ot-page-title-row p { margin: 0; color: var(--hifi-muted); font-size: 14px; line-height: 1.4; }
 
@@ -248,7 +248,7 @@
 }
 .ot-action-btn:active { transform: scale(0.98); }
 .ot-action-btn:disabled { cursor: not-allowed; opacity: 0.55; }
-.ot-action-btn:focus-visible { outline: 2px solid #0052b1; outline-offset: 2px; }
+.ot-action-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .ot-action-btn.is-primary {
   background: #1563a6;
   color: #fff;
@@ -287,7 +287,7 @@ dialog.ot-popup:modal {
 dialog.ot-popup::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgba(10, 14, 22, 0.52);
+  background: rgba(16, 32, 56, 0.32); /* the same tint as every other modal backdrop */
   backdrop-filter: blur(4px);
 }
 dialog.ot-popup.is-high {
@@ -367,7 +367,7 @@ dialog.ot-popup.is-moderate {
   color: var(--hifi-ink);
 }
 .ot-popup-close:focus-visible {
-  outline: 2px solid #0052b1;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 .ot-popup-close:disabled {

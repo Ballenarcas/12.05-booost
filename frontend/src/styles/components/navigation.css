@@ -203,5 +203,5 @@
   view-transition-name: coach-fab;
 }
 .coach-fab:active { transform: scale(0.96); }
-.coach-fab:focus-visible { outline: 2px solid #0052b1; outline-offset: 3px; }
+.coach-fab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 ::view-transition-group(coach-fab) { animation: none; }

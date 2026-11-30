@@ -71,6 +71,14 @@ _TEMPLATE_LABELS_ES: dict[str, str] = {
 }
 
 _ERROR_EXACT_ES: dict[str, str] = {
+    # Statistics, warm-up, weekly routine and the social feed
+    "Could not load workout statistics": "No hemos podido cargar tus estadísticas de entreno. Inténtalo de nuevo.",
+    "Could not load advanced workout statistics": "No hemos podido cargar tus estadísticas avanzadas. Inténtalo de nuevo.",
+    "Could not load nutrition statistics": "No hemos podido cargar tus estadísticas de nutrición. Inténtalo de nuevo.",
+    "Could not save overtraining state": "No hemos podido guardar tu estado de recuperación. Inténtalo de nuevo.",
+    "Could not generate a safe warm-up. Please try again.": "No hemos podido preparar un calentamiento seguro. Inténtalo de nuevo.",
+    "No exercises matched the selected equipment.": "Ningún ejercicio encaja con el material elegido. Prueba a añadir más material.",
+    "Invalid feed cursor.": "No hemos podido cargar más publicaciones. Recarga la comunidad.",
     # Database / infrastructure
     "Could not reach the database. Check your network and try again.": "No se pudo conectar con la base de datos. Comprueba tu conexión e inténtalo de nuevo.",
     "The database took too long to answer. Try again.": "La base de datos tardó demasiado en responder. Inténtalo de nuevo.",

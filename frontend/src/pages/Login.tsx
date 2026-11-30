@@ -8,6 +8,8 @@ import type { UserProfile } from '../types'
 import LanguageSwitch from '../components/ui/LanguageSwitch'
 import { useT } from '../i18n'
 
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 function Login() {
   const t = useT()
   const navigate = usePageNavigate()
@@ -18,17 +20,24 @@ function Login() {
   // Set when the user arrives from a successful password reset.
   const [notice, setNotice] = useState((location.state as { notice?: string } | null)?.notice ?? '')
   const [email, setEmail] = useState('')
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    const typedEmail = String(formData.get('email') ?? '').trim()
+    const password = String(formData.get('password') ?? '')
+    // The same in-app messages as sign-up, instead of the browser's own bubbles.
+    const found = {
+      email: !typedEmail ? t('signup.errorEmail') : EMAIL_SHAPE.test(typedEmail) ? undefined : t('signup.errorEmailInvalid'),
+      password: password ? undefined : t('signup.errorPassword'),
+    }
+    setErrors(found)
+    if (found.email || found.password) return
     setIsSubmitting(true)
     setNotice('')
-    const formData = new FormData(event.currentTarget)
     try {
-      const signedInProfile = await loginUser(
-        String(formData.get('email') ?? ''),
-        String(formData.get('password') ?? ''),
-      )
+      const signedInProfile = await loginUser(typedEmail, password)
       setProfile(signedInProfile)
       window.setTimeout(() => navigate('/'), 1600)
     } catch (error) {
@@ -62,21 +71,24 @@ function Login() {
           <p className="onboarding-subtitle">{t('login.subtitle')}</p>
         </header>
 
-        <form className="onboarding-form login-form" onSubmit={handleSubmit}>
+        <form className="onboarding-form login-form" onSubmit={handleSubmit} noValidate>
           <div className="form-field">
             <label htmlFor="login-email" className="form-label">{t('login.email')}</label>
             <input
               id="login-email"
               name="email"
-              className="form-input"
+              className={`form-input${errors.email ? ' has-error' : ''}`}
               type="email"
               placeholder={t('login.emailPlaceholder')}
               autoComplete="email"
               required
               maxLength={255}
               value={email}
-              onChange={(event) => { setEmail(event.target.value); setNotice('') }}
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'login-email-error' : undefined}
+              onChange={(event) => { setEmail(event.target.value); setNotice(''); setErrors((current) => ({ ...current, email: undefined })) }}
             />
+            {errors.email && <span className="error-text" id="login-email-error">{errors.email}</span>}
           </div>
 
           <div className="form-field">
@@ -85,13 +97,15 @@ function Login() {
               <input
                 id="login-password"
                 name="password"
-                className="form-input"
+                className={`form-input${errors.password ? ' has-error' : ''}`}
                 type={showPassword ? 'text' : 'password'}
                 placeholder={t('login.passwordPlaceholder')}
                 autoComplete="current-password"
                 required
                 maxLength={1024}
-                onChange={() => setNotice('')}
+                aria-invalid={Boolean(errors.password)}
+                aria-describedby={errors.password ? 'login-password-error' : undefined}
+                onChange={() => { setNotice(''); setErrors((current) => ({ ...current, password: undefined })) }}
               />
               <button
                 type="button"
@@ -102,6 +116,7 @@ function Login() {
                 {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
               </button>
             </div>
+            {errors.password && <span className="error-text" id="login-password-error">{errors.password}</span>}
             <Link className="login-forgot-link" to="/forgot-password" state={{ email }}>{t('login.forgot')}</Link>
           </div>
 

@@ -26,6 +26,13 @@
   --primary: #222;
   --on-primary: #fff;
 
+  /* Brand colours from the Figma design system (brand/primary, brand/secondary). Links, accents
+     and the keyboard focus ring use them, so they stay readable on each theme's ground. */
+  --brand: #5698c7;
+  --brand-strong: #07537d;
+  --accent-text: var(--brand-strong);
+  --focus-ring: var(--brand-strong);
+
   /* Measured data is drawn in ink on grey tracks. */
   --data: #222;
 
@@ -59,6 +66,9 @@
   --primary: #f2f2f2;
   --on-primary: #000;
   --data: #e6e6e6;
+  /* The deep brand blue disappears on dark grounds, so dark mode uses the light brand blue. */
+  --accent-text: var(--brand);
+  --focus-ring: var(--brand);
 }
 /* Apple iOS 26 Liquid Glass materials & Scroll Edge Effects ported from Figma
    (3RDkw00bf8AiRfX6CebKyf: Liquid Glass Regular Small/Medium/Large, Tab Bar - iPhone,

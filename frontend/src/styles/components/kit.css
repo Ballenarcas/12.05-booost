@@ -39,3 +39,5 @@
 .hifi-theme .card { background: var(--surface); }
 :is(.hifi-screen, .hifi-theme) .confirmation-modal { color: var(--text); background: var(--background); font-family: var(--hifi-sans); }
 :root[data-theme="dark"] .scan-back img { filter: invert(1); }
+/* Round icon badge (premium gates): a soft brand tint that follows the theme. */
+.hifi-icon-badge { display: flex; width: 48px; height: 48px; align-items: center; justify-content: center; border-radius: 50%; color: var(--accent-text); background: var(--hifi-fill, #cee2fd); }

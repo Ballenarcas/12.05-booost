@@ -225,7 +225,7 @@
   font: inherit;
   text-align: left;
 }
-.aw-exercise-toggle:focus-visible { outline: 2px solid #0052b1; outline-offset: -2px; }
+.aw-exercise-toggle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .aw-exercise-name { min-width: 0; font-size: 20px; line-height: 1.2; overflow-wrap: anywhere; }
 .aw-exercise[data-open="true"] .aw-exercise-name { font-size: 24px; }
 .aw-exercise-count {
@@ -307,7 +307,7 @@
   font-size: 16px;
   text-align: left;
 }
-.aw-set-open:focus-visible { outline: 2px solid #0052b1; outline-offset: -2px; }
+.aw-set-open:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .aw-set-name { display: inline-flex; flex: none; align-items: center; gap: 6px; }
 .aw-set-values { display: flex; min-width: 0; flex-wrap: wrap; justify-content: flex-end; gap: 0 12px; color: var(--hifi-muted); }
 .aw-set.is-done .aw-set-values { color: var(--hifi-faint); }
@@ -357,7 +357,7 @@
   font-size: 24px;
   line-height: 1.1;
 }
-.aw-set-title:focus-within { outline: 2px solid #0052b1; outline-offset: 2px; border-radius: 4px; }
+.aw-set-title:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
 .aw-set-close { display: grid; width: 36px; height: 36px; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--hifi-faint); background: transparent; cursor: pointer; }
 
 .aw-fields {
@@ -385,11 +385,11 @@
   line-height: 1;
   text-align: center;
 }
-.aw-fields input:focus { border-bottom: 2px solid #0052b1; }
+.aw-fields input:focus { border-bottom: 2px solid var(--focus-ring); }
 .aw-fields input.is-missing { border-bottom: 2px solid var(--negative); }
 .aw-fields .set-bodyweight { display: grid; place-items: center; color: var(--hifi-muted); font-size: 24px; letter-spacing: 0; }
 .aw-fields .rpe-select { cursor: pointer; }
-.aw-fields .rpe-select:focus-visible { outline: 2px solid #0052b1; outline-offset: 2px; }
+.aw-fields .rpe-select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .aw-last-label, .aw-last { color: var(--hifi-faint); font-family: var(--hifi-mono); font-size: 14px; }
 .aw-last { text-align: center; }
 
@@ -425,7 +425,7 @@
 .aw-rest-controls { display: flex; align-items: center; gap: 8px; }
 .aw-rest-time { min-width: 110px; color: var(--hifi-ink); font-family: var(--hifi-mono); font-size: 22px; font-weight: 400; text-align: center; font-variant-numeric: tabular-nums; }
 .aw-rest-skip { margin-left: auto; padding: 8px 22px; font-size: 16px; }
-.aw-rest-close:focus-visible, .aw-step:focus-visible, .aw-rest-value:focus-visible, .aw-set-close:focus-visible { outline: 2px solid #0052b1; outline-offset: 2px; }
+.aw-rest-close:focus-visible, .aw-step:focus-visible, .aw-rest-value:focus-visible, .aw-set-close:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 @media (max-width: 360px) {
   .aw-fields { gap: 6px 10px; }

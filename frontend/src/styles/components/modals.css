@@ -71,7 +71,7 @@
 }
 :root :is(.modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet)
   :is(.primary-button, .secondary-action, .action-button, .danger-action, .btn-modal-submit, .btn-add-food, .tip-accept-btn, .tip-decline-btn, .quantity-warning-accept, .quantity-warning-rollback):focus-visible {
-  outline: 2px solid #0052b1;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 /* Close buttons: a plain grey icon in every pop-up. */
