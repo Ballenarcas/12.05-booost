@@ -17,6 +17,8 @@ logger = logging.getLogger(__name__)
 def list_body_measurements(user_id: UUID = Depends(current_user)) -> list[BodyMeasurement]:
     try:
         return body_measurement_facade.list(user_id)
+    except PermissionError as err:
+        raise HTTPException(status_code=403, detail=str(err)) from err
     except BodyStorageUnavailable as err:
         logger.exception("Body measurement storage is unavailable")
         raise HTTPException(status_code=503, detail="Body measurements can't be loaded right now.") from err
@@ -34,6 +36,8 @@ def save_body_measurement(
     try:
         # The owner always comes from the signed session, never from the body.
         return body_measurement_facade.save(user_id, day, payload)
+    except PermissionError as err:
+        raise HTTPException(status_code=403, detail=str(err)) from err
     except ValueError as err:
         raise HTTPException(status_code=422, detail=str(err)) from err
     except BodyStorageUnavailable as err:
@@ -50,6 +54,8 @@ def save_body_measurement(
 def delete_body_measurement(entry_id: UUID, user_id: UUID = Depends(current_user)) -> dict[str, float | None]:
     try:
         return {"profile_weight_kg": body_measurement_facade.delete(user_id, entry_id)}
+    except PermissionError as err:
+        raise HTTPException(status_code=403, detail=str(err)) from err
     except BodyStorageUnavailable as err:
         logger.exception("Body measurement storage is unavailable")
         raise HTTPException(status_code=503, detail="Body measurements can't be updated right now.") from err

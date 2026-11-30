@@ -1245,6 +1245,7 @@ export const en = {
   'hh.noneBody': 'Drinks you log on Home or Nutrition will show up here day by day.',
   'hh.dailyAria': 'Daily hydration for this week',
   'body.back': 'Go back to Profile',
+  'body.premiumBody': 'Body measurements are a Premium feature. Upgrade to log your weigh-ins, body composition and tape measurements and follow how they change.',
   'body.unit': 'Measurement unit',
   'body.composition': 'Body composition',
   'body.weightLabel': 'Weight',

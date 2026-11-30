@@ -133,6 +133,7 @@ _ERROR_EXACT_ES: dict[str, str] = {
     "Your account can't be deleted right now. Try again later.": "Ahora mismo no se puede eliminar tu cuenta. Inténtalo más tarde.",
     "Could not delete your account. Try again.": "No se pudo eliminar tu cuenta. Inténtalo de nuevo.",
     # Body measurements
+    "Body measurements are a Premium feature.": "Las medidas corporales son una función Premium.",
     "Body measurements can't be loaded right now.": "No se pueden cargar las medidas corporales en este momento.",
     "Could not load your body measurements.": "No se pudieron cargar tus medidas corporales.",
     "Body measurements can't be saved right now.": "No se pueden guardar las medidas corporales en este momento.",

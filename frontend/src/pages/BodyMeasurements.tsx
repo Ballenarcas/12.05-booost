@@ -1,10 +1,11 @@
-import { Loader2, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { Crown, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import {
   deleteBodyMeasurement,
   fetchBodyMeasurements,
   getCurrentUser,
   getSavedBodyMeasurements,
+  isPremiumActive,
   saveBodyMeasurement,
 } from '../services/api'
 import {
@@ -109,6 +110,7 @@ export default function BodyMeasurements() {
   const t = useT()
   const user = getCurrentUser()
   const userId = user?.id ?? ''
+  const isPremium = isPremiumActive(user)
   const navigate = usePageNavigate()
   const [unit, setUnitState] = useState<LengthUnit>(readUnit)
   const [entries, setEntries] = useState<BodyMeasurement[] | null>(() => (userId ? getSavedBodyMeasurements(userId) : null))
@@ -121,7 +123,7 @@ export default function BodyMeasurements() {
   const [formDate, setFormDate] = useState(() => localDateKey())
 
   useEffect(() => {
-    if (!userId) return
+    if (!userId || !isPremium) return
     let active = true
     fetchBodyMeasurements(userId)
       .then((data) => {
@@ -135,7 +137,7 @@ export default function BodyMeasurements() {
     return () => {
       active = false
     }
-  }, [userId, reloadKey, t])
+  }, [userId, isPremium, reloadKey, t])
 
   const setUnit = (next: LengthUnit) => {
     setUnitState(next)
@@ -213,6 +215,35 @@ export default function BodyMeasurements() {
   }
 
   const isLoading = entries === null && !loadError
+
+  if (!isPremium) {
+    return (
+      <div className="screen hifi-screen hifi-theme measurements-screen">
+        <header className="friends-header">
+          <button
+            type="button"
+            className="scan-back"
+            aria-label={t('body.back')}
+            onClick={() => navigate('/profile', { direction: 'back' })}
+          >
+            <img src={backIcon} alt="" width={36} height={37} />
+          </button>
+          <h1>{t('profile.bodyMeasurements')}</h1>
+        </header>
+        <div className="card" style={{ margin: '24px 16px', padding: '24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'rgba(21, 99, 166, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)' }}>
+            <Crown size={24} aria-hidden="true" />
+          </div>
+          <h2 style={{ margin: 0, fontSize: '20px' }}>{t('aw.upgrade')}</h2>
+          <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '14px', lineHeight: 1.5 }}>{t('body.premiumBody')}</p>
+          <div style={{ display: 'flex', flexDirection: 'column', width: '100%', gap: '10px', marginTop: '8px' }}>
+            <button className="primary-button" type="button" onClick={() => navigate('/premium')}>{t('aw.upgrade')}</button>
+            <button className="secondary-action" type="button" onClick={() => navigate('/profile', { direction: 'back' })}>{t('custom.goBack')}</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="screen hifi-screen hifi-theme measurements-screen" aria-busy={isLoading}>

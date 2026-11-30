@@ -56,6 +56,9 @@ function formatProgressHours(seconds: number): { value: string; unit: string } {
 function Profile() {
   const t = useT()
   const user = getCurrentUser()
+  const isPremium = isPremiumActive(user)
+  // Body measurements are Premium: free users go to the upgrade page instead.
+  const bodyPath = isPremium ? '/profile/body-measurements' : '/premium'
   const appMode = useAppMode()
   const workoutsEnabled = hasWorkouts(appMode)
   const navigate = usePageNavigate()
@@ -91,7 +94,7 @@ function Profile() {
   ))
 
   const [bodyEntries, setBodyEntries] = useState<BodyMeasurement[] | null>(() => (
-    user?.id ? getSavedBodyMeasurements(user.id) : null
+    user?.id && isPremium ? getSavedBodyMeasurements(user.id) : null
   ))
 
   const cancelDialogRef = useDialogBehavior(isCancelOpen, () => setIsCancelOpen(false))
@@ -128,14 +131,14 @@ function Profile() {
   }, [user?.id, workoutsEnabled])
 
   useEffect(() => {
-    if (!user?.id) return
+    if (!user?.id || !isPremium) return
     let active = true
     // The tiles keep the last saved copy when this fails; the measurements page reports errors.
     fetchBodyMeasurements(user.id)
       .then((entries) => { if (active) setBodyEntries(entries) })
       .catch(() => undefined)
     return () => { active = false }
-  }, [user?.id])
+  }, [user?.id, isPremium])
 
   useEffect(() => {
     if (!isEditingWeight) return
@@ -305,7 +308,6 @@ function Profile() {
 
   const hasChanges = age !== saved.age || weight !== saved.weight || height !== saved.height
     || gender !== saved.gender || objective !== saved.objective
-  const isPremium = isPremiumActive(user)
   const initials = [user?.name, user?.surname].map((name) => name?.trim()[0] ?? '').join('').toUpperCase()
   const fullName = user ? `${user.name} ${user.surname}`.trim() : t('profile.title')
   const heroDate = new Date().toLocaleDateString(locale(), { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
@@ -498,7 +500,7 @@ function Profile() {
             type="button"
             className="profile-stat-tile"
             aria-label={muscleTile ? t('profile.muscleAria', { value: `${muscleTile.value} ${muscleTile.unit}` }) : `${t('profile.muscle')}: ${t('profile.noData')}`}
-            onClick={() => navigate('/profile/body-measurements')}
+            onClick={() => navigate(bodyPath)}
           >
             <span className="profile-stat-top">
               <span className="profile-stat-label">{t('profile.muscle')}</span>
@@ -514,7 +516,7 @@ function Profile() {
             type="button"
             className="profile-stat-tile"
             aria-label={fatTile ? t('profile.fatAria', { value: `${fatTile.value} ${fatTile.unit}` }) : `${t('profile.fat')}: ${t('profile.noData')}`}
-            onClick={() => navigate('/profile/body-measurements')}
+            onClick={() => navigate(bodyPath)}
           >
             <span className="profile-stat-top">
               <span className="profile-stat-label">{t('profile.fat')}</span>
@@ -557,6 +559,7 @@ function Profile() {
         <div className="profile-preview-card">
           <div className="profile-section-head">
             <span className="hifi-card-label">{t('profile.bodyMeasurements')}</span>
+            {!isPremium && <span className="pro-badge">Pro</span>}
           </div>
           <div className="profile-preview-foot">
             <p className="hifi-muted">
@@ -570,9 +573,9 @@ function Profile() {
             <button
               type="button"
               className="hifi-pill"
-              onClick={() => navigate('/profile/body-measurements')}
+              onClick={() => navigate(bodyPath)}
             >
-              {lastCheckin ? t('profile.bodyOpen') : t('profile.noData')}
+              {!isPremium ? t('aw.upgrade') : lastCheckin ? t('profile.bodyOpen') : t('profile.noData')}
             </button>
           </div>
         </div>

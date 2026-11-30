@@ -1245,6 +1245,7 @@ export const es: Record<MessageKey, string> = {
   'hh.noneBody': 'Las bebidas que registres en Inicio o Nutrición aparecerán aquí día a día.',
   'hh.dailyAria': 'Hidratación diaria de esta semana',
   'body.back': 'Volver al perfil',
+  'body.premiumBody': 'Las medidas corporales son una función Premium. Hazte Premium para registrar tu peso, tu composición corporal y tus perímetros y ver cómo cambian.',
   'body.unit': 'Unidad de medida',
   'body.composition': 'Composición corporal',
   'body.weightLabel': 'Peso',
