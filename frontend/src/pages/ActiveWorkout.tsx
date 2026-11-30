@@ -1,4 +1,5 @@
-import { ArrowDown, ArrowUp, Check, ChevronUp, Clock3, Crown, Dumbbell, Flame, Info, Minus, MoreVertical, Plus, Repeat2, Trash2, Wand, X, Play, Pause } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, ChevronUp, Clock3, Crown, Dumbbell, Flame, GripVertical, Info, Minus, MoreVertical, Plus, Repeat2, Trash2, Wand, X, Play, Pause } from 'lucide-react'
+import { Reorder } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { usePageNavigate } from '../utils/usePageNavigate'
@@ -26,6 +27,7 @@ import SwipeToDeleteRow from '../components/workout/SwipeToDeleteRow'
 import MediaCredit from '../components/workout/MediaCredit'
 import WheelPickerSheet, { type WheelOption } from '../components/workout/WheelPickerSheet'
 import RpeSheet from '../components/workout/RpeSheet'
+import SortableItem from '../components/ui/SortableItem'
 import backIcon from '../assets/scan/back.svg'
 import { locale, t as tr, useT, type MessageKey } from '../i18n'
 
@@ -820,6 +822,19 @@ function ActiveWorkout() {
     setIsSelectModalOpen(true)
   }
 
+  // Dragging hands over the whole new order; it is replayed as neighbour swaps through moveExercise,
+  // which already moves every per-exercise setting (set kinds, RPE, rest timers) along with the card.
+  function reorderExercises(next: NonNullable<typeof session>['exercises']) {
+    if (!session) return
+    const order = [...session.exercises]
+    next.forEach((exercise, target) => {
+      for (let from = order.indexOf(exercise); from > target; from -= 1) {
+        moveExercise(from, -1)
+        ;[order[from - 1], order[from]] = [order[from], order[from - 1]]
+      }
+    })
+  }
+
   function moveExercise(exerciseIndex: number, direction: -1 | 1) {
     const targetIndex = exerciseIndex + direction
     if (!session || targetIndex < 0 || targetIndex >= session.exercises.length) return
@@ -1308,7 +1323,7 @@ function ActiveWorkout() {
         </section>
       ) : null}
 
-      <div className="aw-exercise-list">
+      <Reorder.Group as="div" axis="y" values={session.exercises} onReorder={reorderExercises} className="aw-exercise-list">
         {session.exercises.map((exercise, exerciseIndex) => {
           const doneSets = exercise.sets.filter((set) => set.is_completed).length
           const isExerciseDone = isExerciseFinished(exercise)
@@ -1319,8 +1334,25 @@ function ActiveWorkout() {
             ? t('workouts.cardio')
             : doneSets > 0 ? t('aw.setsProgress', { done: doneSets, total: exercise.sets.length }) : t(exercise.sets.length === 1 ? 'workouts.setOne' : 'workouts.setMany', { count: exercise.sets.length })
 
-          return <article className={`hifi-card aw-exercise${isExerciseDone ? ' is-complete' : ''}`} data-open={isOpen} key={`${exercise.exercise_id}-${exerciseIndex}`}>
+          // Stable while the list is reordered, so a card keeps its place under the finger mid-drag.
+          const occurrence = session.exercises.slice(0, exerciseIndex).filter((item) => item.exercise_id === exercise.exercise_id).length
+
+          return <SortableItem as="article" className={`hifi-card aw-exercise${isExerciseDone ? ' is-complete' : ''}`} data={{ open: isOpen }} key={`${exercise.exercise_id}-${occurrence}`} value={exercise}>{(startDrag) => (<>
             <div className="aw-exercise-head">
+              <button
+                className="aw-drag-handle"
+                type="button"
+                aria-label={t('routine.dragAria', { name: exercise.name })}
+                onPointerDown={startDrag}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+                    event.preventDefault()
+                    moveExercise(exerciseIndex, event.key === 'ArrowUp' ? -1 : 1)
+                  }
+                }}
+              >
+                <GripVertical size={18} aria-hidden="true" />
+              </button>
               <button
                 className="aw-exercise-toggle"
                 type="button"
@@ -1572,9 +1604,9 @@ function ActiveWorkout() {
               <span>{t('aw.setDeleted', { n: pendingSetRemoval.setNumber })}</span>
               <button type="button" onClick={undoSetRemoval}>{t('tip.undo')}</button>
             </div>}
-          </article>
+          </>)}</SortableItem>
         })}
-      </div>
+      </Reorder.Group>
 
       <button
         className="hifi-link-button aw-add aw-add-exercise"

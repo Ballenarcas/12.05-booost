@@ -1109,7 +1109,7 @@ export const en = {
   'custom.removing': 'Removing...',
   'picker.errorGroups': 'Unable to load muscle groups.',
   'picker.errorExercises': 'Unable to load exercises.',
-  'picker.title': 'SELECT EXERCISE',
+  'picker.title': 'Choose an exercise',
   'picker.search': 'Search exercises...',
   'picker.searchShort': 'Search exercises',
   'picker.muscleGroup': 'Muscle group',

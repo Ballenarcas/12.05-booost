@@ -1109,7 +1109,7 @@ export const es: Record<MessageKey, string> = {
   'custom.removing': 'Quitando...',
   'picker.errorGroups': 'No se han podido cargar los grupos musculares.',
   'picker.errorExercises': 'No se han podido cargar los ejercicios.',
-  'picker.title': 'ELIGE UN EJERCICIO',
+  'picker.title': 'Elige un ejercicio',
   'picker.search': 'Buscar ejercicios...',
   'picker.searchShort': 'Buscar ejercicios',
   'picker.muscleGroup': 'Grupo muscular',

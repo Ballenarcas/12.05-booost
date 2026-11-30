@@ -34,5 +34,6 @@
 @import './screens/scan-meal.css';
 @import './screens/welcome.css';
 @import './screens/workouts.css';
+@import './screens/exercise-picker.css';
 @import './screens/workout-statistics.css';
 @import './screens/faq.css';

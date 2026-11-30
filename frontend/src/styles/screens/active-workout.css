@@ -439,3 +439,21 @@
 /* A 44px touch target around the 36px icon, without changing how it looks. */
 .aw-set-close { position: relative; }
 .aw-set-close::before { content: ""; position: absolute; inset: -4px; }
+
+/* Drag handle on each exercise card: hold and move with a finger to reorder the workout. */
+.aw-drag-handle {
+  display: grid;
+  width: 32px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  margin-left: -6px;
+  padding: 0;
+  border: 0;
+  color: var(--hifi-faint, var(--text-faint));
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+.aw-drag-handle:active { cursor: grabbing; }
+.aw-drag-handle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 8px; }

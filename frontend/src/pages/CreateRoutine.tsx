@@ -1,9 +1,11 @@
 import { ArrowDown, ArrowLeft, ArrowUp, CheckCircle2, GripVertical, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import { Reorder } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { usePageNavigate } from '../utils/usePageNavigate'
 import { SelectExerciseModal } from '../components/layout/SelectExerciseModal'
 import PremiumUpsellButton from '../components/premium/PremiumUpsellButton'
+import SortableItem from '../components/ui/SortableItem'
 import { createRoutine, updateRoutine } from '../services/api'
 import type { Exercise } from '../types'
 import type { Routine } from '../types/workout'
@@ -49,7 +51,6 @@ function CreateRoutine() {
   })
   const [isExercisePickerOpen, setIsExercisePickerOpen] = useState(false)
   const [replacementIndex, setReplacementIndex] = useState<number | null>(null)
-  const [draggedExerciseId, setDraggedExerciseId] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
@@ -205,30 +206,18 @@ function CreateRoutine() {
         </div>
       </section>
 
-      <section className="routine-builder-selected" aria-label={t('routine.selectedAria')}>
+      {/* Drag from the handle with a finger or a mouse; the arrow buttons and arrow keys still work. */}
+      <Reorder.Group as="section" axis="y" values={selectedExercises} onReorder={setSelectedExercises} className="routine-builder-selected" aria-label={t('routine.selectedAria')}>
         {selectedExercises.map((exercise, index) => (
-          <article
-            className={`card routine-exercise-config${draggedExerciseId === exercise.exercise_id ? ' is-dragging' : ''}`}
-            key={exercise.exercise_id}
-            onDragOver={(event) => {
-              event.preventDefault()
-              event.dataTransfer.dropEffect = 'move'
-            }}
-            onDrop={(event) => {
-              event.preventDefault()
-              const sourceId = event.dataTransfer.getData('text/plain') || draggedExerciseId
-              const sourceIndex = selectedExercises.findIndex((item) => item.exercise_id === sourceId)
-              moveExercise(sourceIndex, index)
-              setDraggedExerciseId(null)
-            }}
-          >
+          <SortableItem as="article" className="card routine-exercise-config" key={exercise.exercise_id} value={exercise}>
+            {(startDrag) => (<>
             <div className="routine-exercise-config-header">
               <div className="routine-exercise-order">
                 <span className="routine-exercise-position">{index + 1}</span>
                 <button
                   className="routine-exercise-drag-handle"
                   type="button"
-                  draggable
+                  onPointerDown={startDrag}
                   onKeyDown={(event) => {
                     if (event.key === 'ArrowUp') {
                       event.preventDefault()
@@ -239,12 +228,6 @@ function CreateRoutine() {
                     }
                   }}
                   aria-label={t('routine.dragAria', { name: exercise.name })}
-                  onDragStart={(event) => {
-                    setDraggedExerciseId(exercise.exercise_id)
-                    event.dataTransfer.effectAllowed = 'move'
-                    event.dataTransfer.setData('text/plain', exercise.exercise_id)
-                  }}
-                  onDragEnd={() => setDraggedExerciseId(null)}
                 >
                   <GripVertical size={18} aria-hidden="true" />
                 </button>
@@ -311,10 +294,11 @@ function CreateRoutine() {
                 <Plus size={16} aria-hidden="true" /> {t('aw.addSet')}
               </button>
             </div>
-          </article>
+            </>)}
+          </SortableItem>
         ))}
         {selectedExercises.length === 0 && <div className="routine-builder-empty">{t('routine.empty')}</div>}
-      </section>
+      </Reorder.Group>
 
       {error && <p className="routine-builder-error" role="alert">{error}</p>}
       <SelectExerciseModal
