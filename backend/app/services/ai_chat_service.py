@@ -14,6 +14,7 @@ from app.core.local_day import LocalDay
 from app.schemas.exercise import Exercise
 from app.services.ai_tip_history import days_ago, meal_label, personal_facts, weight_text
 from app.services.ai_tips_service import MEDICAL_TERMS, NUMBER, _amounts, collect_state
+from app.services.app_mode import get_app_mode
 from app.services.exercise_catalog import exercise_label, get_cached_exercise, load_cached_exercises
 from app.services.fuzzy_matcher import get_fuzzy_matcher
 from app.services.meal_recommendation_service import coach_candidates
@@ -418,14 +419,39 @@ def candidate_meals(session: Any, user_id: UUID, day: LocalDay, question: str, e
     return [{"id": meal["key"], "name": meal["name"]} for meal in meals]
 
 
+# Facts that belong to one side of the app, by how user_facts and personal_facts start them.
+NUTRITION_FACTS = ("Today so far", "Latest meal", "Yesterday:", "Past week:", "Meal logging streak", "Left today")
+TRAINING_FACTS = (
+    "Last workout", "Effort in today's workout", "New best today", "Not trained for", "Muscle focus",
+    "Today's plan", "Muscle groups still recovering", "Joints that hurt", "Routine \"", "Workout ",
+)
+MODE_FACTS = {
+    "workouts": "The user turned nutrition off in the app: talk only about training, and if they ask about food, "
+                "say nutrition is turned off and they can turn it on in Settings",
+    "nutrition": "The user turned workouts off in the app: talk only about nutrition, and if they ask about training, "
+                 "say workouts are turned off and they can turn them on in Settings",
+}
+
+
+def facts_for_mode(facts: list[str], mode: str) -> list[str]:
+    """Only the facts for the parts of the app the user has on, plus a note on what is off."""
+    hidden = {"workouts": NUTRITION_FACTS, "nutrition": TRAINING_FACTS}.get(mode)
+    if not hidden:
+        return facts
+    return [fact for fact in facts if not fact.startswith(hidden)] + [MODE_FACTS[mode]]
+
+
 def build_context(
     session: Any, user_id: UUID, day: LocalDay, question: str, premium: bool, earlier: str = "",
 ) -> tuple[list[str], list[dict[str, str]], list[dict[str, str]]]:
+    mode = get_app_mode(session, user_id)
     routines = list_user_routines(user_id)
-    meals = candidate_meals(session, user_id, day, question, earlier) if premium else []
+    meals = candidate_meals(session, user_id, day, question, earlier) if premium and mode != "workouts" else []
     focus = get_muscle_focus(session, user_id)
     history = list_workout_history(user_id, limit=RECENT_WORKOUTS).items
-    facts = user_facts(session, user_id, day, routines, focus, history)
+    facts = facts_for_mode(user_facts(session, user_id, day, routines, focus, history), mode)
+    if mode == "nutrition":
+        return facts, [], meals  # no exercises to offer, and the reply gate rejects any it names
     recovering, joints = recovery(history, day)
     avoid = recovering | {category for joint in joints for category in JOINT_CATEGORIES.get(joint, set())}
     return facts, candidate_exercises(question, routines, focus, avoid), meals

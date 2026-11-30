@@ -1,3 +1,6 @@
+/* "How do you want to use BOOOST?" picker (Settings and sign-up). Each option is the design
+   system's pressed-in white pill, and the chosen one takes the Figma "Button" selected fill,
+   like the meal-type pills, instead of a bordered box with a radio circle. */
 .app-mode-fieldset {
   margin: 0;
   padding: 0;
@@ -7,22 +10,23 @@
 
 .app-mode-legend {
   padding: 0;
-  margin-bottom: 0.35rem;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--text-muted);
+  margin-bottom: 0.3rem;
+  font-family: var(--hifi-sans, inherit);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--hifi-ink, var(--text));
 }
 
 .app-mode-hint {
-  margin: 0 0 0.7rem;
-  font-size: 0.78rem;
+  margin: 0 0 0.85rem;
+  font-size: 13px;
   line-height: 1.4;
-  color: var(--text-faint);
+  color: var(--hifi-muted, var(--text-muted));
 }
 
 .app-mode-options {
   display: grid;
-  gap: 0.55rem;
+  gap: 10px;
 }
 
 .app-mode-option {
@@ -32,29 +36,30 @@
 .app-mode-card {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  min-height: 52px;
-  padding: 0.72rem 0.85rem;
-  border-radius: var(--radius-control, 14px);
-  border: 1.5px solid var(--line, rgba(128, 128, 128, 0.25));
-  background: var(--surface, transparent);
-  color: var(--text, inherit);
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  color: var(--hifi-ink, var(--text));
+  background: var(--hifi-button, var(--surface));
+  box-shadow: inset 0 0 4px var(--hifi-shadow, rgba(0, 0, 0, 0.25));
+  font-family: var(--hifi-sans, inherit);
   cursor: pointer;
-  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease-out;
 }
 
-.app-mode-card:hover {
-  border-color: var(--control, var(--text-faint));
+.app-mode-card:active {
+  transform: scale(0.98);
 }
 
 .app-mode-radio:focus-visible + .app-mode-card {
-  outline: 2.5px solid var(--data, #0b57d0);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
 .app-mode-radio:checked + .app-mode-card {
-  border-color: var(--data, var(--text));
-  background: var(--surface-raised, rgba(128, 128, 128, 0.08));
+  color: var(--hifi-on-selected, var(--on-primary));
+  background: var(--hifi-selected, var(--primary));
 }
 
 .app-mode-radio:disabled + .app-mode-card {
@@ -65,54 +70,48 @@
 .app-mode-icon {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: rgba(128, 128, 128, 0.12);
-  color: var(--text-muted);
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
-}
-
-.app-mode-radio:checked + .app-mode-card .app-mode-icon {
-  background: var(--data, var(--text));
-  color: var(--background, #fff);
+  color: inherit;
 }
 
 .app-mode-copy {
   display: grid;
-  gap: 0.15rem;
+  gap: 2px;
   flex: 1;
   min-width: 0;
 }
 
 .app-mode-title {
-  font-size: 0.92rem;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
   line-height: 1.25;
 }
 
 .app-mode-desc {
-  font-size: 0.78rem;
+  font-size: 13px;
   line-height: 1.35;
-  color: var(--text-faint);
+  color: var(--hifi-muted, var(--text-muted));
 }
 
+.app-mode-radio:checked + .app-mode-card .app-mode-desc {
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* Only the chosen option shows a check; the fill already says which one it is. */
 .app-mode-check {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  border: 1.5px solid var(--line, rgba(128, 128, 128, 0.35));
-  color: transparent;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  color: transparent;
 }
 
 .app-mode-radio:checked + .app-mode-card .app-mode-check {
-  background: var(--data, var(--text));
-  border-color: var(--data, var(--text));
-  color: var(--background, #fff);
+  color: inherit;
 }
 
 .app-mode-status {

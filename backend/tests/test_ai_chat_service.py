@@ -60,6 +60,18 @@ def test_without_a_bench_no_bench_exercise_is_offered():
                for item in coach.candidate_exercises("¿Qué hago de pecho?", []))
 
 
+def test_the_coach_only_sees_the_parts_of_the_app_that_are_on():
+    facts = ["Time of day: evening", "Today so far: 483 of 3062 kcal, 20 of 152 g protein",
+             "Left today: 2579 kcal, 132 g protein", "Last workout: 1 days ago (Push Day)",
+             "Muscle groups still recovering, do not train today: Chest", 'Routine "Push": Bench 3 sets of 8 reps']
+    training = coach.facts_for_mode(facts, "workouts")
+    nutrition = coach.facts_for_mode(facts, "nutrition")
+    assert coach.facts_for_mode(facts, "both") == facts
+    assert not [f for f in training if "kcal" in f] and "Last workout: 1 days ago (Push Day)" in training
+    assert not [f for f in nutrition[:-1] if "workout" in f.lower() or "Routine" in f] and facts[1] in nutrition
+    assert "turned nutrition off" in training[-1] and "turned workouts off" in nutrition[-1]
+
+
 def test_recovering_muscles_are_not_offered_unless_named():
     offered = coach.candidate_exercises("¿Qué entreno hoy?", [], avoid={"Chest"})
     assert offered
