@@ -490,7 +490,6 @@ export const es: Record<MessageKey, string> = {
   'aw.distanceKm': 'Distancia (km)',
   'aw.saveCardio': 'Guardar cardio',
   'aw.workout': 'Entreno',
-  'aw.noSession': 'No hay ningún entreno activo.',
   'aw.errorSignIn': 'Vuelve a iniciar sesión para guardar este entreno.',
   'aw.errorFatigue': 'Elige cómo de fatigado te sientes para guardar este entreno.',
   'aw.errorSave': 'No hemos podido guardar tu entreno. Inténtalo de nuevo.',

@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, Check, ChevronUp, Clock3, Crown, Dumbbell, Flame, GripVertical, Info, Minus, MoreVertical, Plus, Repeat2, Trash2, Wand, X, Play, Pause } from 'lucide-react'
 import { Reorder } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { usePageNavigate } from '../utils/usePageNavigate'
 import { fetchExerciseById, fetchExercises, getCurrentUser, isPremiumActive, PremiumRequiredError, requestWarmupRecommendation, requestWorkoutAdjustment, saveWorkoutLog, updateWorkoutHistoryEntry, activeWorkoutStorageKey } from '../services/api'
 import { describeError } from '../utils/errors.js'
@@ -649,7 +649,9 @@ function ActiveWorkout() {
   ), 0) ?? 0
   const isEditingWorkout = Boolean(session?.editWorkoutId)
 
-  if (!session) return <div className="screen hifi-theme state-card" role="alert">{t('aw.noSession')}</div>
+  // Reached by going back after the workout was discarded or finished: this full screen hides the
+  // dock, so showing a message here would leave no way out.
+  if (!session) return <Navigate to="/workouts" replace />
 
   function handleSelectExercise(selected: Exercise) {
     setFocus(null)
@@ -1241,7 +1243,7 @@ function ActiveWorkout() {
     }
     const key = activeWorkoutStorageKey()
     if (key) localStorage.removeItem(key)
-    navigate('/workouts')
+    navigate('/workouts', { replace: true })
   }
 
   const nextExerciseIndex = session.exercises.findIndex((exercise) => !exercise.is_cardio && exercise.sets.some((set) => !set.is_completed))
@@ -1926,6 +1928,8 @@ function ActiveWorkout() {
         onSelectExercise={handleSelectExercise}
         onCreateCustom={() => {
           setIsSelectModalOpen(false)
+          // Reopen the picker on return; set here, not by the custom exercise page, so only a workout reopens it.
+          sessionStorage.setItem('booost_reopen_exercise_modal', 'true')
           navigate('/exercises/custom')
         }}
       />

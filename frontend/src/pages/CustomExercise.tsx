@@ -139,7 +139,6 @@ export default function CustomExercise() {
       } else {
         await createCustomExercise(user.id, payload)
       }
-      sessionStorage.setItem('booost_reopen_exercise_modal', 'true')
       goBack()
     } catch (err: unknown) {
       setError(describeError(err, t('custom.errorSave')))
@@ -152,7 +151,6 @@ export default function CustomExercise() {
     setIsSaving(true)
     try {
       await deleteCustomExercise(user.id, id)
-      sessionStorage.setItem('booost_reopen_exercise_modal', 'true')
       goBack()
     } catch (err: unknown) {
       setError(describeError(err, t('custom.errorDelete')))
@@ -171,10 +169,7 @@ export default function CustomExercise() {
         <button
           className="icon-button"
           type="button"
-          onClick={() => {
-            sessionStorage.setItem('booost_reopen_exercise_modal', 'true')
-            goBack()
-          }}
+          onClick={goBack}
           aria-label={t('common.back')}
         >
           <ChevronLeft size={22} />

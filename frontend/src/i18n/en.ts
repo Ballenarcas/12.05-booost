@@ -490,7 +490,6 @@ export const en = {
   'aw.distanceKm': 'Distance (km)',
   'aw.saveCardio': 'Save cardio',
   'aw.workout': 'Workout',
-  'aw.noSession': 'No active workout selected.',
   'aw.errorSignIn': 'Sign in again to save this workout.',
   'aw.errorFatigue': 'Choose how fatigued you feel to save this workout.',
   'aw.errorSave': 'We couldn\'t save your workout. Please try again.',

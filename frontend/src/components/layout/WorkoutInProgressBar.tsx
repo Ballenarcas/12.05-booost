@@ -60,6 +60,7 @@ export default function WorkoutInProgressBar() {
     const key = activeWorkoutStorageKey()
     if (key) localStorage.removeItem(key)
     sessionStorage.removeItem('booost_pending_exercise')
+    sessionStorage.removeItem('booost_reopen_exercise_modal')
     setWorkout(null)
     setIsDiscardOpen(false)
   }

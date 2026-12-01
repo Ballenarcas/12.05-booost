@@ -364,6 +364,7 @@ function Workouts() {
     const workoutKey = activeWorkoutStorageKey(currentUserId)
     if (workoutKey) localStorage.removeItem(workoutKey)
     sessionStorage.removeItem('booost_pending_exercise')
+    sessionStorage.removeItem('booost_reopen_exercise_modal')
     setShowDiscardActiveWorkout(false)
     startWorkout()
   }
