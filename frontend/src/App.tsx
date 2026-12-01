@@ -31,6 +31,7 @@ const pages = {
   OvertrainingAlerts: () => import('./pages/OvertrainingAlerts'),
   ScanMeal: () => import('./pages/ScanMeal'),
   Faq: () => import('./pages/Faq'),
+  Legal: () => import('./pages/Legal'),
   Welcome: () => import('./pages/Welcome'),
   Workouts: () => import('./pages/Workouts'),
   WorkoutStatistics: () => import('./pages/WorkoutStatistics'),
@@ -75,6 +76,7 @@ const ExerciseGuide = lazy(pages.ExerciseGuide)
 const OvertrainingAlerts = lazy(pages.OvertrainingAlerts)
 const ScanMeal = lazy(pages.ScanMeal)
 const Faq = lazy(pages.Faq)
+const Legal = lazy(pages.Legal)
 const Welcome = lazy(pages.Welcome)
 const Workouts = lazy(pages.Workouts)
 const WorkoutStatistics = lazy(pages.WorkoutStatistics)
@@ -132,6 +134,8 @@ const router = createBrowserRouter(createRoutesFromElements(
     <Route path="/login" element={<Login />} />
     <Route path="/forgot-password" element={<ForgotPassword />} />
     <Route path="/reset-password" element={<ResetPassword />} />
+    <Route path="/terms" element={<Legal kind="terms" />} />
+    <Route path="/privacy" element={<Legal kind="privacy" />} />
     <Route path="/onboarding" element={<Onboarding />} />
     <Route path="/log-meals" element={<LogMealsRoute />} />
     <Route element={<ProtectedLayout />}>

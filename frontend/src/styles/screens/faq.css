@@ -14,3 +14,9 @@
 .faq-contact { display: inline-flex; width: 100%; align-items: center; justify-content: center; gap: 0.5rem; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .faq-question svg { transition: none; }
 }
+
+/* Terms and Privacy: long text that stays readable on a phone. */
+.legal-content { max-width: 42rem; padding-bottom: 3rem; }
+.legal-content h2 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+.legal-content p { margin: 0 0 0.6rem; color: var(--text-muted); font-size: 0.92rem; line-height: 1.6; }
+.legal-content .legal-updated { margin: 0; font-size: 0.8rem; }
