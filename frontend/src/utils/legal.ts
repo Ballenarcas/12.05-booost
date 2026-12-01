@@ -14,6 +14,6 @@ function httpsUrl(value: unknown): string | null {
 export const TERMS_URL = httpsUrl(import.meta.env.VITE_TERMS_URL)
 export const PRIVACY_URL = httpsUrl(import.meta.env.VITE_PRIVACY_URL)
 
-// Where support requests go (VITE_SUPPORT_EMAIL). The fallback is the address the app showed before.
+// Where support requests go (VITE_SUPPORT_EMAIL). Unset, the FAQ hides its contact section.
 const configuredEmail = typeof import.meta.env.VITE_SUPPORT_EMAIL === 'string' ? import.meta.env.VITE_SUPPORT_EMAIL.trim() : ''
-export const SUPPORT_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(configuredEmail) ? configuredEmail : 'support@setandplate.com'
+export const SUPPORT_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(configuredEmail) ? configuredEmail : null

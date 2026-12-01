@@ -104,6 +104,17 @@ Plus `AI_API_KEY` from that provider. Models must support JSON output.
 
 Photo meal scanning needs a model that accepts image input. Use a separate provider when your text provider has no vision model. Set `AI_VISION_BASE_URL`, `AI_VISION_API_KEY` and `AI_VISION_MODEL`; the text AI settings stay unchanged. For example, `AI_VISION_BASE_URL=https://api.openai.com/v1`, `AI_VISION_MODEL=gpt-4o-mini`, and an OpenAI key. If those values are blank, the Scan plate screen explains that scanning is not configured.
 
+## Demo accounts
+
+For a live demo, create Premium accounts that already have two weeks of workouts and meals. Each account has its own AI and coach limits, so spread visitors across them:
+
+```bash
+cd backend && source venv/bin/activate   # Windows: .\venv\Scripts\Activate.ps1
+DEMO_PASSWORD='at least 12 characters' python ../scripts/create_demo_accounts.py --count 5
+```
+
+It creates `demo1@booost.test` to `demo5@booost.test` in the database your `.env` points to, and skips emails that already exist.
+
 ## Tests
 
 ```bash
@@ -136,7 +147,7 @@ Routes call facades, facades call services, and all frontend API calls live in `
 
 ## Known limits
 
-- **No password reset or email check yet.** Logging out only clears the phone, and a session stays valid until it expires.
+- **No email check at sign-up.** Password reset works by email once `RESEND_API_KEY` is set. Logging out only clears the phone, and a session stays valid until it expires or the password changes.
 - **Premium is a mock.** Anyone with an account can turn it on.
 - **Photo meal scanning needs a vision model.** It returns estimates, so review and edit every item before logging. It never saves a scan directly.
 - **Rate limits live in nginx**, so a bare `uvicorn` run has none.

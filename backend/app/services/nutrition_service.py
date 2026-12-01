@@ -321,7 +321,7 @@ def _search_open_food_facts(query: str) -> tuple[FoodSearchItem, ...]:
                 "json": 1,
                 "page_size": 5,
             },
-            headers={"User-Agent": "SetAndPlateApp/1.0 (fitness-assistant)"},
+            headers={"User-Agent": "BOOOST/1.0 (fitness-assistant)"},
         )
     resp.raise_for_status()
 

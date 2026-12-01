@@ -42,6 +42,10 @@
 .section-title { display: flex; align-items: center; gap: 0.45rem; margin: 0 0 0.6rem; color: var(--text); font-size: 1.125rem; font-weight: 500; }
 .card { border: 0; border-radius: var(--radius-card); background: var(--surface); }
 .state-card { display: grid; min-height: 10rem; place-items: center; color: var(--text-muted); text-align: center; }
+.route-error { min-height: 100dvh; padding: 1.5rem; }
+.route-error h1 { margin: 0 0 0.5rem; color: var(--text); font-size: 1.4rem; }
+.route-error p { margin: 0 0 1.5rem; }
+.route-error button { display: block; width: 100%; min-height: 48px; margin-top: 0.75rem; }
 .placeholder { padding: 1.5rem; }
 .placeholder h1 { margin-top: 0; }
 .media-credit { margin: 0.75rem 0 0; color: var(--text-muted); font-size: 0.8rem; text-align: center; }

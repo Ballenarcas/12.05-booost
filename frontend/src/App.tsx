@@ -110,9 +110,24 @@ function RootLayout() {
   )
 }
 
+// Replaces React Router's developer error page when a screen crashes or a page fails to download.
+function RouteError() {
+  const t = useT()
+  return (
+    <div className="screen hifi-screen hifi-theme state-card route-error" role="alert">
+      <div>
+        <h1>{t('common.errorTitle')}</h1>
+        <p>{t('common.errorText')}</p>
+        <button type="button" className="primary-button" onClick={() => window.location.reload()}>{t('common.reload')}</button>
+        <button type="button" className="secondary-action" onClick={() => window.location.assign('/')}>{t('common.goHome')}</button>
+      </div>
+    </div>
+  )
+}
+
 // A data router, so pages can use useBlocker to warn before losing unsaved changes.
 const router = createBrowserRouter(createRoutesFromElements(
-  <Route element={<RootLayout />}>
+  <Route element={<RootLayout />} errorElement={<RouteError />}>
     <Route path="/welcome" element={<Welcome />} />
     <Route path="/login" element={<Login />} />
     <Route path="/forgot-password" element={<ForgotPassword />} />

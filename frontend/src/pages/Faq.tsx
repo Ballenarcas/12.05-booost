@@ -47,13 +47,15 @@ export default function Faq() {
           })}
         </ul>
 
-        <section className="faq-support" aria-labelledby={`${id}-support`}>
-          <h2 id={`${id}-support`}>{t('faq.moreHelp')}</h2>
-          <p>{t('faq.supportMessage', { email: SUPPORT_EMAIL })}</p>
-          <a className="secondary-action faq-contact" href={`mailto:${SUPPORT_EMAIL}`}>
-            <Mail size={18} aria-hidden="true" /> {t('faq.contact')}
-          </a>
-        </section>
+        {SUPPORT_EMAIL && (
+          <section className="faq-support" aria-labelledby={`${id}-support`}>
+            <h2 id={`${id}-support`}>{t('faq.moreHelp')}</h2>
+            <p>{t('faq.supportMessage', { email: SUPPORT_EMAIL })}</p>
+            <a className="secondary-action faq-contact" href={`mailto:${SUPPORT_EMAIL}`}>
+              <Mail size={18} aria-hidden="true" /> {t('faq.contact')}
+            </a>
+          </section>
+        )}
       </div>
     </div>
   )

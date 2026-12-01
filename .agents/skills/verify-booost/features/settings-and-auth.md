@@ -10,7 +10,7 @@
   - **Health Connect card**: Loads `GET /api/v1/health-connect/status` on mount, opens a consent modal to connect (`POST /api/v1/health-connect/connect`, deterministic 7-day `preview` data in desktop browsers without Android's `window.BOOOSTHealthConnect` bridge), and supports `Sync now` (`/sync`) and `Disconnect` (`/disconnect`).
   - **Premium card & `/premium`**: Non-Premium users see `Go Premium` in the header routing to `/premium` (`POST /api/v1/premium/subscribe`). Active Premium users see a `Subscription` card in `/settings` with `Cancel Premium` (`POST /api/v1/premium/cancel`, `cancel_at_period_end = true`).
   - **Two-step Log Out**: Clicking `Log Out` opens a confirmation modal (`#logout-title`); clicking `button.danger-action` (`Log out`) clears `booost_session`, `booost_user`, `booost_active_workout`, `booost_pending_exercise`, and the dashboard cache, then navigates to `/login`.
-- **FAQ (`/faq`)**: Static 4-item accordion (`article.faq-card`) and `Contact support` button revealing `support@setandplate.com`. No API calls.
+- **FAQ (`/faq`)**: Static 4-item accordion (`article.faq-card`) and `Contact support` button revealing `VITE_SUPPORT_EMAIL` (the section is hidden when it is unset). No API calls.
 
 ## How to get to it (user POV)
 
