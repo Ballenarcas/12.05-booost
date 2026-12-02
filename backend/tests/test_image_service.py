@@ -64,4 +64,4 @@ def test_an_upload_over_the_limit_is_rejected():
 def test_avatars_are_small_squares_and_photos_are_bounded():
     assert opened(reencode(picture(size=(2000, 1000)), 512, square=True)).size == (512, 512)
     assert opened(reencode(picture(size=(100, 60)), 512, square=True)).size == (60, 60)
-    assert opened(reencode(picture(size=(3200, 1600)), 1600)).size == (1600, 800)
+    assert opened(reencode(picture(size=(2400, 1200)), 1600)).size == (1600, 800)

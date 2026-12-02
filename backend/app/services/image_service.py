@@ -7,7 +7,8 @@ from PIL import Image, ImageOps
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
-MAX_IMAGE_PIXELS = 40_000_000
+# The app sends at most 1600 px a side; decoding takes about 12 bytes a pixel, so one upload stays near 50 MB.
+MAX_IMAGE_PIXELS = 2048 * 2048
 
 
 class InvalidImage(Exception):

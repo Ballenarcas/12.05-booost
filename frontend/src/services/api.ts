@@ -12,7 +12,6 @@ const CHAT_TIMEOUT_MS = 30000 // the server reads the user's data before it asks
 const dashboardRequests = new Map<string, Promise<DashboardSummary>>()
 const DASHBOARD_CACHE_PREFIX = 'booost_dashboard:'
 const DASHBOARD_CACHE_TTL_MS = 30_000
-const insightRequests = new Map<string, Promise<TrainerInsightResponse>>()
 const nutritionRequests = new Map<string, Promise<TodayNutritionData>>()
 const adjustmentRequests = new Map<string, Promise<CalorieAdjustmentData>>()
 const workoutStatisticsCache = new Map<string, { data: WorkoutStatistics; expiresAt: number }>()
@@ -172,7 +171,6 @@ export function clearSession({ keepWorkouts = false } = {}): void {
   preloadedMedia.clear()
   lastHydration = null
   dashboardRequests.clear()
-  insightRequests.clear()
   nutritionRequests.clear()
   adjustmentRequests.clear()
   workoutStatisticsCache.clear()
@@ -871,17 +869,6 @@ export async function loginUser(email: string, password: string): Promise<import
   return profile
 }
 
-export interface TrainerInsightRequest {
-  nutrition_summary: string
-  training_summary: string
-  user_goal: string
-}
-
-export interface TrainerInsightResponse {
-  insight: string
-  model: string
-}
-
 export async function getHealth(): Promise<{ status: string }> {
   const response = await apiFetch(`${API_URL}/api/v1/health`)
   if (!response.ok) throw new Error(t('api.unreachable'))
@@ -959,85 +946,6 @@ export async function disconnectHealthConnect(): Promise<HealthConnectStatus> {
     )
   }
   return response.json() as Promise<HealthConnectStatus>
-}
-
-export async function generateTrainerInsight(
-  request: TrainerInsightRequest,
-): Promise<TrainerInsightResponse> {
-  const requestKey = JSON.stringify(request)
-  const existingRequest = insightRequests.get(requestKey)
-  if (existingRequest) return existingRequest
-
-  const insightRequest = apiFetch(`${API_URL}/api/v1/ai/trainer-insight`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: requestKey,
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  })
-    .then(async (response) => {
-      if (!response.ok) throw new Error(t('api.trainerTip'))
-      return response.json() as Promise<TrainerInsightResponse>
-    })
-    .finally(() => insightRequests.delete(requestKey))
-
-  insightRequests.set(requestKey, insightRequest)
-  return insightRequest
-}
-
-export type EntityType = 'food' | 'exercise' | 'routine' | 'meal'
-
-export interface MatchedEntity {
-  id: string
-  name: string
-  category: EntityType
-  score: number
-  matched_term: string
-  metadata: Record<string, unknown>
-}
-
-export interface ParseNaturalLanguageResponse {
-  original_text: string
-  detected_intent: string
-  foods: MatchedEntity[]
-  exercises: MatchedEntity[]
-  routines: MatchedEntity[]
-  meals: MatchedEntity[]
-}
-
-export interface ConversationalSetupRequest {
-  message: string
-  conversation_history?: Array<{ role: string; content: string }>
-}
-
-export interface ConversationalSetupResponse {
-  reply: string
-  detected_intent: string
-  matched_entities: ParseNaturalLanguageResponse
-}
-
-export async function parseNaturalLanguage(
-  text: string,
-  threshold = 0.65,
-): Promise<ParseNaturalLanguageResponse> {
-  const response = await apiFetch(`${API_URL}/api/v1/ai/parse-intent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, threshold }),
-  })
-  if (!response.ok) throw new Error(t('api.understand'))
-  return response.json() as Promise<ParseNaturalLanguageResponse>
-}
-
-export async function conversationalSetup(
-  request: ConversationalSetupRequest,
-): Promise<ConversationalSetupResponse> {
-  const response = await apiFetch(`${API_URL}/api/v1/ai/conversational-setup`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(request),
-  })
-  if (!response.ok) throw new Error(t('api.continueSetup'))
-  return response.json() as Promise<ConversationalSetupResponse>
 }
 
 export interface FetchExercisesParams {

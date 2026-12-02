@@ -6,7 +6,6 @@ from typing import Any
 from openai import OpenAI
 
 from app.core.config import get_settings
-from app.core.i18n import get_language, pick
 
 logger = logging.getLogger(__name__)
 
@@ -130,41 +129,6 @@ def get_ai_client() -> OpenAI:
         timeout=DEFAULT_AI_TIMEOUT_SECONDS,
         max_retries=0,
     )
-
-
-def generate_trainer_insight(
-    nutrition_summary: str,
-    training_summary: str,
-    user_goal: str,
-) -> str:
-    settings = get_settings()
-    lang_hint = " Reply in natural Spanish." if get_language() == "es" else ""
-    request: dict[str, Any] = {
-        "model": settings.ai_model,
-        "temperature": 0.4,
-        "messages": [
-            {
-                "role": "system",
-                "content": (
-                    "You are BOOOST's AI fitness and nutrition coach. "
-                    "Give concise, practical, supportive guidance. Do not diagnose medical conditions."
-                    f"{lang_hint}"
-                ),
-            },
-            {
-                "role": "user",
-                "content": (
-                    f"User goal: {user_goal}\n"
-                    f"Nutrition summary: {nutrition_summary}\n"
-                    f"Training summary: {training_summary}\n\n"
-                    "Provide one actionable insight for today."
-                ),
-            },
-        ],
-    }
-    apply_reasoning_params(request, settings.ai_model, max_tokens=180, reasoning_max_tokens=1500)
-    response = get_ai_client().chat.completions.create(**request)
-    return response.choices[0].message.content or pick("No insight was generated.", "No se pudo generar una recomendación.")
 
 
 def chat_reply(

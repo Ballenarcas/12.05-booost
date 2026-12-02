@@ -7,7 +7,8 @@ cannot mint or extend a session by editing local storage. A session in use is
 renewed by the server once past half its life, keeping the original sign-in time,
 so only an unused session expires. Sessions issued at or
 before ``users.password_changed_at`` (or an in-process revocation mark) are
-rejected; rotating ``AUTH_SECRET_KEY`` still revokes every session globally.
+rejected, and so is every session of a user with no ``users`` row (a deleted
+account); rotating ``AUTH_SECRET_KEY`` still revokes every session globally.
 """
 
 from __future__ import annotations
@@ -103,6 +104,10 @@ def _revoked_at_ms(user_id: str) -> int | None:
         )
         if rows:
             db_ms = _parse_timestamp_ms(rows[0].get("password_changed_at"))
+        elif get_settings().supabase_service_role_key:
+            # No row means the account was deleted, so its sessions stay revoked after a restart.
+            # Only with the service key: the anon fallback key may just not be allowed to see the row.
+            db_ms = int(time.time() * 1000)
     except Exception:
         logger.warning("Could not check session revocation timestamp", exc_info=True)
         return mem_ms
