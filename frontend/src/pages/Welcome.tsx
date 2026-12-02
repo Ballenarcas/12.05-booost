@@ -3,13 +3,14 @@ import IntakeCard from '../components/nutrition/IntakeCard'
 import WorkoutPhoto from '../components/workout/WorkoutPhoto'
 import LanguageSwitch from '../components/ui/LanguageSwitch'
 import { useT } from '../i18n'
+import logo from '../assets/booost-logo.svg'
 
 function Welcome() {
   const t = useT()
   return (
     <main className="welcome-screen hifi-theme">
       <header className="welcome-top">
-        <p className="welcome-mark">BOOOST</p>
+        <img className="welcome-mark" src={logo} alt="BOOOST" />
         <LanguageSwitch />
       </header>
 

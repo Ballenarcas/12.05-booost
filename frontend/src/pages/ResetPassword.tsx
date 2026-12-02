@@ -5,6 +5,7 @@ import { confirmPasswordReset } from '../services/api'
 import { describeError } from '../utils/errors.js'
 import LanguageSwitch from '../components/ui/LanguageSwitch'
 import { useT } from '../i18n'
+import logo from '../assets/booost-logo.svg'
 
 const MIN_PASSWORD_LENGTH = 12
 
@@ -63,7 +64,7 @@ function ResetPassword() {
     <main className="onboarding-container hifi-theme login-container">
       <div className="onboarding-content login-content">
         <div className="login-top">
-          <div className="login-mark">BOOOST</div>
+          <img className="login-mark" src={logo} alt="BOOOST" />
           <LanguageSwitch />
         </div>
         <header className="onboarding-header login-header">

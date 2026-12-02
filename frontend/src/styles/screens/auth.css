@@ -418,13 +418,9 @@
 }
 
 .login-mark {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--text);
-  font-size: 0.8rem;
-  font-weight: 700;
-  
+  display: block;
+  height: 18px;
+  width: auto;
 }
 
 .login-header {

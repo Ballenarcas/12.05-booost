@@ -7,6 +7,7 @@ import { describeError } from '../utils/errors.js'
 import type { UserProfile } from '../types'
 import LanguageSwitch from '../components/ui/LanguageSwitch'
 import { useT } from '../i18n'
+import logo from '../assets/booost-logo.svg'
 
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -63,7 +64,7 @@ function Login() {
     <main className="onboarding-container hifi-theme login-container">
       <div className="onboarding-content login-content">
         <div className="login-top">
-          <div className="login-mark">BOOOST</div>
+          <img className="login-mark" src={logo} alt="BOOOST" />
           <LanguageSwitch />
         </div>
         <header className="onboarding-header login-header">

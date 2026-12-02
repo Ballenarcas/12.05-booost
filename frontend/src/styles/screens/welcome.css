@@ -11,7 +11,7 @@
   font-family: var(--hifi-sans);
 }
 .welcome-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.welcome-mark { margin: 0; color: var(--hifi-ink); font-family: var(--hifi-mono); font-size: 14px; letter-spacing: 0.12em; }
+.welcome-mark { display: block; height: 18px; width: auto; }
 
 /* A glimpse of Home that fades out at the bottom, so it reads as a preview and not live data. */
 .welcome-preview {
