@@ -1,0 +1,77 @@
+name: Android APK
+
+# The APK loads PUBLIC_URL, so web changes reach it through the normal deploy.
+# Rebuild only when the native shell changes, or by hand from the Actions tab.
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - frontend/android/**
+      - frontend/capacitor.config.ts
+      - frontend/package.json
+      - .github/workflows/android.yml
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build web bundle
+        working-directory: frontend
+        run: npm run build
+
+      # Without a server URL the APK would call relative /api paths on the device and every request would fail.
+      - name: Sync the Android project
+        working-directory: frontend
+        env:
+          CAP_SERVER_URL: ${{ vars.PUBLIC_URL }}
+        run: |
+          if [ -z "$CAP_SERVER_URL" ]; then
+            echo "::error::The PUBLIC_URL repository variable is not set"
+            exit 1
+          fi
+          npx cap sync android
+
+      - name: Assemble debug APK
+        working-directory: frontend/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: booost-debug-apk
+          path: frontend/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

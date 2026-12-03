@@ -128,6 +128,10 @@ CI runs these on every push and pull request, plus container and nginx checks.
 
 `docker-compose.yml` runs nginx and the API from images that CI pushes to GHCR. Merging to `master` redeploys the home server automatically. See [deploy/HOMELAB.md](deploy/HOMELAB.md).
 
+### Android
+
+`frontend/android` is a Capacitor shell, locked to portrait, that loads the deployed site at the `PUBLIC_URL` repository variable, so web deploys reach the app without a new APK. The **Android APK** workflow builds a debug APK when the shell changes, or on demand from the Actions tab, and uploads it as the `booost-debug-apk` artifact. Each run signs with a new debug key, so uninstall the previous APK before installing a new one.
+
 ## Project layout
 
 ```text
