@@ -23,6 +23,8 @@ export default function SortableItem<T>({ value, as = 'div', className, data = {
       as={as}
       value={value}
       className={className}
+      // Animate position only: a size animation scales the card and stretches its text when it opens or closes.
+      layout="position"
       dragListener={false}
       dragControls={controls}
       whileDrag={{ scale: 1.02, zIndex: 5 }}
