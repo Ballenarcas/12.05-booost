@@ -1,4 +1,4 @@
-import { ChevronDown, Crown, Sparkles } from 'lucide-react'
+import { CalendarRange, ChevronDown, Crown } from 'lucide-react'
 import Collapse from '../components/ui/Collapse'
 import { useEffect, useMemo, useState } from 'react'
 import { usePageNavigate } from '../utils/usePageNavigate'
@@ -481,7 +481,7 @@ function Workouts() {
         <div className="workouts-ai-weekly-banner">
           <div className="workouts-ai-weekly-copy">
             <p className="workouts-ai-weekly-title">
-              <Sparkles size={15} aria-hidden="true" />
+              <CalendarRange size={16} aria-hidden="true" />
               <span>{t('workouts.aiWeeklyTitle')}</span>
               <span className="workouts-ai-weekly-badge">
                 <Crown size={11} aria-hidden="true" />

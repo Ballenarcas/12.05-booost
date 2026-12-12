@@ -1,33 +1,33 @@
 /* Pop-up totals use the redesign blue; green stays for finished states only. */
 .hifi-theme .calc-cals-badge { color: var(--primary); }
-.meal-day { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin: 0 0 0.85rem; color: var(--text-muted); font-size: 0.875rem; font-weight: 400; }
-.meal-day strong { color: var(--text); font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.meal-day { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin: 0 0 0.85rem; color: var(--text-muted); font-size: 13px; font-weight: 400; }
+.meal-day strong { color: var(--text); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .meal-list { display: grid; gap: 0.6rem; margin-top: 1rem; }
 .meal-card { padding: 0.85rem 0.5rem 0.85rem 1rem; }
 .meal-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
-.meal-card-heading h3 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-.meal-card-heading p { margin: 0.1rem 0 0; color: var(--text-muted); font-size: 0.8125rem; }
+.meal-card-heading h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.meal-card-heading p { margin: 0.1rem 0 0; color: var(--text-muted); font-size: 12px; }
 .meal-card-actions { display: flex; flex: none; margin-top: -0.5rem; }
-.meal-macros { display: flex; flex-wrap: wrap; gap: 0.15rem 0.85rem; margin: 0.35rem 0 0; padding: 0; color: var(--text-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; list-style: none; }
+.meal-macros { display: flex; flex-wrap: wrap; gap: 0.15rem 0.85rem; margin: 0.35rem 0 0; padding: 0; color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; list-style: none; }
 .meal-macros strong { color: var(--text); font-weight: 600; }
-.meal-note { margin: 0.5rem 0.5rem 0 0; color: var(--warning); font-size: 0.8rem; line-height: 1.4; }
+.meal-note { margin: 0.5rem 0.5rem 0 0; color: var(--warning); font-size: 12px; line-height: 1.4; }
 .meal-list-title { margin-top: 1.5rem; }
 
 /* Meals page from the wireframe: day arrows on top, big title, compact meal rows, Add food reveals the two ways to log. */
 .meals-screen { touch-action: pan-y; }
 .meal-day-nav { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; margin-bottom: 0.5rem; }
 .meal-day-nav .subpage-button:disabled { opacity: 0.3; cursor: default; }
-.meal-day-button { min-height: 2.75rem; padding: 0; border: 0; color: var(--text-muted); background: transparent; cursor: pointer; font: inherit; font-size: 0.875rem; letter-spacing: 0.04em; text-transform: uppercase; }
-.meals-title { margin: 0 0 0.75rem; font-size: 2rem; font-weight: 600; letter-spacing: -0.01em; }
-.meals-subtitle { margin: 0 0 0.6rem; font-size: 1.25rem; font-weight: 500; }
+.meal-day-button { min-height: 2.75rem; padding: 0; border: 0; color: var(--text-muted); background: transparent; cursor: pointer; font: inherit; font-size: 13px;}
+.meals-title { margin: 0 0 0.75rem; font-size: 32px; font-weight: 600; letter-spacing: -0.01em; }
+.meals-subtitle { margin: 0 0 0.6rem; font-size: 18px; font-weight: 500; }
 .meal-list-title { margin-top: 1.75rem; }
 .meal-list { display: grid; gap: 0.4rem; margin-top: 0; }
 .meal-row { display: flex; width: 100%; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.6rem 1rem; border: 0; border-radius: var(--radius-control); color: var(--text); background: var(--surface); cursor: pointer; font: inherit; text-align: left; }
 .meal-row:active { background: var(--surface-raised); }
 .meal-row-text { display: grid; min-width: 0; gap: 0.1rem; }
 .meal-row-text strong { font-size: 1.05rem; font-weight: 600; }
-.meal-row-text small { overflow: hidden; color: var(--text-muted); font-size: 0.8rem; letter-spacing: 0.03em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-.meal-row-kcal { flex: none; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.meal-row-text small { overflow: hidden; color: var(--text-muted); font-size: 0.8rem; letter-spacing: 0.03em; text-overflow: ellipsis;white-space: nowrap; }
+.meal-row-kcal { flex: none; font-size: 16px; font-variant-numeric: tabular-nums; }
 /* Sticks above the dock so Add food is always in reach. */
 .meal-add { position: sticky; z-index: 4; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.75rem); display: grid; justify-items: center; margin-top: 5.5rem; }
 /* Options float above the button (no layout jump) and rise from it: scale from 0.95 at the bottom, 40 ms stagger in, quicker out. */
@@ -112,8 +112,8 @@
 
 .log-meals-title {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 600;
   color: var(--text);
   
   text-align: center;
@@ -168,7 +168,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
   color: var(--text);
-  font-size: 0.92rem;
+  font-size: 14px;
   box-sizing: border-box;
   font-family: inherit;
   transition: border-color 180ms ease, box-shadow 180ms ease;
@@ -196,8 +196,8 @@
 }
 
 .summary-header {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   
   color: var(--text-muted);
 }
@@ -214,8 +214,8 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.3rem 0.7rem;
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
   transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
   border: 1px solid var(--control);
@@ -247,16 +247,16 @@
 }
 
 .main-calorie-metric {
-  font-size: 1.2rem;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 600;
   color: var(--text);
   
   white-space: nowrap;
 }
 
 .summary-remaining {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--text-muted);
@@ -265,18 +265,18 @@
 .summary-ai-note {
   margin: 0;
   color: var(--green);
-  font-size: 0.8rem;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.35;
 }
 
 @media (max-width: 340px) {
   .main-calorie-metric {
-    font-size: 1.08rem;
+    font-size: 16px;
   }
 
   .summary-remaining {
-    font-size: 0.8rem;
+    font-size: 12px;
   }
 }
 
@@ -284,8 +284,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--green);
   background: rgba(74, 222, 128, 0.12);
   border: 1px solid rgba(74, 222, 128, 0.25);
@@ -334,14 +334,14 @@
 }
 
 .macro-pill-label {
-  font-size: 0.8rem;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-muted);
 }
 
 .macro-pill-value {
-  font-size: 0.92rem;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
@@ -359,8 +359,8 @@
 
 .card-title {
   margin: 0;
-  font-size: 1.08rem;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
   color: var(--text);
 }
 
@@ -371,7 +371,7 @@
 }
 
 .form-label:where(:not(.onboarding-container *)) {
-  font-size: 0.82rem;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-muted);
   
@@ -385,7 +385,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
   color: var(--text);
-  font-size: 0.92rem;
+  font-size: 14px;
   box-sizing: border-box;
   font-family: inherit;
   transition: border-color 180ms ease, box-shadow 180ms ease;
@@ -411,7 +411,7 @@
 
 .card-subtitle {
   margin: 0.25rem 0 0;
-  font-size: 0.82rem;
+  font-size: 12px;
   color: var(--text-faint);
   line-height: 1.4;
 }
@@ -424,7 +424,7 @@
   border: 1px solid var(--line);
   background-color: var(--surface-raised);
   color: var(--text);
-  font-size: 0.92rem;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -489,7 +489,7 @@
   padding: 0.6rem 0.85rem;
   border-radius: var(--radius-control);
   cursor: pointer;
-  font-size: 0.88rem;
+  font-size: 13px;
   transition: background-color 140ms ease;
 }
 
@@ -523,7 +523,7 @@
   background: transparent;
   color: var(--text-muted);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -539,7 +539,7 @@
   border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--text-muted);
-  font-size: 0.82rem;
+  font-size: 12px;
 }
 
 .suggestion-name {
@@ -549,7 +549,7 @@
 
 .suggestion-cals {
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -565,7 +565,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
   color: var(--text-faint);
-  font-size: 0.8rem;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   text-align: center;
@@ -600,7 +600,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-chip);
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: 12px;
   font-weight: 600;
   padding: 0.2rem 0.45rem;
   cursor: pointer;
@@ -631,7 +631,7 @@
   align-items: center;
   gap: 0.35rem;
   color: var(--text-faint);
-  font-size: 0.82rem;
+  font-size: 12px;
   pointer-events: none;
 }
 
@@ -653,15 +653,15 @@
 }
 
 .calc-label {
-  font-size: 0.82rem;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-muted);
   
 }
 
 .calc-cals-badge {
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 600;
   color: var(--green);
 }
 
@@ -682,19 +682,19 @@
 }
 
 .calc-macro-item .macro-name {
-  font-size: 0.8rem;
+  font-size: 12px;
   color: var(--text-faint);
 }
 
 .calc-macro-item .macro-num {
-  font-size: 0.88rem;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--text);
 }
 
 .calc-disclaimer {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 12px;
   color: var(--text-faint);
   line-height: 1.35;
 }
@@ -710,7 +710,7 @@
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -734,7 +734,7 @@
 .plate-food-count,
 .plate-food-row small {
   color: var(--text-faint);
-  font-size: 0.8rem;
+  font-size: 12px;
 }
 
 .plate-food-list {
@@ -756,7 +756,7 @@
 
 .plate-food-row {
   color: var(--text);
-  font-size: 0.84rem;
+  font-size: 13px;
 }
 
 .plate-food-row span {
@@ -787,7 +787,7 @@
   align-items: center;
   gap: 0.3rem;
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: 12px;
 }
 
 .edit-ingredient-quantity input {
@@ -806,12 +806,12 @@
   padding-top: 0.6rem;
   border-top: 1px solid var(--line);
   color: var(--text-muted);
-  font-size: 0.82rem;
+  font-size: 12px;
 }
 
 .plate-total-row strong {
   color: var(--green);
-  font-size: 0.95rem;
+  font-size: 14px;
 }
 
 .btn-modal-submit {
@@ -821,8 +821,8 @@
   border: none;
   background-color: var(--green);
   color: var(--on-green);
-  font-size: 0.94rem;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -857,13 +857,13 @@
 
 .consumption-title {
   margin: 0;
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
   color: var(--text);
 }
 
 .see-all-link {
-  font-size: 0.82rem;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text);
   text-decoration: none;
@@ -930,8 +930,8 @@
 }
 
 .meal-name {
-  font-size: 0.92rem;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
@@ -939,7 +939,7 @@
 }
 
 .meal-details {
-  font-size: 0.8rem;
+  font-size: 12px;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -954,8 +954,8 @@
 }
 
 .item-calories {
-  font-size: 0.92rem;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   white-space: nowrap;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -994,7 +994,7 @@
   padding: 1.5rem 1rem;
   text-align: center;
   color: var(--text-faint);
-  font-size: 0.85rem;
+  font-size: 13px;
 }
 
 .tip-dialog { max-width: 24rem; }
@@ -1009,24 +1009,24 @@
   border-radius: var(--radius-control);
   color: var(--negative);
   background: rgba(248, 113, 113, 0.12);
-  font-size: 0.82rem;
+  font-size: 12px;
   line-height: 1.45;
 }
 
 .tip-goals { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-variant-numeric: tabular-nums; }
-.tip-goal-old { font-size: 1rem; font-weight: 700; color: var(--text-faint); text-decoration: line-through; }
-.tip-goal-arrow { color: var(--green); font-weight: 700; }
-.tip-goal-new { font-size: 1.2rem; font-weight: 700; color: var(--green); }
+.tip-goal-old { font-size: 16px; font-weight: 600; color: var(--text-faint); text-decoration: line-through; }
+.tip-goal-arrow { color: var(--green); font-weight: 600; }
+.tip-goal-new { font-size: 18px; font-weight: 600; color: var(--green); }
 
-.tip-message { margin: 0; font-size: 1.02rem; font-weight: 700; color: var(--text); line-height: 1.4; }
+.tip-message { margin: 0; font-size: 16px; font-weight: 600; color: var(--text); line-height: 1.4; }
 
-.tip-reasoning { margin: 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+.tip-reasoning { margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
 .tip-reasoning strong { color: var(--green); }
 
 .tip-actions { display: grid; gap: 0.5rem; }
 .tip-actions .tip-accept-btn { margin-top: 0; }
 
-.tip-decline-btn { padding: 0.6rem 1rem; font-size: 0.8rem; font-weight: 600; color: var(--text-faint); background: transparent; border: 1px solid var(--line); border-radius: var(--radius-control); cursor: pointer; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.tip-decline-btn { padding: 0.6rem 1rem; font-size: 12px; font-weight: 600; color: var(--text-faint); background: transparent; border: 1px solid var(--line); border-radius: var(--radius-control); cursor: pointer; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
 .tip-decline-btn:hover { color: var(--text); background: var(--surface-raised); }
 
 .quantity-warning-backdrop {
@@ -1067,15 +1067,15 @@
 .quantity-warning-dialog h3 {
   margin: 0 0 0.55rem;
   color: var(--text);
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
   line-height: 1.3;
 }
 
 .quantity-warning-dialog p {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.86rem;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -1093,8 +1093,8 @@
   border-radius: var(--radius-control);
   cursor: pointer;
   font: inherit;
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   transition: filter 160ms ease, background 160ms ease;
 }
 
@@ -1110,7 +1110,7 @@
   border: 0;
   color: #1b1200;
   background: #fbbf24;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .quantity-warning-accept:hover { filter: brightness(1.06); }
@@ -1119,30 +1119,18 @@
 
 .meals-screen { gap: 24px; }
 
-/* Sky blue wash from the top, fading into the pale ground. */
-.app-shell:has(.meals-screen) {
-  background:
-    radial-gradient(120% 40% at 100% 0%, rgba(141, 207, 232, 0.95) 0%, rgba(206, 226, 253, 0.6) 50%, transparent 80%),
-    linear-gradient(180deg, #e9f6fb 0%, #f6f6fe 45%, #f8f8ff 100%);
-}
-:root[data-theme="dark"] .app-shell:has(.meals-screen) {
-  background: radial-gradient(120% 40% at 100% 0%, rgba(0, 62, 140, 0.55) 0%, transparent 75%), #0f1115;
-}
 
 .meals-screen .meal-day-nav { margin: -8px 0 -8px; }
 .meals-screen .action-row { margin-top: -8px; }
-.meals-remaining { color: var(--hifi-muted); text-transform: uppercase; }
+.meals-remaining { color: var(--hifi-muted);}
 
 /* Today's meals: a soft blue panel holding white meal cards. */
 .meals-panel {
   display: grid;
   gap: 16px;
-  padding: 16px;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #e2f1ff 13%, #f9f9f9 100%);
+  padding: 0;
+  background: none;
 }
-:root[data-theme="dark"] .meals-panel { background: linear-gradient(180deg, #1a2a3d 13%, var(--surface) 100%); }
-.meals-panel .hifi-section-title { padding: 0 4px; }
 .meals-panel-list { display: grid; gap: 8px; }
 
 .meals-card {

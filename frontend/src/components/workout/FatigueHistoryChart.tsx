@@ -82,18 +82,19 @@ export default function FatigueHistoryChart({ points }: FatigueHistoryChartProps
             )
           })}
 
-          <line
-            className="fatigue-chart-threshold"
-            x1={PADDING.left}
-            x2={WIDTH - PADDING.right}
-            y1={thresholdY}
-            y2={thresholdY}
+          {/* The high-fatigue zone is a faint band, labelled in its own corner instead of on the line. */}
+          <rect
+            className="fatigue-chart-zone"
+            x={PADDING.left}
+            y={PADDING.top}
+            width={plotWidth}
+            height={thresholdY - PADDING.top}
           />
           <text
             className="fatigue-chart-threshold-label"
-            x={WIDTH - PADDING.right}
-            y={thresholdY - 6}
-            textAnchor="end"
+            x={PADDING.left + 8}
+            y={PADDING.top + 18}
+            textAnchor="start"
           >
             {t('stats.highFatigue')}
           </text>

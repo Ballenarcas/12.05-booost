@@ -1,7 +1,7 @@
 /* Form controls: settings rows, inputs, search fields, toggles and errors. */
 
 /* English / Español switch: two pills in a pressed track, the chosen one raised. */
-.language-switch { display: inline-flex; flex: none; gap: 2px; padding: 3px; border-radius: 31px; background: var(--hifi-track); box-shadow: inset 0 1px 2px var(--hifi-shadow); }
+.language-switch { display: inline-flex; flex: none; gap: 2px; padding: 4px; border-radius: 31px; background: var(--hifi-track); box-shadow: inset 0 1px 2px var(--hifi-shadow); }
 .language-switch button { min-height: 32px; padding: 4px 12px; border: 0; border-radius: 31px; color: var(--hifi-muted); background: transparent; cursor: pointer; font-family: var(--hifi-sans); font-size: 14px; transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out); }
 .language-switch button[aria-pressed="true"] { color: var(--hifi-ink); background: var(--hifi-button); box-shadow: 0 1px 3px var(--hifi-shadow); font-weight: 600; }
 .language-switch button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -14,18 +14,18 @@
 .search-field { display: flex; min-height: 2.75rem; align-items: center; gap: 0.45rem; padding: 0 0.65rem; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--text-muted); }
 .search-field input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--text); background: transparent; font: inherit; }
 .workout-name-field { display: grid; gap: 0.4rem; margin-top: 1rem; }
-.workout-name-field label { color: var(--text-muted); font-size: 0.8rem; font-weight: 700; }
-.workout-name-field input { width: 100%; min-height: 2.8rem; padding: 0 0.75rem; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--text); background: var(--well); font: inherit; font-size: 0.85rem; }
-.form-error { margin-top: 0.8rem; color: var(--negative); font-size: 0.8rem; }
+.workout-name-field label { color: var(--text-muted); font-size: 12px; font-weight: 600; }
+.workout-name-field input { width: 100%; min-height: 2.8rem; padding: 0 0.75rem; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--text); background: var(--well); font: inherit; font-size: 13px; }
+.form-error { margin-top: 0.8rem; color: var(--negative); font-size: 12px; }
 .settings-card { padding: 0 1rem; border-radius: var(--radius-card); background: var(--surface); }
 .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding-block: 0.5rem; border-bottom: 1px solid var(--line); }
 .settings-row:last-of-type { border-bottom: 0; }
-.settings-label { color: var(--text); font-size: 0.9375rem; font-weight: 500; }
-.settings-label small { display: block; color: var(--text-muted); font-size: 0.8rem; font-weight: 400; }
-.settings-input { flex: none; width: 9.5rem; min-height: 2.75rem; padding: 0 0.75rem; border: 0; border-radius: var(--radius-control); outline: none; color: var(--text); background: var(--background); font-family: inherit; font-size: 1rem; text-align: left; }
+.settings-label { color: var(--text); font-size: 14px; font-weight: 500; }
+.settings-label small { display: block; color: var(--text-muted); font-size: 12px; font-weight: 400; }
+.settings-input { flex: none; width: 9.5rem; min-height: 2.75rem; padding: 0 0.75rem; border: 0; border-radius: var(--radius-control); outline: none; color: var(--text); background: var(--background); font-family: inherit; font-size: 16px; text-align: left; }
 .settings-input:focus, .profile-field:focus-within { box-shadow: inset 0 0 0 1.5px var(--text); }
 select.settings-input { appearance: none; padding-right: 2rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6b6b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right 0.7rem center; background-repeat: no-repeat; background-size: 1rem; cursor: pointer; }
-.settings-notice { display: flex; align-items: flex-start; gap: 0.6rem; margin-top: 1rem; padding: 0.75rem 0.85rem; border-radius: var(--radius-control); font-size: 0.875rem; line-height: 1.45; }
+.settings-notice { display: flex; align-items: flex-start; gap: 0.6rem; margin-top: 1rem; padding: 0.75rem 0.85rem; border-radius: var(--radius-control); font-size: 13px; line-height: 1.45; }
 .settings-notice svg { flex: none; margin-top: 0.1rem; }
 .settings-notice.success { color: var(--green); background: var(--green-tint); }
 .settings-notice.error { color: var(--negative); background: var(--negative-tint); }

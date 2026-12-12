@@ -129,6 +129,24 @@ export interface WorkoutStatisticsMuscleGroup {
   volume_kg: number
 }
 
+export type MuscleRecencyRole = 'primary' | 'secondary'
+
+export interface WorkoutStatisticsMuscleRecency {
+  muscle: string
+  last_trained_at: string
+  last_trained_date: string
+  days_since_trained: number
+  hours_since_trained: number
+  role: MuscleRecencyRole
+  intensity: number
+  weighted_sets: number
+  primary_sets: number
+  secondary_sets: number
+  last_workout_name: string
+  last_primary_date: string | null
+  last_secondary_date: string | null
+}
+
 export interface WorkoutStatisticsFatiguePoint {
   date: string
   fatigue_level: number
@@ -162,6 +180,7 @@ export interface WorkoutStatistics {
   progression_granularity: 'day' | 'week'
   volume_progression: WorkoutStatisticsVolumePoint[]
   muscle_group_distribution: WorkoutStatisticsMuscleGroup[]
+  muscle_recency?: WorkoutStatisticsMuscleRecency[]
   classified_volume_kg: number
   unclassified_volume_kg: number
   calendar_days?: WorkoutCalendarDay[]

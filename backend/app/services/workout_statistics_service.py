@@ -13,6 +13,7 @@ from app.services.exercise_catalog import get_cached_exercise
 from app.schemas.workout_statistics import (
     FatigueHistoryPoint,
     MuscleGroupVolume,
+    MuscleRecencyEntry,
     VolumeProgressionPoint,
     WorkoutCalendarDay,
     WorkoutCalendarItem,
@@ -23,12 +24,80 @@ from app.schemas.workout_statistics import (
 logger = logging.getLogger(__name__)
 
 _RANGE_MONTHS = {"1M": 1, "3M": 3}
+_MUSCLE_RECENCY_DAYS = 30
 _WORKOUT_SELECT = (
     "id,name,start_time,end_time,"
     "workout_sets(set_number,reps,weight,is_done,exercise_id,"
     "exercises(muscles))"
 )
+_MUSCLE_RECENCY_SELECT = (
+    "id,name,start_time,end_time,"
+    "workout_sets(set_number,reps,weight,is_done,exercise_id,"
+    "exercises(muscle_group,muscles,muscles_secondary))"
+)
 _FATIGUE_SELECT = "id,name,start_time,fatigue_level"
+
+_MUSCLE_TO_BODY_SLUGS: dict[str, tuple[str, ...]] = {
+    "pectorals": ("chest",),
+    "chest": ("chest",),
+    "upper chest": ("chest",),
+    "rear deltoids": ("deltoids",),
+    "rear delts": ("deltoids",),
+    "rotator cuff": ("deltoids",),
+    "delts": ("deltoids",),
+    "deltoids": ("deltoids",),
+    "shoulders": ("deltoids",),
+    "biceps": ("biceps",),
+    "brachialis": ("biceps",),
+    "triceps": ("triceps",),
+    "forearms": ("forearm",),
+    "forearm": ("forearm",),
+    "grip muscles": ("forearm",),
+    "wrist extensors": ("forearm",),
+    "wrist flexors": ("forearm",),
+    "wrists": ("forearm",),
+    "hands": ("forearm",),
+    "arms": ("biceps", "triceps"),
+    "abs": ("abs",),
+    "abdominals": ("abs",),
+    "lower abs": ("abs",),
+    "core": ("abs",),
+    "serratus anterior": ("abs",),
+    "obliques": ("obliques",),
+    "traps": ("trapezius",),
+    "trapezius": ("trapezius",),
+    "levator scapulae": ("trapezius",),
+    "neck": ("neck",),
+    "sternocleidomastoid": ("neck",),
+    "lats": ("upper-back",),
+    "latissimus dorsi": ("upper-back",),
+    "upper back": ("upper-back",),
+    "rhomboids": ("upper-back",),
+    "back": ("upper-back",),
+    "spine": ("lower-back",),
+    "lower back": ("lower-back",),
+    "glutes": ("gluteal",),
+    "gluteal": ("gluteal",),
+    "abductors": ("gluteal",),
+    "abductor": ("gluteal",),
+    "quads": ("quadriceps",),
+    "quadriceps": ("quadriceps",),
+    "hip flexors": ("quadriceps",),
+    "hamstrings": ("hamstring",),
+    "hamstring": ("hamstring",),
+    "adductors": ("adductors",),
+    "adductor": ("adductors",),
+    "inner thighs": ("adductors",),
+    "groin": ("adductors",),
+    "shins": ("tibialis",),
+    "tibialis": ("tibialis",),
+    "calves": ("calves",),
+    "soleus": ("calves",),
+    "ankles": ("calves",),
+    "ankle stabilizers": ("calves",),
+    "legs": ("quadriceps", "hamstring"),
+}
+_IGNORED_MUSCLE_NAMES = frozenset({"cardio", "cardiovascular system", "feet", "general"})
 
 
 def _shift_months(value: datetime, months: int) -> datetime:
@@ -211,6 +280,237 @@ def _aggregate_fatigue_history(
     return history, rated_workouts
 
 
+def _map_muscle_to_body_slugs(raw: Any) -> tuple[str, ...]:
+    if not isinstance(raw, str):
+        return ()
+    key = " ".join(raw.strip().casefold().split())
+    if not key or key in _IGNORED_MUSCLE_NAMES or "cardio" in key:
+        return ()
+    return _MUSCLE_TO_BODY_SLUGS.get(key, ())
+
+
+def _string_list(value: Any) -> list[str]:
+    if isinstance(value, str):
+        return [value] if value.strip() else []
+    if isinstance(value, list):
+        return [item for item in value if isinstance(item, str) and item.strip()]
+    return []
+
+
+def _is_cardio_exercise(exercise_id: str, metadata: dict[str, Any] | None) -> bool:
+    muscle = _primary_muscle(metadata)
+    if muscle and "cardio" in muscle.casefold():
+        return True
+    group = metadata.get("muscle_group") if metadata else None
+    if isinstance(group, str) and "cardio" in group.casefold():
+        return True
+    cached = get_cached_exercise(exercise_id) if exercise_id else None
+    if cached is None:
+        return False
+    return (
+        "cardio" in (cached.category or "").casefold()
+        or "cardio" in (cached.muscle_group or "").casefold()
+        or any("cardio" in m.casefold() for m in (cached.muscles or []))
+    )
+
+
+def _resolve_body_slugs_for_set(
+    exercise_id: str,
+    exercise_meta: Any,
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """Return canonical (primary_slugs, secondary_slugs) without overlapping slugs."""
+    metadata = _first_nested(exercise_meta)
+    cached = get_cached_exercise(exercise_id) if exercise_id else None
+
+    raw_primary: list[str] = []
+    if metadata is not None:
+        raw_primary.extend(_string_list(metadata.get("muscles")))
+    if not raw_primary and cached is not None:
+        raw_primary.extend(cached.muscles or [])
+    if not raw_primary and metadata is not None:
+        raw_primary.extend(_string_list(metadata.get("muscle_group")))
+    if not raw_primary and cached is not None and cached.muscle_group:
+        raw_primary.append(cached.muscle_group)
+
+    primary_slugs: list[str] = []
+    for raw in raw_primary:
+        for slug in _map_muscle_to_body_slugs(raw):
+            if slug not in primary_slugs:
+                primary_slugs.append(slug)
+
+    raw_secondary: list[str] = []
+    if metadata is not None:
+        raw_secondary.extend(_string_list(metadata.get("muscles_secondary")))
+    if cached is not None:
+        for item in cached.muscles_secondary or []:
+            if item not in raw_secondary:
+                raw_secondary.append(item)
+
+    primary_set = set(primary_slugs)
+    secondary_slugs: list[str] = []
+    for raw in raw_secondary:
+        for slug in _map_muscle_to_body_slugs(raw):
+            if slug not in primary_set and slug not in secondary_slugs:
+                secondary_slugs.append(slug)
+
+    return tuple(primary_slugs), tuple(secondary_slugs)
+
+
+def _recency_base_intensity(days_ago: int) -> float:
+    if days_ago <= 0:
+        return 1.0
+    if days_ago == 1:
+        return 0.88
+    if days_ago == 2:
+        return 0.72
+    if days_ago == 3:
+        return 0.56
+    if days_ago <= 5:
+        return 0.38
+    if days_ago <= 7:
+        return 0.22
+    if days_ago <= 14:
+        return 0.12
+    return 0.0
+
+
+def _aggregate_muscle_recency(
+    rows: Iterable[dict[str, Any]] | None,
+    *,
+    now: datetime,
+    timezone_offset_minutes: int = 0,
+) -> list[MuscleRecencyEntry]:
+    """Compute per-muscle recency across completed workouts, weighting secondary muscles at 0.5x."""
+    today_local = _local_date(now, timezone_offset_minutes)
+    seen_workouts: set[str] = set()
+    stats: dict[str, dict[str, Any]] = {}
+
+    def _ensure_slot(slug: str) -> dict[str, Any]:
+        slot = stats.get(slug)
+        if slot is None:
+            slot = {
+                "primary_sets": 0,
+                "secondary_sets": 0,
+                "weighted_sets": 0.0,
+                "last_primary_at": None,
+                "last_primary_name": "",
+                "last_secondary_at": None,
+                "last_secondary_name": "",
+            }
+            stats[slug] = slot
+        return slot
+
+    for workout_index, row in enumerate(rows or []):
+        if not isinstance(row, dict) or not row.get("end_time"):
+            continue
+        workout_key = str(row.get("id") or f"muscle-row-{workout_index}")
+        if workout_key in seen_workouts:
+            continue
+
+        started_at = _parse_datetime(row.get("start_time"))
+        if started_at is None or started_at > now:
+            continue
+
+        seen_workouts.add(workout_key)
+        workout_name = str(row.get("name") or "").strip() or "Workout"
+        seen_sets: set[tuple[str, str]] = set()
+
+        for set_index, set_row in enumerate(row.get("workout_sets") or []):
+            if not isinstance(set_row, dict) or not _is_completed_set(set_row):
+                continue
+
+            exercise_id = str(set_row.get("exercise_id") or "")
+            set_number = set_row.get("set_number")
+            dedupe_key = (
+                exercise_id,
+                str(set_number) if set_number is not None else f"row-{set_index}",
+            )
+            if dedupe_key in seen_sets:
+                continue
+            seen_sets.add(dedupe_key)
+
+            metadata = _first_nested(set_row.get("exercises"))
+            if _is_cardio_exercise(exercise_id, metadata):
+                continue
+
+            reps = _to_number(set_row.get("reps"))
+            if reps is None or reps <= 0:
+                continue
+
+            primary_slugs, secondary_slugs = _resolve_body_slugs_for_set(exercise_id, metadata)
+            for slug in primary_slugs:
+                slot = _ensure_slot(slug)
+                slot["primary_sets"] += 1
+                slot["weighted_sets"] += 1.0
+                if slot["last_primary_at"] is None or started_at >= slot["last_primary_at"]:
+                    slot["last_primary_at"] = started_at
+                    slot["last_primary_name"] = workout_name
+
+            for slug in secondary_slugs:
+                slot = _ensure_slot(slug)
+                slot["secondary_sets"] += 1
+                slot["weighted_sets"] += 0.5
+                if slot["last_secondary_at"] is None or started_at >= slot["last_secondary_at"]:
+                    slot["last_secondary_at"] = started_at
+                    slot["last_secondary_name"] = workout_name
+
+    entries: list[MuscleRecencyEntry] = []
+    for slug, slot in stats.items():
+        primary_at: datetime | None = slot["last_primary_at"]
+        secondary_at: datetime | None = slot["last_secondary_at"]
+        if primary_at is None and secondary_at is None:
+            continue
+
+        primary_date = _local_date(primary_at, timezone_offset_minutes) if primary_at is not None else None
+        secondary_date = _local_date(secondary_at, timezone_offset_minutes) if secondary_at is not None else None
+
+        primary_score = (
+            _recency_base_intensity(max(0, (today_local - primary_date).days))
+            if primary_date is not None
+            else 0.0
+        )
+        secondary_score = (
+            0.5 * _recency_base_intensity(max(0, (today_local - secondary_date).days))
+            if secondary_date is not None
+            else 0.0
+        )
+        intensity = round(max(primary_score, secondary_score), 3)
+
+        if primary_at is not None and (secondary_at is None or primary_at >= secondary_at):
+            last_trained_at = primary_at
+            last_workout_name = slot["last_primary_name"]
+        else:
+            assert secondary_at is not None
+            last_trained_at = secondary_at
+            last_workout_name = slot["last_secondary_name"]
+
+        role = "primary" if primary_score >= secondary_score and primary_at is not None else "secondary"
+        last_trained_date = _local_date(last_trained_at, timezone_offset_minutes)
+        days_since_trained = max(0, (today_local - last_trained_date).days)
+        hours_since_trained = max(0, int((now - last_trained_at).total_seconds() // 3600))
+
+        entries.append(
+            MuscleRecencyEntry(
+                muscle=slug,
+                last_trained_at=last_trained_at,
+                last_trained_date=last_trained_date,
+                days_since_trained=days_since_trained,
+                hours_since_trained=hours_since_trained,
+                role=role,
+                intensity=intensity,
+                weighted_sets=round(slot["weighted_sets"], 1),
+                primary_sets=slot["primary_sets"],
+                secondary_sets=slot["secondary_sets"],
+                last_workout_name=last_workout_name,
+                last_primary_date=primary_date,
+                last_secondary_date=secondary_date,
+            )
+        )
+
+    entries.sort(key=lambda item: (-item.intensity, item.days_since_trained, item.muscle))
+    return entries
+
+
 def aggregate_workout_statistics(
     rows: Iterable[dict[str, Any]] | None,
     *,
@@ -219,6 +519,7 @@ def aggregate_workout_statistics(
     end: datetime,
     timezone_offset_minutes: int = 0,
     fatigue_rows: Iterable[dict[str, Any]] | None = None,
+    muscle_rows: Iterable[dict[str, Any]] | None = None,
 ) -> WorkoutStatisticsResponse:
     """Aggregate completed workout rows into the statistics dashboard data.
 
@@ -237,6 +538,7 @@ def aggregate_workout_statistics(
 
     workout_rows = list(rows or [])
     fatigue_source = workout_rows if fatigue_rows is None else list(fatigue_rows or [])
+    muscle_source = workout_rows if muscle_rows is None else list(muscle_rows or [])
 
     total_workouts = 0
     total_volume = 0.0
@@ -363,6 +665,11 @@ def aggregate_workout_statistics(
         fatigue_source,
         timezone_offset_minutes=timezone_offset_minutes,
     )
+    muscle_recency = _aggregate_muscle_recency(
+        muscle_source,
+        now=range_end,
+        timezone_offset_minutes=timezone_offset_minutes,
+    )
     fatigue_average = (
         round(sum(point.fatigue_level for point in fatigue_history) / len(fatigue_history), 1)
         if fatigue_history
@@ -381,6 +688,7 @@ def aggregate_workout_statistics(
         progression_granularity="week" if range_key == "3M" else "day",
         volume_progression=volume_progression,
         muscle_group_distribution=muscle_group_distribution,
+        muscle_recency=muscle_recency,
         classified_volume_kg=classified_volume,
         unclassified_volume_kg=round(max(0.0, total_volume - classified_volume), 2),
         calendar_days=calendar_days,
@@ -437,6 +745,23 @@ def get_workout_statistics(
         logger.exception("Failed to load workout fatigue history")
         fatigue_rows = []
 
+    recency_start = end - timedelta(days=_MUSCLE_RECENCY_DAYS)
+    try:
+        muscle_rows = (
+            supabase.table("workouts")
+            .select(_MUSCLE_RECENCY_SELECT)
+            .eq("user_id", str(user_id))
+            .not_.is_("end_time", "null")
+            .gte("start_time", recency_start.isoformat())
+            .lte("start_time", end.isoformat())
+            .order("start_time")
+            .execute()
+            .data or []
+        )
+    except Exception:
+        logger.warning("Failed to load muscle recency history; falling back to range rows", exc_info=True)
+        muscle_rows = None
+
     return aggregate_workout_statistics(
         rows,
         range_key=range_key,
@@ -444,4 +769,5 @@ def get_workout_statistics(
         end=end,
         timezone_offset_minutes=timezone_offset_minutes,
         fatigue_rows=fatigue_rows,
+        muscle_rows=muscle_rows,
     )

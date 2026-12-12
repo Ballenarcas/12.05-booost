@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Heart, Loader2, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import type { FavoriteMeal } from '../../services/api';
-import { locale, useT, valueLabel } from '../../i18n';
+import { useT, valueLabel } from '../../i18n';
 import { describeError } from '../../utils/errors.js';
 import { useDialogBehavior } from '../../utils/useDialogBehavior';
 
@@ -134,7 +134,7 @@ export default function FavoriteMealsModal({ favorites, isLoading, loadError, on
                   aria-checked={day === option}
                   onClick={() => setDay(option)}
                   style={{
-                    flex: 1, minHeight: '48px', borderRadius: '14px', cursor: 'pointer', fontSize: '14px', fontWeight: 700,
+                    flex: 1, minHeight: '48px', borderRadius: '14px', cursor: 'pointer', fontSize: '14px', fontWeight: 600,
                     border: `1px solid ${day === option ? 'transparent' : 'var(--line)'}`,
                     color: day === option ? 'var(--hifi-on-selected)' : 'var(--text)',
                     backgroundColor: day === option ? 'var(--hifi-selected)' : 'var(--surface)',
@@ -226,7 +226,7 @@ export default function FavoriteMealsModal({ favorites, isLoading, loadError, on
                 shown.map((favorite) => (
                   <div key={favorite.id} className="fav-row">
                     <div className="fav-row-title">
-                      <span className="fav-row-type">{valueLabel(t, 'mealType', favorite.meal_type).toLocaleUpperCase(locale())}</span>
+                      <span className="fav-row-type">{valueLabel(t, 'mealType', favorite.meal_type)}</span>
                       <span className="fav-row-name">{favorite.name}</span>
                     </div>
                     <div className="fav-row-macros">
@@ -240,7 +240,7 @@ export default function FavoriteMealsModal({ favorites, isLoading, loadError, on
                     </button>
                     <button
                       type="button"
-                      style={{ ...iconButton, minWidth: '44px', minHeight: '44px', alignItems: 'center', justifyContent: 'center', color: 'var(--negative)', fontWeight: 700, fontSize: '13px' }}
+                      style={{ ...iconButton, minWidth: '44px', minHeight: '44px', alignItems: 'center', justifyContent: 'center', color: 'var(--negative)', fontWeight: 600, fontSize: '13px' }}
                       onClick={() => remove(favorite)}
                       onBlur={() => { if (confirmingId === favorite.id) setConfirmingId(null); }}
                       disabled={!!busyId}

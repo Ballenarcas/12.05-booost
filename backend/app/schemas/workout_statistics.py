@@ -17,6 +17,22 @@ class MuscleGroupVolume(BaseModel):
     volume_kg: float = Field(ge=0)
 
 
+class MuscleRecencyEntry(BaseModel):
+    muscle: str
+    last_trained_at: datetime
+    last_trained_date: date
+    days_since_trained: int = Field(ge=0)
+    hours_since_trained: int = Field(ge=0)
+    role: Literal["primary", "secondary"]
+    intensity: float = Field(ge=0.0, le=1.0)
+    weighted_sets: float = Field(ge=0.0)
+    primary_sets: int = Field(default=0, ge=0)
+    secondary_sets: int = Field(default=0, ge=0)
+    last_workout_name: str = ""
+    last_primary_date: date | None = None
+    last_secondary_date: date | None = None
+
+
 class FatigueHistoryPoint(BaseModel):
     date: date
     fatigue_level: int = Field(ge=1, le=10)
@@ -50,6 +66,7 @@ class WorkoutStatisticsResponse(BaseModel):
     progression_granularity: ProgressionGranularity
     volume_progression: list[VolumeProgressionPoint]
     muscle_group_distribution: list[MuscleGroupVolume]
+    muscle_recency: list[MuscleRecencyEntry] = Field(default_factory=list)
     classified_volume_kg: float = Field(ge=0)
     unclassified_volume_kg: float = Field(ge=0)
     calendar_days: list[WorkoutCalendarDay] = Field(default_factory=list)

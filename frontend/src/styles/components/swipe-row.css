@@ -43,7 +43,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .swipe-row__action:disabled { cursor: wait; }
-.swipe-row__glyph { display: grid; justify-items: center; gap: 4px; font-size: 0.8rem; font-weight: 700; line-height: 1; transition: transform 160ms var(--sr-ease-out); }
+.swipe-row__glyph { display: grid; justify-items: center; gap: 4px; font-size: 12px; font-weight: 600; line-height: 1; transition: transform 160ms var(--sr-ease-out); }
 .swipe-row__action:active .swipe-row__glyph { transform: scale(0.97); }
 .swipe-row__surface {
   position: relative;
@@ -86,7 +86,7 @@
 .swipe-row__toggle:focus-visible {
   width: auto;
   height: 24px;
-  padding: 0 10px;
+  padding: 0 12px;
   border-radius: var(--radius-control);
   overflow: visible;
   clip-path: none;

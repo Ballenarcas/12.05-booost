@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, Search, Plus, Dumbbell, Pencil, Sparkles } from 'lucide-react';
+import { ArrowLeft, Search, Plus, Dumbbell, Pencil, Crown } from 'lucide-react';
 import { fetchExerciseMuscleGroups, fetchExercises, getCurrentUser, isPremiumActive, PREMIUM_UPDATED_EVENT } from '../../services/api';
 import MediaCredit from '../workout/MediaCredit';
 import { useNavigate } from 'react-router-dom';
@@ -210,7 +210,7 @@ export const SelectExerciseModal: React.FC<SelectExerciseModalProps> = ({
         <MediaCredit />
         {!isPremium && (
           <span className="exercise-picker-premium">
-            <Sparkles size={12} aria-hidden="true" /> {t('picker.premiumFeature')}
+            <Crown size={12} aria-hidden="true" /> {t('picker.premiumFeature')}
           </span>
         )}
         <button className="hifi-pill" type="button" onClick={handleCreateCustom}>

@@ -1,4 +1,4 @@
-import { AlertCircle, ArrowRight, Sparkles, TriangleAlert, X } from 'lucide-react'
+import { AlertCircle, ArrowRight, BatteryCharging, TriangleAlert, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import {
   OVERTRAINING_POPUP_SESSION_PREFIX,
@@ -196,7 +196,7 @@ export function OvertrainingPopup({ onStatusChange }: OvertrainingPopupProps) {
         aria-label={t('otBanner.aria', { title, pill: pillText })}
       >
         <span className="ot-banner-icon" aria-hidden="true">
-          <Sparkles size={18} />
+          <BatteryCharging size={18} />
         </span>
         <span className="ot-banner-copy">
           <span className="ot-banner-top">

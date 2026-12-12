@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { TrendingUp } from 'lucide-react'
 import { locale, t } from '../../i18n'
 import type { NutritionStatisticsRange } from '../../types/nutrition'
@@ -99,7 +99,6 @@ export default function StatsProgressionChart({
   emptyHint,
 }: StatsProgressionChartProps) {
   const [selected, setSelected] = useState<number | null>(null)
-  const fillId = useId().replace(/:/g, '')
 
   const last = points.length - 1
   const shown = Math.min(Math.max(0, selected ?? last), Math.max(0, last))
@@ -213,13 +212,6 @@ export default function StatsProgressionChart({
         onBlur={() => setSelected(null)}
       >
         <svg className="stats-line-chart" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
-          <defs>
-            <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
-              <stop className="stats-area-stop" offset="0" stopOpacity="0.62" />
-              <stop className="stats-area-stop" offset="1" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-
           {visibleTicks.map((tick) => {
             const y = yFor(tick)
             return (
@@ -237,7 +229,6 @@ export default function StatsProgressionChart({
               <path
                 className="stats-area-path"
                 d={`${path} L ${coordinates[last].x} ${baseline} L ${coordinates[0].x} ${baseline} Z`}
-                fill={`url(#${fillId})`}
               />
               <path className="stats-line-path" d={path} pathLength={1} />
             </>

@@ -98,9 +98,9 @@ export function toLocalDateKey(date: Date): string {
 /** Uppercase X-axis endpoint label for progression charts ("OCT 2026" for 1M/3M, "OCT 20" for 1W). */
 export function formatProgressionAxisLabel(dateStr: string, range: NutritionStatisticsRange): string {
   const parsed = parseDateKey(dateStr)
-  if (!parsed) return dateStr.toUpperCase()
+  if (!parsed) return dateStr
   const formatted = range === '1W'
     ? new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric' }).format(parsed)
     : new Intl.DateTimeFormat(locale(), { month: 'short', year: 'numeric' }).format(parsed)
-  return formatted.toUpperCase()
+  return formatted
 }

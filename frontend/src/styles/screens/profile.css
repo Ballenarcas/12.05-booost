@@ -1,15 +1,15 @@
 .settings-card.health-card { padding: 1.25rem 1rem; }
 .health-header { display: flex; align-items: center; gap: 0.7rem; }
 .health-header > svg { flex: none; color: var(--text-muted); }
-.health-header p { flex: 1; min-width: 0; margin: 0; color: var(--text-muted); font-size: 0.875rem; line-height: 1.45; }
-.health-status { flex: none; padding: 0.25rem 0.55rem; border-radius: var(--radius-pill); color: var(--text-muted); background: var(--surface-raised); font-size: 0.75rem; white-space: nowrap; }
+.health-header p { flex: 1; min-width: 0; margin: 0; color: var(--text-muted); font-size: 13px; line-height: 1.45; }
+.health-status { flex: none; padding: 0.25rem 0.55rem; border-radius: var(--radius-pill); color: var(--text-muted); background: var(--surface-raised); font-size: 11px; white-space: nowrap; }
 .health-status.is-connected { color: var(--text); }
 .health-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 1rem; }
 .health-stat { display: grid; grid-template-columns: auto 1fr; column-gap: 0.55rem; align-items: center; padding: 0.8rem; border-radius: var(--radius-control); background: var(--surface-raised); }
 .health-stat svg { grid-row: 1 / span 2; color: var(--text-muted); }
-.health-stat strong { font-size: 1.2rem; font-weight: 500; line-height: 1.1; }
-.health-stat span { color: var(--text-muted); font-size: 0.75rem; }
-.health-meta { display: flex; align-items: center; gap: 0.5rem; margin: 0.85rem 0 0; color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; }
+.health-stat strong { font-size: 18px; font-weight: 500; line-height: 1.1; }
+.health-stat span { color: var(--text-muted); font-size: 11px; }
+.health-meta { display: flex; align-items: center; gap: 0.5rem; margin: 0.85rem 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
 .health-actions { display: flex; gap: 0.6rem; margin-top: 1rem; }
 .health-actions .secondary-action { flex: 1; }
 .health-disconnect { color: var(--negative); }
@@ -17,62 +17,41 @@
 .health-permission-list { display: grid; gap: 0.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .health-permission-list li { display: flex; align-items: center; gap: 0.65rem; padding: 0.7rem 0.8rem; border-radius: var(--radius-control); background: var(--surface); }
 .health-permission-list svg { flex: none; color: var(--text-muted); }
-.health-permission-list strong { display: block; font-size: 0.875rem; }
-.health-permission-list span { display: block; color: var(--text-muted); font-size: 0.75rem; }
-.health-privacy { display: flex; align-items: flex-start; gap: 0.45rem; margin: 1rem 0 0; color: var(--text-muted); font-size: 0.8rem; line-height: 1.45; }
+.health-permission-list strong { display: block; font-size: 13px; }
+.health-permission-list span { display: block; color: var(--text-muted); font-size: 11px; }
+.health-privacy { display: flex; align-items: flex-start; gap: 0.45rem; margin: 1rem 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.45; }
 .health-privacy svg { flex: none; margin-top: 0.1rem; }
-.subscription-value { color: var(--text); font-size: 0.9375rem; font-weight: 500; }
+.subscription-value { color: var(--text); font-size: 14px; font-weight: 500; }
 .subscription-value.is-active { color: var(--green); }
 .subscription-value.is-cancelled { color: var(--negative); }
-.subscription-note { margin: 0; padding: 0.5rem 0 1.25rem; color: var(--text-muted); font-size: 0.875rem; line-height: 1.5; }
+.subscription-note { margin: 0; padding: 0.5rem 0 1.25rem; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
 
 .profile-identity { display: flex; align-items: center; gap: 0.85rem; }
-.profile-identity h1 { margin: 0; font-size: 1.5rem; font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; }
-.profile-identity p { margin: 0.15rem 0 0; color: var(--text-muted); font-size: 0.875rem; }
-.profile-avatar { display: grid; flex: none; width: 3.5rem; height: 3.5rem; place-items: center; border-radius: 50%; color: var(--text); background: var(--surface-raised); font-size: 1.125rem; font-weight: 600; }
-.profile-field { display: flex; flex: none; width: 9.5rem; min-height: 2.75rem; align-items: center; gap: 0.35rem; padding: 0 0.75rem; border-radius: var(--radius-control); color: var(--text-muted); background: var(--background); font-size: 1rem; }
+.profile-identity h1 { margin: 0; font-size: 24px; font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; }
+.profile-identity p { margin: 0.15rem 0 0; color: var(--text-muted); font-size: 13px; }
+.profile-avatar { display: grid; flex: none; width: 3.5rem; height: 3.5rem; place-items: center; border-radius: 50%; color: var(--text); background: var(--surface-raised); font-size: 16px; font-weight: 600; }
+.profile-field { display: flex; flex: none; width: 9.5rem; min-height: 2.75rem; align-items: center; gap: 0.35rem; padding: 0 0.75rem; border-radius: var(--radius-control); color: var(--text-muted); background: var(--background); font-size: 16px; }
 .profile-field .settings-input { width: 100%; min-width: 0; min-height: 2.75rem; flex: 1; padding: 0; background: transparent; box-shadow: none; -moz-appearance: textfield; }
 .profile-field .settings-input::-webkit-inner-spin-button, .profile-field .settings-input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
-.profile-email { min-width: 0; color: var(--text-muted); font-size: 0.875rem; overflow-wrap: anywhere; text-align: right; }
+.profile-email { min-width: 0; color: var(--text-muted); font-size: 13px; overflow-wrap: anywhere; text-align: right; }
 .profile-save { animation: content-in var(--motion) var(--ease-out); }
-.profile-row-button { display: flex; width: 100%; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 0; border: 0; color: var(--text-muted); background: transparent; cursor: pointer; font-size: 0.9375rem; font-weight: 500; text-align: left; }
+.profile-row-button { display: flex; width: 100%; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 0; border: 0; color: var(--text-muted); background: transparent; cursor: pointer; font-size: 14px; font-weight: 500; text-align: left; }
 .profile-row-button.is-danger { justify-content: flex-start; gap: 0.5rem; color: var(--negative); }
 a.profile-row-button { text-decoration: none; }
-.profile-save { display: flex; width: fit-content; min-height: 2.75rem; margin-left: auto; padding: 0 1.5rem; font-size: 0.875rem; }
+.profile-save { display: flex; width: fit-content; min-height: 2.75rem; margin-left: auto; padding: 0 1.5rem; font-size: 13px; }
 /* Profile, Friends ("8/PERFIL", "9/PERFIL"), and Body Measurements preview screens. */
 
 .profile-screen {
   gap: 24px;
 }
 
-/* Cobalt top-right radial wash fading into clean light surface, matching Figma "8/PERFIL". */
-.app-shell:has(.profile-screen) {
-  background:
-    radial-gradient(125% 42% at 100% 0%, rgba(0, 82, 177, 0.88) 0%, rgba(123, 164, 216, 0.42) 45%, #f5f6ff 72%, #ffffff 100%);
-}
-:root[data-theme="dark"] .app-shell:has(.profile-screen) {
-  background:
-    radial-gradient(125% 42% at 100% 0%, rgba(0, 62, 140, 0.72) 0%, rgba(20, 60, 100, 0.25) 50%, #0f1115 80%);
-}
 
-.app-shell:has(.friends-screen),
-.app-shell:has(.measurements-screen) {
-  background:
-    radial-gradient(110% 30% at 100% 0%, rgba(141, 207, 232, 0.28) 0%, transparent 72%),
-    #f9f9f9;
-}
-:root[data-theme="dark"] .app-shell:has(.friends-screen),
-:root[data-theme="dark"] .app-shell:has(.measurements-screen) {
-  background:
-    radial-gradient(110% 30% at 100% 0%, rgba(21, 99, 166, 0.28) 0%, transparent 72%),
-    #0f1115;
-}
 
 /* Centered hero avatar & identity (Figma "8/PERFIL") */
 .profile-hero {
   display: grid;
   justify-items: center;
-  gap: 14px;
+  gap: 16px;
   padding-top: 12px;
   text-align: center;
 }
@@ -84,22 +63,21 @@ a.profile-row-button { text-decoration: none; }
   border: 2px solid rgba(255, 255, 255, 0.85);
   border-radius: 50%;
   color: #fff;
-  background: linear-gradient(145deg, #2d6eb5 0%, #72b6d9 100%);
-  box-shadow: 0 10px 26px rgba(0, 82, 177, 0.22);
+  background: var(--brand-strong);
+  box-shadow: 0 10px 26px rgb(17 17 26 / 0.22);
   font-family: var(--hifi-sans);
-  font-size: 34px;
+  font-size: 36px;
   font-weight: 500;
   letter-spacing: 0.03em;
 }
 :root[data-theme="dark"] .profile-hero-avatar {
   border-color: rgba(255, 255, 255, 0.18);
-  background: linear-gradient(145deg, #1b4f8c 0%, #2f6f8f 100%);
 }
 .profile-hero-name {
   margin: 0;
   color: var(--hifi-ink);
   font-family: var(--hifi-sans);
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 400;
   line-height: 1.05;
   overflow-wrap: anywhere;
@@ -115,7 +93,7 @@ a.profile-row-button { text-decoration: none; }
   min-height: 36px;
   align-items: center;
   justify-content: center;
-  padding: 4px 14px;
+  padding: 4px 16px;
   border: 0;
   border-radius: 50px;
   color: var(--hifi-ink);
@@ -124,7 +102,6 @@ a.profile-row-button { text-decoration: none; }
   cursor: pointer;
   font-family: var(--hifi-mono);
   font-size: 13px;
-  text-transform: uppercase;
   white-space: nowrap;
   transition: transform var(--motion-fast) var(--ease-out);
 }
@@ -152,7 +129,7 @@ a.profile-row-button { text-decoration: none; }
 .profile-hero-card {
   display: grid;
   gap: 20px;
-  padding: 18px 18px 20px;
+  padding: 20px 20px 20px;
   border: 1px solid var(--lg-medium-border);
   border-radius: 20px;
   background: var(--lg-medium-bg);
@@ -173,13 +150,12 @@ a.profile-row-button { text-decoration: none; }
   color: var(--hifi-faint);
   font-size: 14px;
   font-weight: 300;
-  text-transform: uppercase;
 }
 .profile-weight-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 20px;
   padding: 4px 0;
 }
 .profile-step-btn {
@@ -214,7 +190,7 @@ a.profile-row-button { text-decoration: none; }
   align-items: baseline;
   justify-content: center;
   margin: 0;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border: 0;
   border-radius: 12px;
   color: var(--hifi-ink);
@@ -255,7 +231,7 @@ a.profile-row-button { text-decoration: none; }
   border-radius: 10px 10px 4px 4px;
   color: var(--hifi-ink);
   background: rgba(15, 62, 133, 0.08);
-  box-shadow: inset 0 0 0 1px rgba(21, 99, 166, 0.22);
+  box-shadow: inset 0 0 0 1px rgb(17 17 26 / 0.22);
   font-family: var(--hifi-mono);
   font-size: clamp(38px, 11vw, 52px);
   font-variant-numeric: tabular-nums;
@@ -276,22 +252,22 @@ a.profile-row-button { text-decoration: none; }
   margin: 0;
 }
 .profile-weight-int {
-  font-size: 62px;
+  font-size: 64px;
   font-weight: 400;
 }
 .profile-weight-dec {
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 400;
 }
 .profile-weight-unit {
   margin-left: 4px;
   color: var(--hifi-faint);
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 400;
 }
 .profile-goal-box {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 .profile-goal-trigger {
   display: flex;
@@ -313,9 +289,8 @@ a.profile-row-button { text-decoration: none; }
 }
 .profile-goal-eyebrow {
   color: var(--hifi-ink);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 300;
-  text-transform: uppercase;
 }
 .profile-goal-value {
   color: var(--hifi-ink);
@@ -345,7 +320,7 @@ a.profile-row-button { text-decoration: none; }
 }
 .profile-goal-chip {
   min-height: 36px;
-  padding: 6px 12px;
+  padding: 8px 12px;
   border: 0;
   border-radius: 31px;
   color: var(--hifi-ink);
@@ -354,7 +329,6 @@ a.profile-row-button { text-decoration: none; }
   cursor: pointer;
   font-family: var(--hifi-mono);
   font-size: 12px;
-  text-transform: uppercase;
 }
 .profile-goal-chip[aria-pressed="true"] {
   color: var(--hifi-on-selected);
@@ -370,13 +344,13 @@ a.profile-row-button { text-decoration: none; }
   justify-content: space-between;
   gap: 12px;
   padding-top: 8px;
-  border-top: 1px solid rgba(0, 82, 177, 0.12);
+  border-top: 1px solid color-mix(in srgb, var(--brand-ink) 12%, transparent);
 }
 
 /* Progress 2x2 grid (Figma 650:1308) */
 .profile-progress-section {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 .profile-section-head {
   display: flex;
@@ -389,12 +363,11 @@ a.profile-row-button { text-decoration: none; }
   color: var(--hifi-faint);
   font-size: 13px;
   font-weight: 400;
-  text-transform: uppercase;
 }
 .profile-progress-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 .profile-stat-tile {
   display: grid;
@@ -425,22 +398,20 @@ a.profile-row-button { text-decoration: none; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
 }
 .profile-stat-label {
   color: var(--hifi-ink);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 300;
-  text-transform: uppercase;
 }
 .profile-soon-tag {
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 31px;
   color: var(--hifi-muted);
   background: var(--hifi-well);
   font-family: var(--hifi-mono);
   font-size: 11px;
-  text-transform: uppercase;
 }
 .profile-stat-val {
   display: flex;
@@ -463,7 +434,7 @@ a.profile-row-button { text-decoration: none; }
 /* Body measurements & Friends preview cards on Profile */
 .profile-preview-card {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   padding: 16px;
   border-radius: 14px;
   background: var(--lg-medium-bg);
@@ -477,7 +448,7 @@ a.profile-row-button { text-decoration: none; }
 .profile-preview-copy {
   margin: 0;
   color: var(--hifi-ink);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 400;
   line-height: 1.25;
 }
@@ -503,7 +474,7 @@ a.profile-row-button { text-decoration: none; }
 }
 .profile-settings-stack .section {
   margin-top: 0;
-  padding: 18px 16px;
+  padding: 20px 16px;
   border: 1px solid var(--lg-medium-border);
   border-radius: 20px;
   background: var(--lg-medium-bg);
@@ -519,15 +490,13 @@ a.profile-row-button { text-decoration: none; }
   box-shadow: none;
 }
 .profile-settings-stack .section-title {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   padding: 0;
   color: var(--hifi-muted);
   font-family: var(--hifi-sans);
   font-size: 13px;
   font-weight: 400;
-  letter-spacing: 0.06em;
   line-height: 1.2;
-  text-transform: uppercase;
 }
 .profile-settings-stack .settings-row {
   min-height: 52px;
@@ -547,7 +516,7 @@ a.profile-row-button { text-decoration: none; }
 .profile-settings-stack .settings-label {
   min-width: 0;
   color: var(--hifi-ink);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 400;
   line-height: 1.3;
 }
@@ -592,7 +561,7 @@ a.profile-row-button { text-decoration: none; }
   background-color: transparent;
   box-shadow: none;
   font-family: var(--hifi-mono);
-  font-size: 15px;
+  font-size: 16px;
 }
 .profile-settings-stack :is(.settings-input:focus, .profile-field:focus-within) {
   box-shadow: inset 0 0 0 1.5px var(--primary);
@@ -623,10 +592,10 @@ a.profile-row-button { text-decoration: none; }
 /* Row buttons (Go Premium, Cancel Premium, FAQ, Log out) */
 .profile-settings-stack .profile-row-button {
   min-height: 50px;
-  padding: 10px 0;
+  padding: 12px 0;
   color: var(--hifi-ink);
   font-family: var(--hifi-sans);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 400;
   transition: opacity var(--motion-fast) var(--ease-out);
 }
@@ -671,7 +640,7 @@ a.profile-row-button { text-decoration: none; }
   color: var(--negative);
 }
 .profile-settings-stack .subscription-note {
-  padding: 10px 0 2px;
+  padding: 12px 0 2px;
   color: var(--hifi-muted);
   font-size: 13px;
 }
@@ -684,7 +653,7 @@ a.profile-row-button { text-decoration: none; }
 /* Health Connect inside Settings — glass metric wells, mono status pill, pressed pill buttons. */
 .profile-settings-stack .health-header {
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
 }
 .profile-settings-stack .health-header > svg {
   margin-top: 2px;
@@ -696,7 +665,7 @@ a.profile-row-button { text-decoration: none; }
   line-height: 1.4;
 }
 .profile-settings-stack .health-status {
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: 31px;
   color: var(--hifi-muted);
   background: rgba(255, 255, 255, 0.68);
@@ -704,7 +673,6 @@ a.profile-row-button { text-decoration: none; }
   font-family: var(--hifi-mono);
   font-size: 11px;
   line-height: 1.3;
-  text-transform: uppercase;
 }
 :root[data-theme="dark"] .profile-settings-stack .health-status {
   background: rgba(15, 17, 21, 0.48);
@@ -717,8 +685,8 @@ a.profile-row-button { text-decoration: none; }
   box-shadow: none;
 }
 .profile-settings-stack .health-stats {
-  gap: 10px;
-  margin-top: 14px;
+  gap: 12px;
+  margin-top: 16px;
 }
 .profile-settings-stack .health-stat {
   padding: 12px;
@@ -745,7 +713,6 @@ a.profile-row-button { text-decoration: none; }
   color: var(--hifi-muted);
   font-size: 11px;
   letter-spacing: 0.02em;
-  text-transform: uppercase;
 }
 .profile-settings-stack .health-meta {
   margin-top: 12px;
@@ -755,15 +722,15 @@ a.profile-row-button { text-decoration: none; }
 }
 .profile-settings-stack .health-actions {
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 14px;
+  gap: 12px;
+  margin-top: 16px;
 }
 .profile-settings-stack .health-actions .secondary-action {
   min-width: 120px;
   font-size: 13px;
 }
 .profile-settings-stack .secondary-action.health-connect-btn {
-  margin-top: 14px;
+  margin-top: 16px;
   color: var(--hifi-on-selected);
   background: var(--hifi-selected);
   box-shadow: inset 0 0 4px rgba(11, 58, 92, 0.25);
@@ -783,7 +750,7 @@ a.profile-row-button { text-decoration: none; }
   margin-top: 12px;
 }
 .profile-settings-stack .section > :is(.form-error, .cm-error, .hifi-muted) {
-  margin-top: 10px;
+  margin-top: 12px;
 }
 .profile-settings-stack .primary-button.profile-save {
   min-height: 44px;
@@ -818,7 +785,7 @@ a.profile-row-button { text-decoration: none; }
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 12px 16px;
   border-radius: 12px;
   color: var(--hifi-muted);
   background: var(--hifi-card);
@@ -834,7 +801,6 @@ a.profile-row-button { text-decoration: none; }
   font-family: var(--hifi-mono);
   font-size: 12px;
   font-weight: 400;
-  text-transform: uppercase;
 }
 
 /* ---- Body Measurements preview subpage ---- */
@@ -843,15 +809,15 @@ a.profile-row-button { text-decoration: none; }
   grid-template-columns: 92px minmax(0, 1fr) 92px;
 }
 .measurements-screen .friends-header h1 {
-  font-size: 22px;
+  font-size: 24px;
 }
 .measurements-log-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 32px;
-  padding: 4px 14px 4px 10px;
+  padding: 4px 16px 4px 12px;
 }
 .measurements-log-button svg {
   flex: none;
@@ -877,7 +843,6 @@ a.profile-row-button { text-decoration: none; }
   cursor: pointer;
   font-family: var(--hifi-mono);
   font-size: 11px;
-  text-transform: uppercase;
 }
 .measurements-unit-toggle button[aria-pressed="true"] {
   color: var(--hifi-on-selected);
@@ -899,7 +864,7 @@ a.profile-row-button { text-decoration: none; }
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   font-family: var(--hifi-mono);
   font-size: 13px;
 }
@@ -921,12 +886,12 @@ a.profile-row-button { text-decoration: none; }
 }
 .measurements-tape-name {
   color: var(--hifi-ink);
-  font-size: 15px;
+  font-size: 16px;
 }
 .measurements-tape-right {
   display: inline-flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 12px;
   font-family: var(--hifi-mono);
 }
 .measurements-tape-val {
@@ -943,7 +908,7 @@ a.profile-row-button { text-decoration: none; }
 .measurements-stat {
   display: grid;
   align-content: start;
-  gap: 6px;
+  gap: 8px;
 }
 .measurements-note {
   padding: 0 4px;
@@ -972,7 +937,7 @@ a.profile-row-button { text-decoration: none; }
 .measurements-confirm-delete {
   min-height: 2.75rem;
   padding: 0 0.9rem;
-  font-size: 0.8rem;
+  font-size: 12px;
 }
 .measurements-form form {
   display: grid;
@@ -992,7 +957,6 @@ a.profile-row-button { text-decoration: none; }
   color: var(--hifi-muted);
   font-family: var(--hifi-mono);
   font-size: 12px;
-  text-transform: uppercase;
 }
 .measurements-field {
   display: flex;
@@ -1001,12 +965,12 @@ a.profile-row-button { text-decoration: none; }
   justify-content: space-between;
   gap: 12px;
   color: var(--hifi-ink);
-  font-size: 15px;
+  font-size: 16px;
 }
 .measurements-input {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 .measurements-input small {
   width: 1.6rem;
@@ -1023,7 +987,7 @@ a.profile-row-button { text-decoration: none; }
   color: var(--text);
   background: var(--well);
   font: inherit;
-  font-size: 1rem;
+  font-size: 16px;
   text-align: right;
 }
 .measurements-date input {
@@ -1039,11 +1003,11 @@ a.profile-row-button { text-decoration: none; }
     gap: 12px;
   }
   .profile-weight-int {
-    font-size: 50px;
+    font-size: 52px;
   }
   .profile-screen .profile-weight-editor input.profile-weight-input {
     width: 108px;
-    font-size: 38px;
+    font-size: 36px;
   }
   .profile-weight-editor .profile-weight-unit {
     font-size: 24px;

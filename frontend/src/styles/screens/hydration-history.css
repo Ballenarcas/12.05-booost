@@ -12,7 +12,7 @@
 
 .hydration-history-header h1 {
   margin: 0;
-  font-size: 1.65rem;
+  font-size: 24px;
   line-height: 1.15;
 }
 
@@ -61,15 +61,13 @@
 }
 
 .hydration-week-caption strong {
-  font-size: 0.92rem;
+  font-size: 14px;
 }
 
 .hydration-week-caption span {
   color: var(--text-muted);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .hydration-history-metrics {
@@ -100,23 +98,21 @@
 .hydration-metric-label {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .hydration-metric-value {
   margin: 0;
-  font-size: 1.15rem;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 600;
   line-height: 1.2;
 }
 
 .hydration-metric-note {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.62rem;
+  font-size: 11px;
   line-height: 1.3;
 }
 
@@ -144,9 +140,9 @@
 }
 
 .hydration-chart-total {
-  color: #6fb7e8;
+  color: var(--brand-ink);
   font-size: 1rem;
-  font-weight: 800;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -174,12 +170,12 @@
 
 .hydration-legend-swatch.is-goal {
   height: 0;
-  border-top: 2px dashed #4aa3df;
+  border-top: 2px dashed var(--brand);
   border-radius: 0;
 }
 
 .hydration-legend-swatch.is-met {
-  background: linear-gradient(180deg, #5fe08a, #2c9b56);
+  background: var(--green);
 }
 
 .hydration-chart-wrap {
@@ -203,7 +199,7 @@
 }
 
 .hydration-chart-goal-line {
-  stroke: #4aa3df;
+  stroke: var(--brand);
   stroke-width: 1.5;
   stroke-dasharray: 5 5;
   opacity: 0.8;
@@ -215,7 +211,7 @@
 }
 
 .hydration-chart-bar {
-  fill: #3d92c4;
+  fill: var(--brand);
 }
 
 .hydration-chart-bar.is-met {
@@ -230,7 +226,7 @@
 .hydration-chart-value {
   fill: var(--text-muted);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   paint-order: stroke;
   stroke: var(--surface);
   stroke-width: 3px;
@@ -240,7 +236,7 @@
 .hydration-chart-weekday {
   fill: var(--text-faint);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hydration-chart-weekday.is-today {
@@ -253,7 +249,7 @@
 }
 
 .hydration-chart-date.is-today {
-  fill: #6fb7e8;
+  fill: var(--brand-ink);
 }
 
 .hydration-day-list {
@@ -282,12 +278,12 @@
 }
 
 .hydration-day-name strong {
-  font-size: 0.78rem;
+  font-size: 12px;
 }
 
 .hydration-day-name > span:not(.hydration-today-tag) {
   color: var(--text-muted);
-  font-size: 0.66rem;
+  font-size: 11px;
 }
 
 .hydration-today-tag {
@@ -295,10 +291,8 @@
   border-radius: 0.3rem;
   color: #071c0e;
   background: var(--green);
-  font-size: 0.54rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .hydration-day-track {
@@ -312,7 +306,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #3d92c4;
+  background: var(--brand);
 }
 
 .hydration-day-row.is-met .hydration-day-fill {
@@ -327,7 +321,7 @@
 }
 
 .hydration-day-amount strong {
-  font-size: 0.74rem;
+  font-size: 11px;
 }
 
 .hydration-day-goal {
@@ -337,7 +331,7 @@
 
 .hydration-day-amount span {
   color: var(--text-muted);
-  font-size: 0.62rem;
+  font-size: 11px;
 }
 
 .hydration-day-row.is-met .hydration-day-amount span {
@@ -354,18 +348,18 @@
 
 .hydration-history-empty svg {
   flex: 0 0 auto;
-  color: #6fb7e8;
+  color: var(--brand-ink);
 }
 
 .hydration-history-empty h3 {
   margin: 0 0 0.25rem;
   color: var(--text);
-  font-size: 0.92rem;
+  font-size: 14px;
 }
 
 .hydration-history-empty p {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: 11px;
   line-height: 1.4;
 }
 

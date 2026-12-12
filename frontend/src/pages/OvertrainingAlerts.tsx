@@ -19,7 +19,7 @@ function MuscleBodyMap({ muscles }: { muscles: Array<{ muscle_group: string; sta
     const matches = muscles.filter((item) => targets.some((t) => item.muscle_group.toLowerCase().includes(t)))
     if (matches.some((item) => item.status === 'high')) return '#c62f45'
     if (matches.some((item) => item.status === 'watch')) return '#e0a83a'
-    if (matches.length > 0) return '#6fb2ec'
+    if (matches.length > 0) return 'var(--brand-ink)'
     return 'var(--hifi-track)'
   }
 

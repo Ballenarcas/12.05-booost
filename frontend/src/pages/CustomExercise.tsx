@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ChevronLeft, Save, Trash2, Loader2, AlertCircle, Sparkles } from 'lucide-react'
+import { ChevronLeft, Save, Trash2, Loader2, AlertCircle, Crown } from 'lucide-react'
 import { 
   getCurrentUser, 
   isPremiumActive,
@@ -80,7 +80,7 @@ export default function CustomExercise() {
 
         <div className="card" style={{ margin: '24px 16px', padding: '24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
           <div className="hifi-icon-badge">
-            <Sparkles size={24} />
+            <Crown size={24} />
           </div>
           <h2 style={{ margin: 0, fontSize: '20px' }}>{t('aw.upgrade')}</h2>
           <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '14px', lineHeight: 1.5 }}>

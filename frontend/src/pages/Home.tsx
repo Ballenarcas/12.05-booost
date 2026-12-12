@@ -106,21 +106,16 @@ function Home() {
     { label: t('macro.carbs'), current: nutrition?.current_carbs ?? 0, target: nutrition?.target_carbs ?? 0 },
     { label: t('macro.fat'), current: nutrition?.current_fat ?? 0, target: nutrition?.target_fat ?? 0 },
   ]
-  const firstName = (summary?.user_name || user?.name || '').split(' ')[0]
-  // Formatted here, not taken from the server, so it follows the app language.
-  const today = new Date().toLocaleDateString(locale(), { weekday: 'long', month: 'short', day: 'numeric' })
-  const hour = new Date().getHours()
-  const greeting = hour < 12 ? t('home.goodMorning') : hour < 19 ? t('home.goodAfternoon') : t('home.goodEvening')
+  // Formatted here, not taken from the server, so it follows the app language. The day is the title.
+  const todayLabel = new Date().toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric' })
+  const today = todayLabel.charAt(0).toLocaleUpperCase(locale()) + todayLabel.slice(1)
   // The dashboard's routine estimate only describes the plan when both name the same workout.
   const duration = summary?.workout && summary.workout.title === plan?.title ? summary.workout.estimated_duration_minutes : null
 
   return (
     <div className="screen hifi-screen home-screen">
       <header className="home-header">
-        <div>
-          <p className="home-date">{today}</p>
-          <h1 className="home-greeting">{greeting}{firstName ? `, ${firstName}` : ''}</h1>
-        </div>
+        <h1 className="home-greeting">{today}</h1>
         <PremiumUpsellButton />
       </header>
 

@@ -321,7 +321,7 @@ function Profile() {
   // The day of the weigh-in behind the saved weight; no date when the weight came from elsewhere.
   const weighIn = bodyEntries?.find((entry) => entry.weight_kg !== null)
   const heroDate = weighIn && weighIn.weight_kg === Number(saved.weight)
-    ? new Date(`${weighIn.measured_on}T00:00`).toLocaleDateString(locale(), { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
+    ? new Date(`${weighIn.measured_on}T00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })
     : ''
   const weightParts = splitWeight(weight)
   const timeSplit = formatProgressHours(workoutStats?.total_duration_seconds ?? 0)

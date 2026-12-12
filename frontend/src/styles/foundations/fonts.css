@@ -1,3 +1,5 @@
 /* Web fonts: Inter for the base UI, Roboto and Space Mono for the redesign. */
-@import '@fontsource-variable/inter';;
-@import '@fontsource-variable/roboto';;
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/roboto';
+@import '@fontsource/space-mono/400.css';
+@import '@fontsource/space-mono/700.css';

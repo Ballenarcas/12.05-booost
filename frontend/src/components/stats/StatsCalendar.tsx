@@ -25,7 +25,7 @@ interface StatsCalendarProps {
 
 // Monday first; names come from the app language (1 Jan 2024 was a Monday).
 const weekdays = () => Array.from({ length: 7 }, (_, index) =>
-  new Date(2024, 0, 1 + index).toLocaleDateString(locale(), { weekday: 'short' }).replace('.', '').toLocaleUpperCase(locale()))
+  new Date(2024, 0, 1 + index).toLocaleDateString(locale(), { weekday: 'short' }).replace('.', ''))
 
 function monthStart(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), 1)
@@ -87,9 +87,8 @@ export default function StatsCalendar({
   const weeks = monthWeeks(viewYear, viewMonth)
   const headerMonth = new Date(viewYear, viewMonth, 1)
   const showYear = viewYear !== today.getFullYear()
-  const monthLabel = headerMonth
-    .toLocaleDateString(locale(), showYear ? { month: 'long', year: 'numeric' } : { month: 'long' })
-    .toLocaleUpperCase(locale())
+  const monthText = headerMonth.toLocaleDateString(locale(), showYear ? { month: 'long', year: 'numeric' } : { month: 'long' })
+  const monthLabel = monthText.charAt(0).toLocaleUpperCase(locale()) + monthText.slice(1)
 
   const selectedDayData = selectedKey ? daysByKey.get(selectedKey) : undefined
   const selectedDateObj = selectedKey ? parseDateKey(selectedKey) : null

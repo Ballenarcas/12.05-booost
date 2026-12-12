@@ -8,7 +8,6 @@ import {
   ChatLimitError,
   getChatConversation,
   getChatQuota,
-  getCurrentUser,
   listChatConversations,
   sendChatMessage,
 } from '../services/api'
@@ -58,7 +57,6 @@ export default function AiCoach() {
   const view = useRef(0)
   const endRef = useRef<HTMLDivElement>(null)
   const limitReached = quota !== null && quota.used >= quota.limit
-  const name = getCurrentUser()?.name?.split(' ')[0] ?? ''
   const appMode = useAppMode()
   const workoutsEnabled = hasWorkouts(appMode)
   const nutritionEnabled = hasNutrition(appMode)
@@ -209,8 +207,6 @@ export default function AiCoach() {
 
       {empty ? (
         <div className="coach-empty">
-          <div className="coach-orb" aria-hidden="true" />
-          <p className="coach-hello">{t('coach.hello', { name })}</p>
           <h2>{t('coach.heading')}</h2>
           <div className="coach-suggestions">
             {visibleSuggestions.map((key) => (

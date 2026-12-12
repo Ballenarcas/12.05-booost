@@ -98,7 +98,7 @@
   box-shadow: var(--lg-button-shadow);
 }
 /* The text back link becomes a pill with room around its label. */
-:root .ot-back { padding: 0 14px 0 8px; }
+:root .ot-back { padding: 0 16px 0 8px; }
 
 /* Scroll Edge Effect - Hard (Figma 2:55): crisp frosted header/footer edge. */
 .lg-scroll-edge-hard {

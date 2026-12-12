@@ -6,49 +6,49 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--hifi-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .ai-weekly-gate {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   padding: 20px;
 }
 
 .ai-weekly-gate-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   width: fit-content;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: 999px;
   background: var(--surface-raised);
   color: var(--primary);
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .ai-weekly-form {
   display: grid;
-  gap: 18px;
+  gap: 20px;
 }
 
 .ai-weekly-group {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .ai-weekly-label {
-  font-size: 0.88rem;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--hifi-ink);
 }
 
@@ -60,14 +60,14 @@
 
 .ai-weekly-chip {
   min-height: 38px;
-  padding: 6px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--hifi-well);
   color: var(--hifi-ink);
   cursor: pointer;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 12px;
   font-weight: 600;
   transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
@@ -86,13 +86,13 @@
 .ai-weekly-textarea {
   width: 100%;
   min-height: 76px;
-  padding: 10px 12px;
+  padding: 12px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--hifi-well);
   color: var(--hifi-ink);
   font: inherit;
-  font-size: 0.88rem;
+  font-size: 13px;
   resize: vertical;
 }
 
@@ -110,20 +110,20 @@
 }
 
 .ai-weekly-split-tag {
-  padding: 3px 10px;
+  padding: 4px 12px;
   border-radius: 999px;
   background: var(--hifi-well);
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .ai-weekly-change-note {
   margin: 4px 0 0;
-  padding: 10px 12px;
+  padding: 12px 12px;
   border-radius: 10px;
   border: 1px solid var(--primary);
   background: var(--surface-raised);
-  font-size: 0.84rem;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -134,25 +134,25 @@
 
 .ai-weekly-day-card {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .ai-weekly-day-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 
 .ai-weekly-day-header h3 {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .ai-weekly-day-meta {
   font-family: var(--hifi-mono);
-  font-size: 0.78rem;
+  font-size: 12px;
   color: var(--hifi-muted);
   white-space: nowrap;
 }
@@ -172,7 +172,7 @@
   gap: 12px;
   padding-top: 8px;
   border-top: 1px solid var(--line);
-  font-size: 0.86rem;
+  font-size: 13px;
 }
 
 .ai-weekly-ex-name {
@@ -181,14 +181,14 @@
 }
 
 .ai-weekly-ex-sub {
-  font-size: 0.74rem;
+  font-size: 11px;
   color: var(--hifi-muted);
 }
 
 .ai-weekly-ex-rx {
   font-family: var(--hifi-mono);
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -200,24 +200,24 @@
 .ai-weekly-quick-prompts {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .ai-weekly-quick-chip {
-  padding: 5px 10px;
+  padding: 4px 12px;
   border: 1px dashed var(--line);
   border-radius: 999px;
   background: transparent;
   color: var(--hifi-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.76rem;
+  font-size: 11px;
 }
 
 .ai-weekly-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
   justify-content: space-between;
 }
@@ -234,37 +234,34 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px;
-  margin-bottom: 10px;
+  padding: 16px 16px;
+  margin-bottom: 12px;
   border-radius: 12px;
   border: 1px solid var(--line);
-  background: linear-gradient(135deg, rgba(20, 61, 229, 0.08), transparent 70%), var(--hifi-card);
+  background: var(--hifi-card);
 }
 
 .workouts-ai-weekly-copy {
   display: grid;
-  gap: 3px;
+  gap: 4px;
 }
 
 .workouts-ai-weekly-title {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
-  font-size: 0.94rem;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .workouts-ai-weekly-badge {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--surface-raised);
-  color: var(--primary);
-  font-size: 0.7rem;
-  font-weight: 800;
+  gap: 4px;
+  color: var(--hifi-muted);
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .ai-weekly-label-row {
@@ -285,8 +282,8 @@
   color: var(--hifi-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.76rem;
-  font-weight: 800;
+  font-size: 11px;
+  font-weight: 600;
   line-height: 1;
   display: inline-flex;
   align-items: center;
@@ -301,12 +298,12 @@
 
 .ai-weekly-guide {
   display: grid;
-  gap: 6px;
-  padding: 10px 12px;
+  gap: 8px;
+  padding: 12px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--hifi-well);
-  font-size: 0.76rem;
+  font-size: 11px;
   line-height: 1.4;
   color: var(--hifi-muted);
 }
@@ -323,12 +320,12 @@
 }
 
 .ai-weekly-guide-name {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--hifi-ink);
 }
 
 .ai-weekly-meta-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }

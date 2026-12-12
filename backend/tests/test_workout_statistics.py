@@ -505,3 +505,160 @@ def test_statistics_route_accepts_supported_ranges_and_rejects_unknown_ranges(mo
     assert response.status_code == 200
     assert captured["range_key"] == "3M"
     assert invalid.status_code == 422
+
+
+def test_muscle_recency_primary_today_and_secondary_half_weight():
+    rows = [
+        workout(
+            "w-today",
+            start=NOW - timedelta(hours=2),
+            end=NOW - timedelta(hours=1),
+            sets=[
+                workout_set(
+                    "bench",
+                    set_number=1,
+                    reps=10,
+                    weight=80,
+                    muscles=["Pectorals"],
+                    secondary=["Triceps", "Deltoids"],
+                ),
+                workout_set(
+                    "bench",
+                    set_number=2,
+                    reps=10,
+                    weight=80,
+                    muscles=["Pectorals"],
+                    secondary=["Triceps", "Deltoids"],
+                ),
+            ],
+        )
+    ]
+
+    result = aggregate(rows, now=NOW)
+    by_slug = {item.muscle: item for item in result.muscle_recency}
+
+    assert by_slug["chest"].intensity == 1.0
+    assert by_slug["chest"].role == "primary"
+    assert by_slug["chest"].primary_sets == 2
+    assert by_slug["chest"].secondary_sets == 0
+    assert by_slug["chest"].weighted_sets == 2.0
+
+    assert by_slug["triceps"].intensity == 0.5
+    assert by_slug["triceps"].role == "secondary"
+    assert by_slug["triceps"].primary_sets == 0
+    assert by_slug["triceps"].secondary_sets == 2
+    assert by_slug["triceps"].weighted_sets == 1.0
+
+    assert by_slug["deltoids"].intensity == 0.5
+    assert by_slug["deltoids"].role == "secondary"
+
+
+def test_muscle_recency_combines_primary_and_secondary_without_double_counting():
+    rows = [
+        workout(
+            "w-2d",
+            start=NOW - timedelta(days=2),
+            end=NOW - timedelta(days=2) + timedelta(hours=1),
+            sets=[
+                workout_set(
+                    "ohp",
+                    set_number=1,
+                    reps=8,
+                    weight=50,
+                    muscles=["Deltoids"],
+                    secondary=["Deltoids", "Triceps"],
+                ),
+            ],
+        ),
+        workout(
+            "w-today",
+            start=NOW - timedelta(hours=3),
+            end=NOW - timedelta(hours=2),
+            sets=[
+                workout_set(
+                    "incline",
+                    set_number=1,
+                    reps=10,
+                    weight=60,
+                    muscles=["Pectorals"],
+                    secondary=["Deltoids"],
+                ),
+            ],
+        ),
+    ]
+
+    result = aggregate(rows, now=NOW)
+    by_slug = {item.muscle: item for item in result.muscle_recency}
+
+    delts = by_slug["deltoids"]
+    # 2 days ago primary = 0.72, today secondary = 0.5 -> max is 0.72
+    assert delts.intensity == 0.72
+    assert delts.role == "primary"
+    assert delts.primary_sets == 1
+    assert delts.secondary_sets == 1
+    assert delts.weighted_sets == 1.5
+    assert delts.last_primary_date == (NOW - timedelta(days=2)).date()
+    assert delts.last_secondary_date == NOW.date()
+
+
+def test_muscle_recency_includes_bodyweight_excludes_cardio_and_uses_catalog_secondary():
+    # Barbell Bench Press in exercises_catalog.json -> id "0025" (or UUID), let's look up a real catalog exercise
+    from app.services.exercise_catalog import load_cached_exercises
+
+    catalog_bench = next(
+        ex for ex in load_cached_exercises() if ex.muscles and ex.muscles_secondary
+    )
+    rows = [
+        workout(
+            "w-mixed",
+            start=NOW - timedelta(hours=4),
+            end=NOW - timedelta(hours=3),
+            sets=[
+                workout_set(
+                    "pushup",
+                    set_number=1,
+                    reps=15,
+                    weight=0,
+                    muscles=["Pectorals"],
+                    secondary=[],
+                ),
+                {
+                    "exercise_id": "run",
+                    "set_number": 1,
+                    "reps": 1,
+                    "weight": 0,
+                    "is_done": True,
+                    "exercises": {"name": "Run", "muscle_group": "Cardio", "muscles": ["Cardiovascular System"]},
+                },
+                {
+                    "exercise_id": catalog_bench.id,
+                    "set_number": 1,
+                    "reps": 8,
+                    "weight": 70,
+                    "is_done": True,
+                    "exercises": {"muscles": catalog_bench.muscles},
+                },
+            ],
+        )
+    ]
+
+    result = aggregate(rows, now=NOW)
+    by_slug = {item.muscle: item for item in result.muscle_recency}
+
+    assert "chest" in by_slug
+    assert by_slug["chest"].primary_sets >= 1
+    # Cardio should not appear anywhere
+    assert not any("cardio" in slug for slug in by_slug)
+    # Catalog secondary muscles must be resolved even when DB row omitted muscles_secondary
+    expected_secondary_slugs = {
+        slug
+        for m in catalog_bench.muscles_secondary
+        for slug in statistics_service._map_muscle_to_body_slugs(m)
+    } - {
+        slug
+        for m in catalog_bench.muscles
+        for slug in statistics_service._map_muscle_to_body_slugs(m)
+    }
+    for slug in expected_secondary_slugs:
+        assert slug in by_slug
+        assert by_slug[slug].secondary_sets >= 1

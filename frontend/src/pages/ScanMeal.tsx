@@ -10,7 +10,7 @@ import {
   Minus,
   Plus,
   RotateCcw,
-  Sparkles,
+  Info,
   Trash2,
   Wand,
 } from 'lucide-react'
@@ -395,7 +395,7 @@ export default function ScanMeal() {
             />
           </section>
 
-          {notes && <p className="scan-notes"><Sparkles size={15} aria-hidden="true" /> {notes}</p>}
+          {notes && <p className="scan-notes"><Info size={16} aria-hidden="true" /> {notes}</p>}
 
           <section className="scan-detected" aria-labelledby="scan-detected-title">
             <div className="scan-section-heading">

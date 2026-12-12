@@ -2,6 +2,7 @@ import { Dumbbell, HeartPulse, Utensils } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import AdvancedWorkoutStats from '../components/stats/AdvancedWorkoutStats'
+import MuscleRecencyBodyMap from '../components/stats/MuscleRecencyBodyMap'
 import StatsBreakdown, { type BreakdownItem } from '../components/stats/StatsBreakdown'
 import StatsCalendar, { type CalendarDayData } from '../components/stats/StatsCalendar'
 import StatsProgressionChart, { type ProgressionDatum } from '../components/stats/StatsProgressionChart'
@@ -35,7 +36,7 @@ import {
   formatWorkoutCount,
 } from '../utils/workoutStatistics'
 import { locale, t as tr, useT, valueLabel } from '../i18n'
-import { hasNutrition, hasWorkouts } from '../utils/appMode'
+import { hasNutrition, hasWorkouts, USER_UPDATED_EVENT } from '../utils/appMode'
 import { useAppMode } from '../utils/useAppMode'
 
 type StatsTab = 'workouts' | 'meals'
@@ -97,6 +98,7 @@ function buildFallbackRangeBounds(range: WorkoutStatisticsRange): { start: strin
 function WorkoutStatisticsPage() {
   const t = useT()
   const userId = getCurrentUser()?.id
+  const [userGender, setUserGender] = useState<string | undefined>(() => getCurrentUser()?.gender)
   const appMode = useAppMode()
   const workoutsEnabled = hasWorkouts(appMode)
   const nutritionEnabled = hasNutrition(appMode)
@@ -134,6 +136,12 @@ function WorkoutStatisticsPage() {
   const mealReqId = useRef(0)
   const workoutTabRef = useRef<HTMLButtonElement | null>(null)
   const mealsTabRef = useRef<HTMLButtonElement | null>(null)
+
+  useEffect(() => {
+    const syncGender = () => setUserGender(getCurrentUser()?.gender)
+    window.addEventListener(USER_UPDATED_EVENT, syncGender)
+    return () => window.removeEventListener(USER_UPDATED_EVENT, syncGender)
+  }, [])
 
   useEffect(() => {
     if (!userId || !workoutsEnabled) return
@@ -250,17 +258,17 @@ function WorkoutStatisticsPage() {
     date: day.date,
     summaryLabel: `${t(day.workout_count === 1 ? 'stats.workoutOne' : 'stats.workoutMany', { count: day.workout_count })}, ${formatCompactDuration(day.total_duration_seconds)}`,
     pills: day.items.map((item) => ({
-      label: valueLabel(t, 'muscle', item.label).toLocaleUpperCase(locale()),
+      label: valueLabel(t, 'muscle', item.label),
       value: pillDurationLabel(item.duration_seconds, item.volume_kg),
     })),
   }))
   const classifiedKg = workoutData?.classified_volume_kg ?? 0
   const muscleItems: BreakdownItem[] = (workoutData?.muscle_group_distribution ?? []).map((item) => ({
     id: item.muscle_group,
-    label: valueLabel(t, 'muscle', item.muscle_group).toLocaleUpperCase(locale()),
+    label: valueLabel(t, 'muscle', item.muscle_group),
     valueText: item.volume_kg >= 1000
-      ? `${formatCompactKgParts(item.volume_kg).value}kg`
-      : `${formatVolumeKg(item.volume_kg)}kg`,
+      ? `${formatCompactKgParts(item.volume_kg).value} kg`
+      : `${formatVolumeKg(item.volume_kg)} kg`,
     exactText: `${formatVolumeKg(item.volume_kg)} kg`,
     share: classifiedKg > 0 ? (item.volume_kg / classifiedKg) * 100 : 0,
   }))
@@ -280,7 +288,7 @@ function WorkoutStatisticsPage() {
     date: day.date,
     summaryLabel: `${t(day.meal_count === 1 ? 'stats.mealOne' : 'stats.mealMany', { count: day.meal_count })}, ${day.total_calories.toLocaleString(locale())} kcal`,
     pills: day.items.map((item) => ({
-      label: valueLabel(t, 'mealType', item.meal_type).toLocaleUpperCase(locale()),
+      label: valueLabel(t, 'mealType', item.meal_type),
       value: `${item.calories}kcal`,
     })),
   }))
@@ -289,7 +297,7 @@ function WorkoutStatisticsPage() {
     const gramsSplit = formatCompactGrams(item.grams)
     return {
       id: item.macro,
-      label: (valueLabel(t, 'macro', item.macro) === item.macro ? item.label : valueLabel(t, 'macro', item.macro)).toLocaleUpperCase(locale()),
+      label: (valueLabel(t, 'macro', item.macro) === item.macro ? item.label : valueLabel(t, 'macro', item.macro)),
       valueText: `${gramsSplit.value}${gramsSplit.unit}`,
       exactText: gramsSplit.exact,
       share: totalMacrosG > 0 ? (item.grams / totalMacrosG) * 100 : 0,
@@ -431,7 +439,7 @@ function WorkoutStatisticsPage() {
                   <strong className="stats-hero-metric-value" title={workoutVolumeSplit.exact}>
                     <span aria-hidden="true">
                       {workoutVolumeSplit.value}
-                      <small>{workoutVolumeSplit.unit}</small>
+                      <small className="is-spaced">{workoutVolumeSplit.unit}</small>
                     </span>
                     <span className="visually-hidden">{workoutVolumeSplit.exact}</span>
                   </strong>
@@ -499,6 +507,18 @@ function WorkoutStatisticsPage() {
                     ? t('stats.classifiedNote', { classified: formatVolumeKg(workoutData.classified_volume_kg), total: formatVolumeKg(workoutData.total_volume_kg), excluded: formatVolumeKg(workoutData.unclassified_volume_kg) })
                     : undefined
                 }
+              />
+            </section>
+
+            <h2 className="stats-section-heading" id="muscle-recency-map-title">
+              {t('stats.muscleMap1')}
+              <br />
+              {t('stats.muscleMap2')}
+            </h2>
+            <section aria-labelledby="muscle-recency-map-title">
+              <MuscleRecencyBodyMap
+                muscles={workoutData.muscle_recency ?? []}
+                gender={userGender}
               />
             </section>
 

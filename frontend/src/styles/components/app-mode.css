@@ -12,7 +12,7 @@
   padding: 0;
   margin-bottom: 0.3rem;
   font-family: var(--hifi-sans, inherit);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--hifi-ink, var(--text));
 }
@@ -26,7 +26,7 @@
 
 .app-mode-options {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .app-mode-option {
@@ -116,6 +116,6 @@
 
 .app-mode-status {
   margin: 0.6rem 0 0;
-  font-size: 0.82rem;
+  font-size: 12px;
   color: var(--hifi-muted, var(--text-muted));
 }

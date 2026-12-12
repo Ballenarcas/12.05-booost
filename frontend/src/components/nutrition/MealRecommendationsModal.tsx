@@ -7,7 +7,7 @@ import {
   PremiumRequiredError,
   refreshMealRecommendations,
 } from '../../services/api';
-import { locale, useT, valueLabel } from '../../i18n';
+import { useT, valueLabel } from '../../i18n';
 import type { MealRecommendation, MealRecommendations } from '../../services/api';
 import { describeError } from '../../utils/errors.js';
 import { useDialogBehavior } from '../../utils/useDialogBehavior';
@@ -149,10 +149,10 @@ export default function MealRecommendationsModal({ onClose, onAdded, onPremiumRe
                     <div key={item.id} style={cardStyle}>
                       <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text)', overflowWrap: 'anywhere' }}>
-                            {valueLabel(t, 'mealType', item.meal_type).toLocaleUpperCase(locale())}: {item.name.toLocaleUpperCase(locale())}
+                          <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text)', overflowWrap: 'anywhere' }}>
+                            {valueLabel(t, 'mealType', item.meal_type)}: {item.name}
                           </div>
-                          <div style={{ marginTop: '4px', color: 'var(--text-muted)', fontSize: '12.5px', display: 'flex', flexWrap: 'wrap', columnGap: '8px' }}>
+                          <div style={{ marginTop: '4px', color: 'var(--text-muted)', fontSize: '12px', display: 'flex', flexWrap: 'wrap', columnGap: '8px' }}>
                             {[`${item.calories} kcal`, t('fav.macroP', { g: item.proteins_g }), t('fav.macroC', { g: item.carbs_g }), t('fav.macroF', { g: item.fats_g })].map((part) => (
                               <span key={part} style={{ whiteSpace: 'nowrap' }}>{part}</span>
                             ))}
@@ -170,7 +170,7 @@ export default function MealRecommendationsModal({ onClose, onAdded, onPremiumRe
                         onClick={() => add(item)}
                         disabled={!!busy}
                         aria-label={t('rec.addAria', { name: item.name })}
-                        style={{ marginTop: '10px', width: '100%', minHeight: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', border: '1px solid var(--line)', borderRadius: '12px', color: 'var(--text)', backgroundColor: 'var(--surface-raised)', cursor: 'pointer', fontSize: '13.5px', fontWeight: 700 }}
+                        style={{ marginTop: '10px', width: '100%', minHeight: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', border: '1px solid var(--line)', borderRadius: '12px', color: 'var(--text)', backgroundColor: 'var(--surface-raised)', cursor: 'pointer', fontSize: '14px', fontWeight: 600 }}
                       >
                         {busy === item.id ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Plus size={15} aria-hidden="true" />}
                         {t('rec.addToday')}
@@ -189,7 +189,7 @@ export default function MealRecommendationsModal({ onClose, onAdded, onPremiumRe
               type="button"
               onClick={refresh}
               disabled={!!busy || data.refreshes_left <= 0}
-              style={{ width: '100%', minHeight: '46px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', border: '1px solid var(--line)', borderRadius: '14px', color: data.refreshes_left > 0 ? 'var(--text)' : 'var(--text-faint)', backgroundColor: 'var(--surface)', cursor: data.refreshes_left > 0 ? 'pointer' : 'not-allowed', fontSize: '14px', fontWeight: 700 }}
+              style={{ width: '100%', minHeight: '46px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', border: '1px solid var(--line)', borderRadius: '14px', color: data.refreshes_left > 0 ? 'var(--text)' : 'var(--text-faint)', backgroundColor: 'var(--surface)', cursor: data.refreshes_left > 0 ? 'pointer' : 'not-allowed', fontSize: '14px', fontWeight: 600 }}
             >
               {busy === 'refresh' ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <RefreshCw size={16} aria-hidden="true" />}
               {data.refreshes_left > 0 ? t('rec.refresh', { count: data.refreshes_left }) : t('rec.noRefresh')}

@@ -10,7 +10,7 @@
 
 /* Cards are glass: the frosted card material, with the sheen and rim from components/glass.css. */
 .hifi-card { display: grid; gap: 16px; padding: 16px; border-radius: 12px; background: var(--lg-medium-bg); box-shadow: var(--lg-medium-shadow); -webkit-backdrop-filter: var(--lg-medium-blur); backdrop-filter: var(--lg-medium-blur); }
-.hifi-card-label { margin: 0; font-size: 16px; font-weight: 300; line-height: 12px; text-transform: uppercase; }
+.hifi-card-label { margin: 0; font-size: 16px; font-weight: 300; line-height: 12px;}
 .hifi-card-footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 /* Each caption line stays whole; when it cannot fit beside the actions, the actions move below. */
 .hifi-card-footer.is-wrapping { flex-wrap: wrap; }
@@ -25,7 +25,7 @@
 .hifi-page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .hifi-page-title { margin: 0; font-size: 28px; font-weight: 500; line-height: 1.2; }
 .hifi-section { display: grid; gap: 12px; }
-.hifi-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; }
+.hifi-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .hifi-section-title { margin: 0; font-size: 24px; font-weight: 400; line-height: 1.2; }
 .hifi-photo { flex: none; border-radius: 4px; background: #efefef; object-fit: cover; object-position: 50% 30%; }
 

@@ -22,7 +22,15 @@ interface StatsBreakdownProps {
 const RADIUS = 67
 const STROKE = 5
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
-const RING_SHADES = ['#527fb2', '#709ecc', '#8dcfe8', '#9eb4cc', '#b8c8db', '#d2dce8']
+// The largest share leads in brand ink; the rest step down through neutrals, so one segment reads first.
+const RING_SHADES = [
+  'var(--brand-ink)',
+  'color-mix(in srgb, var(--hifi-ink) 50%, var(--hifi-card))',
+  'color-mix(in srgb, var(--hifi-ink) 38%, var(--hifi-card))',
+  'color-mix(in srgb, var(--hifi-ink) 28%, var(--hifi-card))',
+  'color-mix(in srgb, var(--hifi-ink) 20%, var(--hifi-card))',
+  'color-mix(in srgb, var(--hifi-ink) 13%, var(--hifi-card))',
+]
 
 export default function StatsBreakdown({
   totalValue,
