@@ -19,7 +19,11 @@
 html { font-size: 15px; }
 html, body, #root { min-height: 100%; margin: 0; }
 body { min-width: 320px; background: var(--background); }
-button, a { -webkit-tap-highlight-color: transparent; }
+/* No blue flash on tap anywhere: every pressable thing has its own pressed state. */
+* { -webkit-tap-highlight-color: transparent; }
+/* Rings only for the keyboard: a tap or a sheet that takes focus draws none. */
+:focus:not(:focus-visible) { outline: none; }
+[tabindex="-1"]:focus { outline: none; }
 button { font: inherit; }
 
 /* Portrait only on phones. min-width keeps an open keyboard on an upright phone from counting as sideways. */

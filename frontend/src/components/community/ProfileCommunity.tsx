@@ -44,7 +44,7 @@ export function ProfilePhoto({ me, onChange, initials }: MeProps & { initials: s
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(event) => choose(event.target.files?.[0])} />
       {me?.avatar_url ? (
         // With a photo, a tap shows it large and the camera badge changes it.
-        <span className="cm-photo-frame">
+        <span className="cm-avatar-frame">
           <button type="button" className="cm-photo-button" aria-label={t('community.viewProfilePhoto')} onClick={() => setPhotoOpen(true)}>
             <Avatar name={me.name} url={me.avatar_url} large />
           </button>

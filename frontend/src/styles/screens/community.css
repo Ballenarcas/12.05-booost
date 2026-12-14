@@ -1846,11 +1846,11 @@
   background: transparent;
   cursor: pointer;
 }
-.cm-photo-frame {
+.cm-avatar-frame {
   position: relative;
   display: inline-grid;
 }
-.cm-photo-frame .cm-photo-button,
+.cm-avatar-frame .cm-photo-button,
 .cm-avatar-view {
   display: inline-grid;
   padding: 0;
