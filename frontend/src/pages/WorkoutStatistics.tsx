@@ -41,22 +41,24 @@ import { useAppMode } from '../utils/useAppMode'
 
 type StatsTab = 'workouts' | 'meals'
 
-// Half-oval range dial geometry in px so the sliding indicator dot follows the exact SVG arc.
+// Range dial geometry in px, so the sliding dot follows the exact SVG arc. As in the prototype the arc is
+// a shallow slice of a circle (chord 152, depth 32, radius ~106), not a half-oval with upright ends.
 const DIAL = (() => {
-  const rx = 76
-  const ry = 36
-  const side = 22
-  const top = 30
+  const halfChord = 76
+  const depth = 32
+  const radius = (halfChord ** 2 + depth ** 2) / (2 * depth)
+  const side = 34 // room for the 1W / 3M tap targets, which sit just outside and below the arc's ends
+  const top = 6 // room for the dot at the arc's ends
   const left = side
-  const right = side + 2 * rx
+  const right = side + 2 * halfChord
   return {
     width: right + side,
-    height: top + ry + 36,
-    path: `M ${left} ${top} A ${rx} ${ry} 0 0 0 ${right} ${top}`,
+    height: top + depth + 44,
+    path: `M ${left} ${top} A ${radius} ${radius} 0 0 0 ${right} ${top}`,
     labels: [
-      { left, top: top - 4, transform: 'translate(-100%, -40%)' },
-      { left: left + rx, top: top + ry + 12, transform: 'translateX(-50%)' },
-      { left: right, top: top - 4, transform: 'translate(0%, -40%)' },
+      { left: left - 12, top: top + 27, transform: 'translate(-50%, -50%)' },
+      { left: left + halfChord, top: top + depth, transform: 'translateX(-50%)' },
+      { left: right + 12, top: top + 27, transform: 'translate(-50%, -50%)' },
     ],
   }
 })()

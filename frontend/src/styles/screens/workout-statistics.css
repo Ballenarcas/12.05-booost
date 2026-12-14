@@ -32,7 +32,6 @@
 .stats-range-section {
   display: grid;
   justify-items: center;
-  padding-top: 4px;
 }
 .stats-range {
   position: relative;
@@ -54,8 +53,8 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border: 1.5px solid var(--hifi-ink);
   border-radius: 50%;
   background: var(--hifi-card);
