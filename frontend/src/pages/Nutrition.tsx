@@ -106,7 +106,7 @@ export default function Nutrition() {
     setIsLoading(!saved);
   }
 
-  // États pour l'édition et la suppression
+  // State for editing and deleting meals
   const [editingMeal, setEditingMeal] = useState<MealLogItem | null>(null);
   const [editIngredients, setEditIngredients] = useState<MealIngredient[]>([]);
   const [editMealType, setEditMealType] = useState('Meal');
