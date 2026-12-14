@@ -1,5 +1,5 @@
-import { Ban, Dumbbell, Flame, Heart, Lock, MessageCircle, MoreHorizontal, Trash2, Trophy, X } from 'lucide-react'
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { Ban, Dumbbell, Flame, Heart, Lock, MessageCircle, MoreHorizontal, Trash2, Trophy } from 'lucide-react'
+import { useCallback, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { blockMember, deletePost, mediaUrl, setPostLike } from '../../services/api'
 import type { Post, PrCardData, StreakCardData, WorkoutCardData } from '../../types/social'
@@ -8,6 +8,7 @@ import { splitMentions } from '../../utils/mentions'
 import { usePageNavigate } from '../../utils/usePageNavigate'
 import { locale, useT } from '../../i18n'
 import Avatar from './Avatar'
+import PhotoLightbox from './PhotoLightbox'
 import RollingCount from './RollingCount'
 import { timeAgo } from '../../utils/timeAgo'
 
@@ -115,38 +116,6 @@ function FeedPhoto({
         onError={() => setFailed(true)}
       />
     </button>
-  )
-}
-
-function PhotoLightbox({ photo, onClose }: { photo: { src: string; alt: string } | null; onClose: () => void }) {
-  const t = useT()
-  const dialogRef = useRef<HTMLDialogElement>(null)
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    if (photo && !dialog.open) dialog.showModal()
-    else if (!photo && dialog.open) dialog.close()
-  }, [photo])
-
-  if (!photo) return null
-  return (
-    <dialog
-      ref={dialogRef}
-      className="cm-lightbox"
-      onCancel={(event) => {
-        event.preventDefault()
-        onClose()
-      }}
-      onClick={(event) => {
-        if (event.target === dialogRef.current) onClose()
-      }}
-    >
-      <button type="button" className="cm-lightbox-close" aria-label={t('common.close')} onClick={onClose}>
-        <X size={20} aria-hidden="true" />
-      </button>
-      <img className="cm-lightbox-img" src={photo.src} alt={photo.alt} />
-    </dialog>
   )
 }
 

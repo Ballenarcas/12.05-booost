@@ -34,3 +34,8 @@ Thumbs.db
 opencode.exe
 .claude/
 brag
+
+# Local password for the fair mock accounts (scripts/seed_fair_data.py)
+scripts/.fair-password
+
+brag-output/

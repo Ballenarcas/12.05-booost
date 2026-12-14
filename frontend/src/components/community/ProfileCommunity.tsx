@@ -1,7 +1,7 @@
 /** The Community parts of the Profile page: photo, settings and the friends card. */
 import { Camera } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { removeAvatar, updateSocialMe, uploadAvatar } from '../../services/api'
+import { mediaUrl, removeAvatar, updateSocialMe, uploadAvatar } from '../../services/api'
 import type { SocialMe } from '../../types/social'
 import { describeError } from '../../utils/errors.js'
 import { resizeImage } from '../../utils/resizeImage'
@@ -9,6 +9,7 @@ import { usePageNavigate } from '../../utils/usePageNavigate'
 import { useT } from '../../i18n'
 import LiquidToggle from '../ui/LiquidToggle'
 import Avatar from './Avatar'
+import PhotoLightbox from './PhotoLightbox'
 
 type MeProps = { me: SocialMe | null; onChange: (me: SocialMe) => void }
 
@@ -17,6 +18,7 @@ export function ProfilePhoto({ me, onChange, initials }: MeProps & { initials: s
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [photoOpen, setPhotoOpen] = useState(false)
 
   async function run(action: () => Promise<SocialMe>) {
     setBusy(true)
@@ -40,12 +42,26 @@ export function ProfilePhoto({ me, onChange, initials }: MeProps & { initials: s
   return (
     <div className="cm-profile-photo">
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(event) => choose(event.target.files?.[0])} />
-      <button type="button" className="cm-photo-button" aria-label={t('community.changePhoto')} disabled={busy} onClick={() => input.current?.click()}>
-        {me?.avatar_url
-          ? <Avatar name={me.name} url={me.avatar_url} large />
-          : <span className="profile-hero-avatar" aria-hidden="true">{initials || '?'}</span>}
-        <span className="cm-photo-badge" aria-hidden="true"><Camera size={16} /></span>
-      </button>
+      {me?.avatar_url ? (
+        // With a photo, a tap shows it large and the camera badge changes it.
+        <span className="cm-photo-frame">
+          <button type="button" className="cm-photo-button" aria-label={t('community.viewProfilePhoto')} onClick={() => setPhotoOpen(true)}>
+            <Avatar name={me.name} url={me.avatar_url} large />
+          </button>
+          <button type="button" className="cm-photo-badge" aria-label={t('community.changePhoto')} disabled={busy} onClick={() => input.current?.click()}>
+            <Camera size={16} aria-hidden="true" />
+          </button>
+        </span>
+      ) : (
+        <button type="button" className="cm-photo-button" aria-label={t('community.changePhoto')} disabled={busy} onClick={() => input.current?.click()}>
+          <span className="profile-hero-avatar" aria-hidden="true">{initials || '?'}</span>
+          <span className="cm-photo-badge" aria-hidden="true"><Camera size={16} /></span>
+        </button>
+      )}
+      <PhotoLightbox
+        photo={photoOpen && me?.avatar_url ? { src: mediaUrl(me.avatar_url), alt: t('community.profilePhotoOf', { name: me.name }) } : null}
+        onClose={() => setPhotoOpen(false)}
+      />
       {me?.avatar_url && (
         <button type="button" className="hifi-link-button" disabled={busy} onClick={() => void run(removeAvatar)}>
           {t('community.removeProfilePhoto')}

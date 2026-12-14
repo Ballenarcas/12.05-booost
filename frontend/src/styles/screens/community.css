@@ -309,6 +309,18 @@
   transition: color 180ms ease;
 }
 
+.cm-tabs button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Four tabs (Friends) only fit a phone with tighter padding. */
+.cm-tabs:has(> :nth-child(4)) button {
+  padding: 0 4px;
+  font-size: 13px;
+}
+
 .cm-tabs button:hover {
   color: var(--hifi-ink);
 }
@@ -861,6 +873,8 @@
 
 .cm-post-main {
   display: grid;
+  /* A fixed track, or a long name stretches the column past the screen. */
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: 8px;
 }
@@ -1486,6 +1500,7 @@
 
 .cm-comment-main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: 4px;
 }
@@ -1830,6 +1845,30 @@
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
+}
+.cm-photo-frame {
+  position: relative;
+  display: inline-grid;
+}
+.cm-photo-frame .cm-photo-button,
+.cm-avatar-view {
+  display: inline-grid;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: zoom-in;
+}
+button.cm-photo-badge {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+/* The badge is small to look at but keeps a 44 px target. */
+button.cm-photo-badge::after {
+  position: absolute;
+  inset: -6px;
+  content: '';
 }
 .cm-photo-badge {
   position: absolute;

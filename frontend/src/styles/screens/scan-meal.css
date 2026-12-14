@@ -590,6 +590,11 @@
   opacity: 0.55;
 }
 
+.scan-confirm.is-saved:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
 .scan-primary:active,
 .scan-secondary:active,
 .scan-confirm:active:not(:disabled),

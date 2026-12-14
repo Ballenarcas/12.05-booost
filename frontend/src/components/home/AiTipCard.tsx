@@ -1,5 +1,6 @@
 import { CircleHelp } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { decideTip, fetchCurrentTip, undoTip, type AiTip } from '../../services/api'
 import { useDialogBehavior } from '../../utils/useDialogBehavior'
 import closeIcon from '../../assets/home/close.svg'
@@ -7,6 +8,26 @@ import { useT } from '../../i18n'
 import { describeError } from '../../utils/errors.js'
 
 const UNDO_WINDOW_MS = 8000
+const SEEN_KEY = 'booost.aiTips.seen'
+
+// Tip ids this device has already shown, so only a new tip rises as a sheet.
+function seenTips(): string[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]')
+    return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+function markSeen(id: string) {
+  const ids = seenTips().filter((seen) => seen !== id)
+  try {
+    localStorage.setItem(SEEN_KEY, JSON.stringify([...ids, id].slice(-30)))
+  } catch {
+    // Private mode: the sheet may show again next visit, nothing breaks.
+  }
+}
 
 export default function AiTipCard({ onApplied }: { onApplied: () => void }) {
   const t = useT()
@@ -17,11 +38,18 @@ export default function AiTipCard({ onApplied }: { onApplied: () => void }) {
   const [undoTipId, setUndoTipId] = useState<string | null>(null)
   const [showWhy, setShowWhy] = useState(false)
   const dialogRef = useDialogBehavior(showWhy, () => setShowWhy(false))
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [sheetWhy, setSheetWhy] = useState(false)
+  const sheetRef = useDialogBehavior(sheetOpen, closeSheet)
 
   useEffect(() => {
     let mounted = true
     fetchCurrentTip()
-      .then((next) => mounted && setTip(next))
+      .then((next) => {
+        if (!mounted) return
+        setTip(next)
+        if (next && !seenTips().includes(next.id)) setSheetOpen(true)
+      })
       .catch(() => undefined) // The dashboard stays usable and shows the encouragement message.
       .finally(() => mounted && setLoaded(true))
     return () => {
@@ -38,6 +66,17 @@ export default function AiTipCard({ onApplied }: { onApplied: () => void }) {
     return () => window.clearTimeout(timer)
   }, [undoTipId])
 
+  function closeSheet() {
+    if (tip) markSeen(tip.id)
+    setSheetOpen(false)
+    setSheetWhy(false)
+  }
+
+  async function acceptFromSheet() {
+    closeSheet()
+    await decide('accepted')
+  }
+
   async function decide(status: 'accepted' | 'dismissed') {
     if (!tip || busy) return
     setBusy(true)
@@ -45,6 +84,8 @@ export default function AiTipCard({ onApplied }: { onApplied: () => void }) {
     setUndoTipId(null)
     try {
       const result = await decideTip(tip.id, status)
+      // The next tip appears in the card right away, so it is not news later.
+      if (result.tip) markSeen(result.tip.id)
       setTip(result.tip)
       setNotice(result.confirmation ?? result.notice)
       if (status === 'accepted' && result.applied) {
@@ -101,6 +142,33 @@ export default function AiTipCard({ onApplied }: { onApplied: () => void }) {
           </div>
         )}
       </section>
+
+      {sheetOpen && tip && createPortal(
+        <div className="modal-backdrop is-bottom" onClick={closeSheet}>
+          <div
+            className="date-sheet ai-tip-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ai-tip-sheet-title"
+            tabIndex={-1}
+            ref={sheetRef}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <span className="rest-sheet-grabber" aria-hidden="true" />
+            <h2 className="hifi-card-label" id="ai-tip-sheet-title">{t('tip.title')}</h2>
+            <p className="ai-insight-message">{tip.message}</p>
+            {sheetWhy
+              ? <p className="ai-tip-sheet-why">{tip.reasoning}</p>
+              : <button type="button" className="text-action ai-tip-sheet-why-toggle" onClick={() => setSheetWhy(true)}>{t('tip.why')}</button>}
+            <div className="ai-tip-sheet-actions">
+              <button type="button" className="primary-button" disabled={busy} onClick={() => void acceptFromSheet()}>{t('tip.accept')}</button>
+              <button type="button" className="text-action" onClick={closeSheet}>{t('tip.later')}</button>
+            </div>
+          </div>
+        </div>,
+        // On <body>: Home's animated cards would otherwise hold the fixed sheet mid-screen.
+        document.body,
+      )}
 
       {showWhy && tip && (
         <div className="ai-tip-backdrop" onClick={() => setShowWhy(false)}>

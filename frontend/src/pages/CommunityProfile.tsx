@@ -2,9 +2,10 @@ import { ArrowLeft, Ban, Lock, MoreHorizontal } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Avatar from '../components/community/Avatar'
+import PhotoLightbox from '../components/community/PhotoLightbox'
 import PostList from '../components/community/PostList'
 import { ProfileSkeleton } from '../components/community/Skeleton'
-import { blockMember, fetchMember, fetchMemberPosts, followMember, unblockMember, unfollowMember } from '../services/api'
+import { blockMember, fetchMember, mediaUrl, fetchMemberPosts, followMember, unblockMember, unfollowMember } from '../services/api'
 import type { MemberProfile } from '../types/social'
 import { describeError } from '../utils/errors.js'
 import { useGoBack } from '../utils/usePageNavigate'
@@ -20,6 +21,7 @@ function MemberPage({ username }: { username: string }) {
   const [confirmBlock, setConfirmBlock] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [photoOpen, setPhotoOpen] = useState(false)
 
   const fail = useCallback((failure: unknown) => setError(describeError(failure, t('community.error'))), [t])
 
@@ -142,8 +144,16 @@ function MemberPage({ username }: { username: string }) {
         <div className="cm-profile-banner" aria-hidden="true" />
         <div className="cm-profile-top">
           <span className="cm-profile-avatar-ring">
-            <Avatar name={name} url={member.avatar_url} priority />
+            {member.avatar_url ? (
+              <button type="button" className="cm-avatar-view" aria-label={t('community.viewProfilePhoto')} onClick={() => setPhotoOpen(true)}>
+                <Avatar name={name} url={member.avatar_url} priority />
+              </button>
+            ) : <Avatar name={name} url={member.avatar_url} priority />}
           </span>
+          <PhotoLightbox
+            photo={photoOpen && member.avatar_url ? { src: mediaUrl(member.avatar_url), alt: t('community.profilePhotoOf', { name }) } : null}
+            onClose={() => setPhotoOpen(false)}
+          />
 
           <div className="cm-profile-actions">
             {profile.is_me ? (

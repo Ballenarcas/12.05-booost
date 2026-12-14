@@ -22,6 +22,7 @@ from openai import (
 )
 
 from app.core.config import get_settings
+from app.core.i18n import get_language
 from app.schemas.meal_scan import MealScanItem, MealScanResult
 from app.services.ai_service import apply_reasoning_params, is_reasoning_model
 
@@ -152,6 +153,11 @@ def normalize_scan_result(data: dict[str, Any]) -> MealScanResult:
     )
 
 
+def _language_rule() -> str:
+    # Names are shown to the user as they come back, so ask for the user's language.
+    return " Write every food name and the notes in Spanish." if get_language() == "es" else ""
+
+
 def estimate_meal_from_image(image_bytes: bytes, content_type: str) -> MealScanResult:
     settings = get_settings()
     if not settings.ai_vision_model:
@@ -178,7 +184,7 @@ def estimate_meal_from_image(image_bytes: bytes, content_type: str) -> MealScanR
                 {
                     "role": "user",
                     "content": [
-                        {"type": "text", "text": SCAN_USER_PROMPT},
+                        {"type": "text", "text": SCAN_USER_PROMPT + _language_rule()},
                         {"type": "image_url", "image_url": {"url": data_url}},
                     ],
                 },

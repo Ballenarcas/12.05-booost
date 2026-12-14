@@ -29,7 +29,7 @@ import { locale, t as tr, useT } from '../i18n'
 import Collapse from '../components/ui/Collapse'
 import { useGoBack } from '../utils/usePageNavigate'
 
-type ScanPhase = 'idle' | 'analyzing' | 'results' | 'saving' | 'error'
+type ScanPhase = 'idle' | 'analyzing' | 'results' | 'saving' | 'saved' | 'error'
 
 interface EditableItem {
   key: string
@@ -39,6 +39,20 @@ interface EditableItem {
   protein: string
   carbs: string
   fat: string
+  // Amount per gram, so kcal and macros follow the weight when it changes.
+  perGram: Record<Nutrient, number>
+}
+
+type Nutrient = 'calories' | 'protein' | 'carbs' | 'fat'
+const NUTRIENTS: Nutrient[] = ['calories', 'protein', 'carbs', 'fat']
+
+function perGramOf(grams: number, values: Record<Nutrient, number>): Record<Nutrient, number> {
+  const g = grams > 0 ? grams : 0
+  return Object.fromEntries(NUTRIENTS.map((n) => [n, g ? values[n] / g : 0])) as Record<Nutrient, number>
+}
+
+function formatNutrient(field: Nutrient, value: number): string {
+  return String(field === 'calories' ? Math.round(value) : Math.round(value * 10) / 10)
 }
 
 function itemKey(): string {
@@ -59,6 +73,7 @@ function editableItem(item: MealScanItem): EditableItem {
     protein: String(item.protein_g),
     carbs: String(item.carbs_g),
     fat: String(item.fat_g),
+    perGram: perGramOf(item.grams, { calories: item.calories, protein: item.protein_g, carbs: item.carbs_g, fat: item.fat_g }),
   }
 }
 
@@ -233,10 +248,19 @@ export default function ScanMeal() {
     if (imageBlob) void analyze(imageBlob)
   }
 
-  const updateItem = (key: string, field: keyof Omit<EditableItem, 'key'>, value: string) => {
-    setItems((current) => current.map((item) => (
-      item.key === key ? { ...item, [field]: value } : item
-    )))
+  const updateItem = (key: string, field: keyof Omit<EditableItem, 'key' | 'perGram'>, value: string) => {
+    setItems((current) => current.map((item) => {
+      if (item.key !== key) return item
+      const next = { ...item, [field]: value }
+      if (field === 'grams') {
+        const grams = numberValue(value)
+        if (grams > 0) for (const n of NUTRIENTS) next[n] = formatNutrient(n, item.perGram[n] * grams)
+      } else if (field !== 'name') {
+        const grams = numberValue(item.grams)
+        if (grams > 0) next.perGram = { ...item.perGram, [field]: numberValue(value) / grams }
+      }
+      return next
+    }))
   }
 
   const stepGrams = (item: EditableItem, delta: number) => {
@@ -248,7 +272,7 @@ export default function ScanMeal() {
     const key = itemKey()
     setItems((current) => [
       ...current,
-      { key, name: t('scan.newItem'), grams: '100', calories: '0', protein: '0', carbs: '0', fat: '0' },
+      { key, name: t('scan.newItem'), grams: '100', calories: '0', protein: '0', carbs: '0', fat: '0', perGram: { calories: 0, protein: 0, carbs: 0, fat: 0 } },
     ])
     setExpandedKey(key)
   }
@@ -289,6 +313,9 @@ export default function ScanMeal() {
         name: mealName.trim().slice(0, 120) || t('scan.defaultName'),
         ingredients,
       })
+      setPhase('saved')
+      // Let the confirmation read before leaving the screen.
+      await new Promise((resolve) => setTimeout(resolve, 900))
       navigate('/nutrition', { replace: true })
     } catch (err) {
       setError(describeError(err, t('add.errorSave')))
@@ -305,7 +332,7 @@ export default function ScanMeal() {
           <img src={backIcon} alt="" width={36} height={37} />
         </button>
         <div className="scan-title-row">
-          <h1>{phase === 'results' || phase === 'saving' ? t('scan.results') : t('add.scan')}</h1>
+          <h1>{phase === 'results' || phase === 'saving' || phase === 'saved' ? t('scan.results') : t('add.scan')}</h1>
           {phase === 'idle' ? (
             <button className="scan-import" type="button" onClick={() => galleryInputRef.current?.click()}>
               <img src={importIcon} alt="" width={43.2143} height={43.2143} />
@@ -383,7 +410,7 @@ export default function ScanMeal() {
         </section>
       )}
 
-      {(phase === 'results' || phase === 'saving') && (
+      {(phase === 'results' || phase === 'saving' || phase === 'saved') && (
         <>
           <section className="scan-name-card" aria-labelledby="scan-name-label">
             <label id="scan-name-label" htmlFor="scan-meal-name">{t('scan.mealName')}</label>
@@ -488,11 +515,13 @@ export default function ScanMeal() {
 
           <button
             type="button"
-            className="scan-confirm"
+            className={`scan-confirm${phase === 'saved' ? ' is-saved' : ''}`}
             onClick={handleConfirm}
-            disabled={phase === 'saving' || !canSave}
+            disabled={phase === 'saving' || phase === 'saved' || !canSave}
           >
-            {phase === 'saving'
+            {phase === 'saved'
+              ? <><Check size={20} aria-hidden="true" /> {t('scan.logged')}</>
+              : phase === 'saving'
               ? <><Loader2 size={19} className="animate-spin" aria-hidden="true" /> {t('scan.logging')}</>
               : <><Check size={20} aria-hidden="true" /> {t('scan.confirm')}</>}
           </button>
