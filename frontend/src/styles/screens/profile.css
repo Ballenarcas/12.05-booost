@@ -428,7 +428,7 @@ a.profile-row-button { text-decoration: none; }
 }
 .profile-stat-val small {
   color: var(--hifi-faint);
-  font-size: 28px;
+  font-size: 20px;
 }
 
 /* Body measurements & Friends preview cards on Profile */

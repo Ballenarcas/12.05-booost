@@ -571,7 +571,7 @@ function Profile() {
         <div className="profile-preview-card">
           <div className="profile-section-head">
             <span className="hifi-card-label">{t('profile.bodyMeasurements')}</span>
-            {!isPremium && <span className="pro-badge">Pro</span>}
+            {!isPremium && <span className="pro-badge">Premium</span>}
           </div>
           <div className="profile-preview-foot">
             <p className="hifi-muted">

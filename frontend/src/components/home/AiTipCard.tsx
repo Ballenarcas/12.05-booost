@@ -3,9 +3,11 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { decideTip, fetchCurrentTip, undoTip, type AiTip } from '../../services/api'
 import closeIcon from '../../assets/home/close.svg'
-import { useT } from '../../i18n'
+import { useT, type MessageKey } from '../../i18n'
 import { describeError } from '../../utils/errors.js'
 
+// What accepting does, by tip kind: two change today's plan or goal, the rest are a promise to do it.
+const ACCEPT_LABEL: Record<string, MessageKey> = { add_set: 'tip.acceptSet', workout_done_kcal: 'tip.acceptKcal' }
 const UNDO_WINDOW_MS = 8000
 const SEEN_KEY = 'booost.aiTips.seen'
 // A new tip waits a beat after Home appears, so the drawer is seen rising rather than already open.
@@ -185,10 +187,10 @@ export default function AiTipCard({ onApplied }: { onApplied: () => void }) {
         )}
         {tip && (
           <div className="ai-insight-actions">
-            <button type="button" className="ai-insight-why" aria-label={t('tip.why')} aria-expanded={showWhy} onClick={() => setShowWhy((value) => !value)}>
-              <CircleHelp size={18} aria-hidden="true" />
+            <button type="button" className="ai-insight-why" aria-expanded={showWhy} onClick={() => setShowWhy((value) => !value)}>
+              <CircleHelp size={18} aria-hidden="true" /> {t('tip.whyShort')}
             </button>
-            <button type="button" className="hifi-pill is-big" disabled={busy} onClick={() => void decide('accepted')}>{t('tip.accept')}</button>
+            <button type="button" className="hifi-pill is-big" disabled={busy} onClick={() => void decide('accepted')}>{t(ACCEPT_LABEL[tip.kind] ?? 'tip.acceptTodo')}</button>
           </div>
         )}
       </div>

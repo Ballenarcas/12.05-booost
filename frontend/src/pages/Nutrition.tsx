@@ -580,7 +580,7 @@ export default function Nutrition() {
           onClick={() => (isPremiumActive() ? setIsSuggestionsOpen(true) : navigate('/premium'))}
           aria-label={isPremiumActive() ? t('meals.suggested') : t('meals.suggestedPro')}
         >
-          <ChefHat size={17} aria-hidden="true" /> {t('meals.suggestions')} {!isPremiumActive() && <span className="pro-badge">Pro</span>}
+          <ChefHat size={17} aria-hidden="true" /> {t('meals.suggestions')} {!isPremiumActive() && <span className="pro-badge">Premium</span>}
         </button>
       </div>
       {favoriteNotice && <p className="form-error" role="alert">{favoriteNotice}</p>}

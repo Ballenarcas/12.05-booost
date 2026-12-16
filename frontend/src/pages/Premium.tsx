@@ -13,6 +13,8 @@ import type { PremiumPlan } from '../types'
 import { locale, t as tr, useT, type MessageKey } from '../i18n'
 import { PRIVACY_URL, TERMS_URL } from '../utils/legal'
 
+const euros = (value: number) => value.toLocaleString(locale(), { style: 'currency', currency: 'EUR' })
+
 interface PremiumFeature {
   title: MessageKey
   description: MessageKey
@@ -161,7 +163,7 @@ function Premium() {
         <article className="premium-plan is-featured">
           <span className="premium-plan-badge">{t('premiumPage.bestValue')}</span>
           <h2>{t('profile.planAnnual')}</h2>
-          <p className="premium-price"><span>€79.99</span><small>{t('premiumPage.perYear')}</small></p>
+          <p className="premium-price"><span>{euros(79.99)}</span><small>{t('premiumPage.perYear')}</small></p>
           <p className="premium-price-note">{t('premiumPage.annualNote')}</p>
           <button
             className="premium-cta"
@@ -177,7 +179,7 @@ function Premium() {
 
         <article className="premium-plan">
           <h2>{t('profile.planMonthly')}</h2>
-          <p className="premium-price"><span>€9.99</span><small>{t('premiumPage.perMonth')}</small></p>
+          <p className="premium-price"><span>{euros(9.99)}</span><small>{t('premiumPage.perMonth')}</small></p>
           <p className="premium-price-note">{t('premiumPage.monthlyNote')}</p>
           <button
             className="premium-cta is-secondary"

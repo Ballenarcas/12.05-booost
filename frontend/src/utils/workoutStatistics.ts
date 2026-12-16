@@ -3,14 +3,14 @@ import { locale, t, type MessageKey } from '../i18n/index.ts'
 
 export interface StatisticsRangeOption {
   value: WorkoutStatisticsRange
-  label: string
+  label: MessageKey
   description: MessageKey
 }
 
 export const STATISTICS_RANGES: StatisticsRangeOption[] = [
-  { value: '1W', label: '1W', description: 'stats.last7Days' },
-  { value: '1M', label: '1M', description: 'stats.lastMonth' },
-  { value: '3M', label: '3M', description: 'profile.last3Months' },
+  { value: '1W', label: 'stats.range1W', description: 'stats.last7Days' },
+  { value: '1M', label: 'stats.range1M', description: 'stats.lastMonth' },
+  { value: '3M', label: 'stats.range3M', description: 'profile.last3Months' },
 ]
 
 export const DEFAULT_STATISTICS_RANGE: WorkoutStatisticsRange = '1M'

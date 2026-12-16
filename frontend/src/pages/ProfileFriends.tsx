@@ -21,6 +21,12 @@ import { useSocialMe } from '../utils/useSocialMe'
 import { useT, type MessageKey } from '../i18n'
 
 type Tab = 'followers' | 'following' | 'requests' | 'blocked'
+const EMPTY: Record<Tab, MessageKey> = {
+  followers: 'community.emptyFollowers',
+  following: 'community.emptyFollows',
+  requests: 'community.emptyRequests',
+  blocked: 'community.emptyBlocked',
+}
 type Action = { label: MessageKey; primary?: boolean; confirm?: boolean; run: (id: string) => Promise<void> }
 
 const TABS: { id: Tab; label: MessageKey; actions: Action[] }[] = [
@@ -89,7 +95,7 @@ function MemberList({ tab, username, actions }: { tab: Tab; username: string; ac
       {members === null && !error && <RowSkeleton />}
       {members?.length === 0 && (
         <div className="cm-empty">
-          <p>{t('community.listEmpty')}</p>
+          <p>{t(EMPTY[tab])}</p>
         </div>
       )}
       {error && <p className="cm-error cm-banner-error" role="alert">{error}</p>}

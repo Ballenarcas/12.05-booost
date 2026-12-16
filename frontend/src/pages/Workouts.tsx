@@ -113,23 +113,25 @@ function createActiveExercises(routine: Routine, lifts: Map<string, LastLift>, u
 
 type SetSummary = { text: string; label: string }
 
-/** "3S 8–10R 40kg": S for sets, R for reps; the label spells it out for screen readers. */
+/** "3 × 8–10 · 40 kg"; the label spells it out for screen readers. */
 function describeSets(sets: number, reps: number[], weightKg: number | null): SetSummary {
   const counted = reps.filter((rep) => rep > 0)
   const low = Math.min(...counted)
   const high = Math.max(...counted)
   const repText = counted.length === 0 ? null : low === high ? `${low}` : `${low}–${high}`
-  const weight = weightKg && weightKg > 0 ? weightKg : null
+  const weight = weightKg && weightKg > 0 ? `${weightKg.toLocaleString(locale())} kg` : null
+  const setText = tr(sets === 1 ? 'workouts.setOne' : 'workouts.setMany', { count: sets })
   return {
-    text: [`${sets}S`, repText && `${repText}R`, weight && `${weight}kg`].filter(Boolean).join(' '),
-    label: [tr(sets === 1 ? 'workouts.setOne' : 'workouts.setMany', { count: sets }), repText && tr('workouts.reps', { reps: repText }), weight && `${weight} kg`].filter(Boolean).join(', '),
+    text: [repText ? `${sets} × ${repText}` : setText, weight].filter(Boolean).join(' · '),
+    label: [setText, repText && tr('workouts.reps', { reps: repText }), weight].filter(Boolean).join(', '),
   }
 }
 
 function summarizeSets(sets: WorkoutHistoryEntry['exercises'][number]['sets']): SetSummary {
   const completed = sets.filter((set) => set.is_completed)
   if (completed.length === 0) {
-    return { text: '0S', label: tr('workouts.setMany', { count: 0 }) }
+    const none = tr('workouts.setMany', { count: 0 })
+    return { text: none, label: none }
   }
   return describeSets(completed.length, completed.map((set) => set.reps), Math.max(0, ...completed.map((set) => set.weight_kg)))
 }

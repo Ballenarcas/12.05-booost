@@ -1,6 +1,7 @@
 import { t } from '../i18n'
 
-const NETWORK_FAILURE = /failed to fetch|load failed|network ?error|networkrequestfailed|timed out|timeout|connection (refused|reset|aborted)/i
+const TIMEOUT = /timed out|timeout/i
+const NETWORK_FAILURE = /failed to fetch|load failed|network ?error|networkrequestfailed|connection (refused|reset|aborted)/i
 const TECHNICAL_DETAIL = /failed to|\b(database|sql|table|supabase|postgrest|http|json|exception|traceback|undefined|null)\b|server error|status \d{3}/i
 
 /**
@@ -17,6 +18,8 @@ export function describeError(error, fallback) {
 
   const message = error instanceof Error ? error.message.trim() : ''
   if (!message) return fallback
+  // A slow answer is not the user's connection, so it does not say so.
+  if (TIMEOUT.test(message)) return t('api.slow')
   if (NETWORK_FAILURE.test(message)) return t('api.unreachable')
   if (TECHNICAL_DETAIL.test(message)) return fallback
   return message

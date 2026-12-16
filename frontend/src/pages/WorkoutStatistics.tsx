@@ -47,7 +47,7 @@ const DIAL = (() => {
   const halfChord = 76
   const depth = 32
   const radius = (halfChord ** 2 + depth ** 2) / (2 * depth)
-  const side = 34 // room for the 1W / 3M tap targets, which sit just outside and below the arc's ends
+  const side = 34 // room for the first and last tap targets, which sit just outside and below the arc's ends
   const top = 6 // room for the dot at the arc's ends
   const left = side
   const right = side + 2 * halfChord
@@ -84,7 +84,7 @@ function pillDurationLabel(seconds: number, volumeKg: number): string {
     if (hours > 0) return `${hours}h`
     return `${Math.max(1, minutes)}m`
   }
-  if (volumeKg > 0) return `${formatVolumeKg(volumeKg)}kg`
+  if (volumeKg > 0) return `${formatVolumeKg(volumeKg)} kg`
   return tr('stats.done')
 }
 
@@ -291,7 +291,7 @@ function WorkoutStatisticsPage() {
     summaryLabel: `${t(day.meal_count === 1 ? 'stats.mealOne' : 'stats.mealMany', { count: day.meal_count })}, ${day.total_calories.toLocaleString(locale())} kcal`,
     pills: day.items.map((item) => ({
       label: valueLabel(t, 'mealType', item.meal_type),
-      value: `${item.calories}kcal`,
+      value: `${item.calories} kcal`,
     })),
   }))
   const totalMacrosG = mealData?.total_macros_g ?? 0
@@ -300,7 +300,7 @@ function WorkoutStatisticsPage() {
     return {
       id: item.macro,
       label: (valueLabel(t, 'macro', item.macro) === item.macro ? item.label : valueLabel(t, 'macro', item.macro)),
-      valueText: `${gramsSplit.value}${gramsSplit.unit}`,
+      valueText: `${gramsSplit.value} ${gramsSplit.unit}`,
       exactText: gramsSplit.exact,
       share: totalMacrosG > 0 ? (item.grams / totalMacrosG) * 100 : 0,
     }
@@ -338,7 +338,7 @@ function WorkoutStatisticsPage() {
               onClick={() => changeRange(option.value)}
               style={DIAL.labels[index]}
             >
-              {option.label}
+              {t(option.label)}
             </button>
           ))}
         </div>
@@ -477,12 +477,8 @@ function WorkoutStatisticsPage() {
               />
             </section>
 
-            <h2 className="stats-section-heading" id="muscle-distribution-title">
-              {t('stats.muscleDist1')}
-              <br />
-              {t('stats.muscleDist2')}
-            </h2>
-            <section className="stats-distribution-section" aria-labelledby="muscle-distribution-title">
+            <h2 className="stats-section-heading" id="workouts-days-title">{t('stats.workoutDays')}</h2>
+            <section aria-labelledby="workouts-days-title">
               <StatsCalendar
                 rangeStart={workoutData.start_date.slice(0, 10) || fallbackBounds.start}
                 rangeEnd={workoutData.end_date.slice(0, 10) || fallbackBounds.end}
@@ -490,13 +486,20 @@ function WorkoutStatisticsPage() {
                 emptyDayCategory="workouts"
                 tabKey={`workouts-${workoutData.range}`}
               />
+            </section>
 
+            <h2 className="stats-section-heading" id="muscle-distribution-title">
+              {t('stats.muscleDist1')}
+              <br />
+              {t('stats.muscleDist2')}
+            </h2>
+            <section className="stats-distribution-section" aria-labelledby="muscle-distribution-title">
               <StatsBreakdown
                 key={`workout-breakdown-${workoutData.range}`}
                 totalValue={classifiedSplit.value}
                 totalUnit={classifiedSplit.unit}
                 totalExact={classifiedSplit.exact}
-                totalLabel={t('stats.classified')}
+                totalLabel={t('stats.volume')}
                 items={muscleItems}
                 ariaLabel={t('stats.muscleAria')}
                 emptyMessage={
@@ -643,12 +646,8 @@ function WorkoutStatisticsPage() {
               />
             </section>
 
-            <h2 className="stats-section-heading" id="nutrition-intake-title">
-              {t('stats.nutritionIntake1')}
-              <br />
-              {t('stats.nutritionIntake2')}
-            </h2>
-            <section className="stats-distribution-section" aria-labelledby="nutrition-intake-title">
+            <h2 className="stats-section-heading" id="meals-days-title">{t('stats.mealDays')}</h2>
+            <section aria-labelledby="meals-days-title">
               <StatsCalendar
                 rangeStart={mealData.start_date.slice(0, 10) || fallbackBounds.start}
                 rangeEnd={mealData.end_date.slice(0, 10) || fallbackBounds.end}
@@ -656,13 +655,20 @@ function WorkoutStatisticsPage() {
                 emptyDayCategory="meals"
                 tabKey={`meals-${mealData.range}`}
               />
+            </section>
 
+            <h2 className="stats-section-heading" id="nutrition-intake-title">
+              {t('stats.nutritionIntake1')}
+              <br />
+              {t('stats.nutritionIntake2')}
+            </h2>
+            <section className="stats-distribution-section" aria-labelledby="nutrition-intake-title">
               <StatsBreakdown
                 key={`meals-breakdown-${mealData.range}`}
                 totalValue={intakeSplit.value}
                 totalUnit={intakeSplit.unit}
                 totalExact={intakeSplit.exact}
-                totalLabel={t('stats.classified')}
+                totalLabel={t('scan.macros')}
                 items={macroItems}
                 ariaLabel={t('stats.macroAria')}
                 emptyMessage={t('stats.noMacros')}

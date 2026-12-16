@@ -357,8 +357,8 @@ export function LogMeals() {
 
   const macroBars = [
     { label: t('macro.protein'), value: calculatedNutrition?.protein ?? 0, target: nutritionData?.target_proteins_g ?? 0 },
-    { label: t('macro.fats'), value: calculatedNutrition?.fat ?? 0, target: nutritionData?.target_fats_g ?? 0 },
     { label: t('macro.carbs'), value: calculatedNutrition?.carbs ?? 0, target: nutritionData?.target_carbs_g ?? 0 },
+    { label: t('macro.fat'), value: calculatedNutrition?.fat ?? 0, target: nutritionData?.target_fats_g ?? 0 },
   ]
   const grams = (value: number) => `${value.toLocaleString(locale())} g`
 

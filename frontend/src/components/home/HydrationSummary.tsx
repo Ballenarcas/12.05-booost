@@ -100,7 +100,7 @@ export default function HydrationSummary({ detailed = false }: { detailed?: bool
 
   async function applyGoal(value: number | null) {
     if (value !== null && (!Number.isFinite(value) || value < GOAL_MIN_ML || value > GOAL_MAX_ML)) {
-      setNotice(`Enter a goal between ${format(GOAL_MIN_ML)} and ${format(GOAL_MAX_ML)} ml.`)
+      setNotice(t('hydration.errorGoalRange', { min: format(GOAL_MIN_ML), max: format(GOAL_MAX_ML) }))
       return
     }
     if (await update(() => updateHydrationGoal(value), t('hydration.errorGoal'))) setEditingGoal(false)

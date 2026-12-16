@@ -145,7 +145,7 @@ export default function StatsCalendar({
                 weekday: 'long',
                 month: 'long',
                 day: 'numeric',
-              }) + (dayInfo ? `, ${dayInfo.summaryLabel}` : `, no ${emptyDayCategory}`)
+              }) + (dayInfo ? `, ${dayInfo.summaryLabel}` : '')
 
               return (
                 <span className="stats-cal-cell" role="gridcell" key={key}>

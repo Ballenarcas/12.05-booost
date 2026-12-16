@@ -74,6 +74,7 @@
   font-size: 14px;
   font-weight: 400;
   letter-spacing: 0.02em;
+  white-space: nowrap;
   transition: color var(--motion) var(--ease-out);
 }
 .stats-range-button[aria-pressed="true"] {

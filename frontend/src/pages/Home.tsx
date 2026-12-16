@@ -123,7 +123,7 @@ function Home() {
       <div className="home-cards">
         {nutritionEnabled && (
           <IntakeCard
-            label={t('welcome.nutrition')}
+            label={t('meals.dailyIntake')}
             consumed={consumed}
             goal={kcalGoal}
             macros={macros}
