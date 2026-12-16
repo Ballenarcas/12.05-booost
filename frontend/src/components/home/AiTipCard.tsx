@@ -64,6 +64,11 @@ export default function AiTipCard({ onApplied }: { onApplied: () => void }) {
     }
   }, [])
 
+  // Seen as soon as it is on screen, however it got there: each tip opens on its own only once.
+  useEffect(() => {
+    if (open && tip) markSeen(tip.id)
+  }, [open, tip])
+
   const visible = Boolean(tip || notice)
   useEffect(() => {
     if (!visible) return
@@ -91,7 +96,6 @@ export default function AiTipCard({ onApplied }: { onApplied: () => void }) {
   })
 
   function fold() {
-    if (tip) markSeen(tip.id)
     foldedAt.current = Date.now()
     setOpen(false)
     setShowWhy(false)
@@ -103,12 +107,10 @@ export default function AiTipCard({ onApplied }: { onApplied: () => void }) {
     setNotice(null)
     setUndoTipId(null)
     setShowWhy(false)
-    markSeen(tip.id)
     try {
       const result = await decideTip(tip.id, status)
       // Open, the next tip is read right away; folded (discarded from the tab), it rises as news.
-      if (result.tip && open) markSeen(result.tip.id)
-      else if (result.tip) setOpen(true)
+      if (result.tip) setOpen(true)
       setTip(result.tip)
       if (open || result.tip) setNotice(result.confirmation ?? result.notice)
       if (status === 'accepted' && result.applied) {

@@ -42,21 +42,22 @@ a.hydration-goal-edit { text-decoration: none; white-space: nowrap; }
 .hydration-goal-links button { padding: 0; border: 0; color: var(--text); background: transparent; cursor: pointer; font-size: 11px; font-weight: 600; text-align: left; }
 .hydration-goal-links button:disabled { cursor: not-allowed; opacity: 0.6; }
 /* Hydration card from the Figma mockup, shared by Home and Meals. */
-.home-water { position: relative; overflow: hidden; border-radius: 16px; background: var(--hifi-well); box-shadow: inset -1px 2px 4px rgba(175, 175, 175, 0.5); }
+/* The fill's gradient spans the whole card, not the fill, so its dark end never lands under the figures. */
+.home-water { position: relative; overflow: hidden; container-type: inline-size; border-radius: 16px; background: var(--hifi-well); box-shadow: inset -1px 2px 4px rgba(175, 175, 175, 0.5); }
 .home-water-fill {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: 14px;
-  background: linear-gradient(90deg, #f6faff 8%, #bed4e9 35%, #85aed2 60%, #4d88bc 85%, var(--brand-ink) 100%);
+  background: linear-gradient(90deg, #cfe2f3, #b3d0e9 35%, #85aed2 60%, #4d88bc 85%, var(--brand-ink) 100%) 0 0 / 100cqw 100% no-repeat;
   transition: width 550ms var(--ease-out);
 }
 .home-water-value { position: relative; display: grid; margin: 0; padding: 16px; font-family: var(--hifi-mono); }
 .home-water-value strong { color: #424242; font-size: 24px; font-weight: 400; line-height: 1.1; }
-.home-water-value span { color: #727272; font-size: 14px; line-height: 1.12; }
+.home-water-value span { color: #424242; font-size: 14px; line-height: 1.12; }
 /* Dark mode: the well is dark, so the text goes light and the fill darkens to keep it readable at any level. */
-:root[data-theme="dark"] .home-water-fill { background: linear-gradient(90deg, #1f2a3a 8%, #23446b 45%, #2f5f94 75%, #4b78b8 100%); }
+:root[data-theme="dark"] .home-water-fill { background-image: linear-gradient(90deg, #23446b, #285080 45%, #2f5f94 75%, #4b78b8 100%); }
 :root[data-theme="dark"] .home-water-value strong { color: var(--hifi-ink); }
-:root[data-theme="dark"] .home-water-value span { color: var(--hifi-muted); }
+:root[data-theme="dark"] .home-water-value span { color: var(--hifi-ink); }
 
 /* Extra tools on Meals: shown under the card when opened. */
 .hydration-more { display: grid; gap: 12px; padding-top: 4px; border-top: 1px solid var(--line); }

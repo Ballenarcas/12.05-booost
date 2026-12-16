@@ -335,7 +335,7 @@
 
 .btn-primary-outline:active:not(:disabled) { transform: scale(0.98); }
 
-.btn-primary-outline:disabled { color: var(--text-faint); background: var(--surface-raised); cursor: not-allowed; }
+.btn-primary-outline:disabled { color: var(--hifi-off, var(--text-faint)); background: var(--surface-raised); cursor: not-allowed; }
 
 /* Secondary Button: dark gray border, pill-shaped */
 .btn-secondary-outline {

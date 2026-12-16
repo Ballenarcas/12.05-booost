@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import ConfirmButton from '../components/ui/ConfirmButton'
 import MemberRow from '../components/community/MemberRow'
 import { RowSkeleton } from '../components/community/Skeleton'
 import {
@@ -20,11 +21,11 @@ import { useSocialMe } from '../utils/useSocialMe'
 import { useT, type MessageKey } from '../i18n'
 
 type Tab = 'followers' | 'following' | 'requests' | 'blocked'
-type Action = { label: MessageKey; primary?: boolean; run: (id: string) => Promise<void> }
+type Action = { label: MessageKey; primary?: boolean; confirm?: boolean; run: (id: string) => Promise<void> }
 
 const TABS: { id: Tab; label: MessageKey; actions: Action[] }[] = [
-  { id: 'followers', label: 'community.followers', actions: [{ label: 'community.remove', run: removeFollower }] },
-  { id: 'following', label: 'community.following', actions: [{ label: 'community.unfollow', run: unfollowMember }] },
+  { id: 'followers', label: 'community.followers', actions: [{ label: 'community.remove', confirm: true, run: removeFollower }] },
+  { id: 'following', label: 'community.following', actions: [{ label: 'community.unfollow', confirm: true, run: unfollowMember }] },
   {
     id: 'requests',
     label: 'community.requests',
@@ -97,15 +98,15 @@ function MemberList({ tab, username, actions }: { tab: Tab; username: string; ac
           {members.map((member) => (
             <MemberRow key={member.id} member={member}>
               {actions.map((action) => (
-                <button
+                <ConfirmButton
                   key={action.label}
-                  type="button"
+                  confirm={action.confirm}
                   className={`${action.primary ? 'cm-btn-primary' : 'cm-btn-outline'} cm-btn-sm`}
                   disabled={busyIds.has(member.id)}
-                  onClick={() => void act(action, member.id)}
+                  onConfirm={() => act(action, member.id)}
                 >
                   {t(action.label)}
-                </button>
+                </ConfirmButton>
               ))}
             </MemberRow>
           ))}

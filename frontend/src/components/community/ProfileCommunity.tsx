@@ -7,6 +7,7 @@ import { describeError } from '../../utils/errors.js'
 import { resizeImage } from '../../utils/resizeImage'
 import { usePageNavigate } from '../../utils/usePageNavigate'
 import { useT } from '../../i18n'
+import ConfirmButton from '../ui/ConfirmButton'
 import LiquidToggle from '../ui/LiquidToggle'
 import Avatar from './Avatar'
 import PhotoLightbox from './PhotoLightbox'
@@ -63,9 +64,9 @@ export function ProfilePhoto({ me, onChange, initials }: MeProps & { initials: s
         onClose={() => setPhotoOpen(false)}
       />
       {me?.avatar_url && (
-        <button type="button" className="hifi-link-button" disabled={busy} onClick={() => void run(removeAvatar)}>
+        <ConfirmButton className="hifi-link-button" disabled={busy} onConfirm={() => void run(removeAvatar)}>
           {t('community.removeProfilePhoto')}
-        </button>
+        </ConfirmButton>
       )}
       {error && <p className="cm-error" role="alert">{error}</p>}
     </div>

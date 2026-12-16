@@ -46,7 +46,7 @@
    dark mode keeps it white. */
 .stats-range-arc path {
   fill: none;
-  stroke: var(--hifi-faint);
+  stroke: var(--hifi-off);
   stroke-width: 1.25;
 }
 .stats-range-dot {
@@ -488,7 +488,7 @@
   transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
 }
 .stats-cal-day[data-outside="true"] {
-  color: var(--hifi-faint);
+  color: var(--hifi-off);
 }
 .stats-cal-day[data-active-day="true"] {
   background: var(--hifi-card);

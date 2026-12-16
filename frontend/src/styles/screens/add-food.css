@@ -85,6 +85,7 @@ body:has(.add-food-screen), .add-food-screen { background: #f9f9f9; }
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   list-style: none;
 }
+.add-food-searching { padding: 16px; color: var(--hifi-muted); font-size: 14px; }
 .add-food-suggestions button {
   display: flex;
   width: 100%;
@@ -114,7 +115,6 @@ body:has(.add-food-screen), .add-food-screen { background: #f9f9f9; }
 .add-food-macro-bar { grid-column: 1 / -1; height: 8px; overflow: hidden; border-radius: 11px; background: var(--hifi-well); box-shadow: inset 0 0 2px var(--hifi-shadow); }
 .add-food-macro-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--hifi-fill); box-shadow: inset 0 0 2px var(--hifi-shadow); transition: width 300ms var(--ease-out); }
 
-.add-food-add { justify-self: start; }
 
 /* The meal being built: one white row per food. */
 .add-food-contents { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
@@ -138,8 +138,11 @@ body:has(.add-food-screen), .add-food-screen { background: #f9f9f9; }
 .add-food-totals dt { font-size: 24px; }
 .add-food-totals dd { margin: 0; font-size: 20px; font-weight: 500; }
 
-.add-food-save { justify-self: center; margin-top: 8px; }
+/* The page's one main action: it stays in view at the bottom as soon as there is something to save. */
+.hifi-pill.add-food-save { display: inline-flex; align-items: center; justify-content: center; gap: 8px; justify-self: center; margin-top: 8px; color: var(--hifi-on-selected); background: var(--hifi-selected); }
+.add-food-save:not(:disabled) { position: sticky; z-index: 2; bottom: max(16px, env(safe-area-inset-bottom)); }
 .add-food-tip { justify-self: center; display: inline-flex; align-items: center; gap: 8px; color: var(--hifi-muted); }
+.add-food-tip:disabled { opacity: 0.5; cursor: not-allowed; }
 .add-food-type:focus-visible, .add-food-presets button:focus-visible, .add-food-contents button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .add-food-day { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 4px; font-size: 13px; }
 .add-food-day .hifi-link-button { min-height: 44px; font-size: 12px; text-transform: none; text-decoration: underline; }

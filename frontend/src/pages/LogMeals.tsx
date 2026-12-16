@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { usePageNavigate, useGoBack } from '../utils/usePageNavigate'
-import { Crown, Loader2, Wand, X } from 'lucide-react'
+import { Check, Crown, Loader2, Plus, Wand, X } from 'lucide-react'
 import {
   addMealLog,
   decideCalorieAdjustment,
@@ -94,6 +94,7 @@ export function LogMeals() {
 
   // Add food form state
   const [foodInput, setFoodInput] = useState('')
+  const foodInputRef = useRef<HTMLInputElement>(null)
   const [quantityGrams, setQuantityGrams] = useState('100')
   const [plateFoods, setPlateFoods] = useState<PlateFood[]>([])
   const [mealType, setMealType] = useState(mealTypeForNow)
@@ -106,6 +107,7 @@ export function LogMeals() {
   const [foodSearchMessage, setFoodSearchMessage] = useState<string | null>(null)
   const [isSearchingFoods, setIsSearchingFoods] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isSaved, setIsSaved] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   // 2. Fetch today's nutrition from database
@@ -265,7 +267,19 @@ export function LogMeals() {
     }
   }, [quantityGrams, selectedFoodDensity])
 
-  const plateNutrition = useMemo(() => summarizeMeal(plateFoods), [plateFoods])
+  // The food filled in above, not yet in the list: saving includes it, so one food needs one tap.
+  const pendingFood: PlateFood | null = foodInput.trim() && selectedFoodDensity && calculatedNutrition
+    ? {
+        name: foodInput.trim(),
+        quantityGrams: Math.max(1, parseFloat(quantityGrams) || 100),
+        ...calculatedNutrition,
+        ...selectedFoodDensity,
+      }
+    : null
+  const mealFoods = pendingFood ? [...plateFoods, pendingFood] : plateFoods
+  const mealNutrition = summarizeMeal(mealFoods)
+  // A typed name that was never picked from the list has no values, so it must not be dropped in silence.
+  const hasUnpickedFood = Boolean(foodInput.trim()) && !pendingFood
 
   const handleBack = () => {
     goBack()
@@ -285,29 +299,22 @@ export function LogMeals() {
   }
 
   const handleAddFood = () => {
-    if (!foodInput.trim() || !selectedFoodDensity || !calculatedNutrition) return
-    const quantity = Math.max(1, parseFloat(quantityGrams) || 100)
-    setPlateFoods((foods) => [...foods, {
-      name: foodInput.trim(),
-      quantityGrams: quantity,
-      ...calculatedNutrition,
-      caloriesPer100g: selectedFoodDensity.caloriesPer100g,
-      proteinPer100g: selectedFoodDensity.proteinPer100g,
-      carbsPer100g: selectedFoodDensity.carbsPer100g,
-      fatPer100g: selectedFoodDensity.fatPer100g,
-    }])
+    if (!pendingFood) return
+    setPlateFoods((foods) => [...foods, pendingFood])
     setFoodInput('')
     setQuantityGrams('100')
     setSelectedFoodDensity(null)
     setSuggestions([])
     setIsFoodSearchOpen(false)
     setFoodSearchMessage(null)
+    // Last, so its onFocus opens the search for the next food.
+    foodInputRef.current?.focus()
   }
 
   // 5. Submit new meal: auto-calculated calories & macros saved to database
   const handleSaveMeal = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (plateFoods.length === 0) return
+    if (mealFoods.length === 0 || hasUnpickedFood || isSubmitting || isSaved) return
     if (!currentUser?.id) {
       navigate('/welcome', { replace: true })
       return
@@ -319,15 +326,15 @@ export function LogMeals() {
     try {
       await addMealLog({
         user_id: currentUser.id,
-        name: plateFoods.map((food) => food.name).join(' + '),
-        calories: plateNutrition.calories,
-        quantity_g: plateNutrition.quantityGrams,
+        name: mealFoods.map((food) => food.name).join(' + '),
+        calories: mealNutrition.calories,
+        quantity_g: mealNutrition.quantityGrams,
         meal_type: mealType,
-        proteins: Math.round(plateNutrition.protein * 10) / 10,
-        carbs: Math.round(plateNutrition.carbs * 10) / 10,
-        fats: Math.round(plateNutrition.fat * 10) / 10,
+        proteins: Math.round(mealNutrition.protein * 10) / 10,
+        carbs: Math.round(mealNutrition.carbs * 10) / 10,
+        fats: Math.round(mealNutrition.fat * 10) / 10,
         ...(pastDay ? { consumed_at: consumedAtFor(pastDay) } : {}),
-        ingredients: plateFoods.map((food): MealIngredient => ({
+        ingredients: mealFoods.map((food): MealIngredient => ({
           name: food.name,
           quantity_g: food.quantityGrams,
           calories_per_100g: food.caloriesPer100g,
@@ -337,6 +344,9 @@ export function LogMeals() {
         })),
       })
 
+      setIsSaved(true)
+      // As after a scan: let the confirmation read before leaving the screen.
+      await new Promise((resolve) => setTimeout(resolve, 900))
       navigate('/nutrition', { replace: true, ...(pastDay ? { state: { date: pastDay } } : {}) })
     } catch (err: unknown) {
       setErrorMessage(describeError(err, t('add.errorSave')))
@@ -404,11 +414,14 @@ export function LogMeals() {
             <label htmlFor="foodInput">{t('add.foodName')}</label>
             <input
               id="foodInput"
+              ref={foodInputRef}
               type="text"
               placeholder={t('add.foodPlaceholder')}
               value={foodInput}
               onChange={(e) => {
                 setFoodInput(e.target.value)
+                setSuggestions([]) // Foods for the previous text must not be tappable while the new ones load.
+                setIsSearchingFoods(true)
                 setIsFoodSearchOpen(true)
                 setFoodSearchMessage(null)
                 setSelectedFoodDensity(null)
@@ -423,7 +436,7 @@ export function LogMeals() {
               }}
               autoComplete="off"
             />
-            {isSearchingFoods && <Loader2 size={16} className="animate-spin add-food-spinner" aria-label={t('meals.searching')} />}
+            {isFoodSearchOpen && isSearchingFoods && <Loader2 size={16} className="animate-spin add-food-spinner" aria-hidden="true" />}
             {isFoodSearchOpen && suggestions.length > 0 && (
               <ul className="add-food-suggestions">
                 {suggestions.map((item) => (
@@ -436,6 +449,7 @@ export function LogMeals() {
                 ))}
               </ul>
             )}
+            {isFoodSearchOpen && isSearchingFoods && suggestions.length === 0 && <p className="add-food-suggestions add-food-searching" role="status">{t('meals.searching')}…</p>}
             {isFoodSearchOpen && foodSearchMessage && <p className="hifi-muted" role="status">{foodSearchMessage}</p>}
           </div>
 
@@ -474,42 +488,42 @@ export function LogMeals() {
           ))}
         </ul>
 
-        {foodInput.trim() && !calculatedNutrition && !isFoodSearchOpen && (
+        {hasUnpickedFood && !isFoodSearchOpen && (
           <p className="hifi-muted" role="status">{t('add.pickFood')}</p>
         )}
-        <button type="button" className="hifi-pill add-food-add" onClick={handleAddFood} disabled={!foodInput.trim() || !calculatedNutrition}>
-          + {t('add.addTo', { type: valueLabel(t, 'mealType', mealType).toLowerCase() })}
-        </button>
-
-        <section className="hifi-section" aria-labelledby="meal-contents-title">
+        {plateFoods.length > 0 && <section className="hifi-section" aria-labelledby="meal-contents-title">
           <h2 className="hifi-section-title" id="meal-contents-title">{t('add.contents', { type: valueLabel(t, 'mealType', mealType) })}</h2>
-          {plateFoods.length === 0 ? (
-            <p className="hifi-muted">{t('add.buildHint')}</p>
-          ) : (
-            <ul className="add-food-contents">
-              {plateFoods.map((food, index) => (
-                <li key={`${food.name}-${index}`}>
-                  <span className="add-food-content-name">{food.name}</span>
-                  <span className="add-food-content-grams">{grams(food.quantityGrams)}</span>
-                  <span className="add-food-content-kcal">{food.calories} kcal</span>
-                  <button type="button" onClick={() => setPlateFoods((foods) => foods.filter((_, i) => i !== index))} aria-label={t('hydration.removeAria', { label: food.name })}>
-                    <X size={16} aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+          <ul className="add-food-contents">
+            {plateFoods.map((food, index) => (
+              <li key={`${food.name}-${index}`}>
+                <span className="add-food-content-name">{food.name}</span>
+                <span className="add-food-content-grams">{grams(food.quantityGrams)}</span>
+                <span className="add-food-content-kcal">{food.calories} kcal</span>
+                <button type="button" onClick={() => setPlateFoods((foods) => foods.filter((_, i) => i !== index))} aria-label={t('hydration.removeAria', { label: food.name })}>
+                  <X size={16} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>}
 
         <dl className="add-food-totals">
-          <div><dt>{t('add.estimate')}</dt><dd>{calculatedNutrition ? `${calculatedNutrition.calories} kcal` : '–'}</dd></div>
-          <div><dt>{t('add.mealTotal')}</dt><dd>{plateNutrition.calories} kcal</dd></div>
+          {/* With a single food both figures are the same. */}
+          {plateFoods.length > 0 && pendingFood && <div><dt>{t('add.estimate')}</dt><dd>{pendingFood.calories} kcal</dd></div>}
+          <div><dt>{t('add.mealTotal')}</dt><dd>{mealNutrition.calories} kcal</dd></div>
         </dl>
 
         {errorMessage && <div className="inline-alert" role="alert">{errorMessage}</div>}
 
-        <button type="submit" className="hifi-pill is-big add-food-save" disabled={isSubmitting || plateFoods.length === 0}>
-          {isSubmitting ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" /> {t('common.saving')}</> : t('add.saveMeal')}
+        <button type="submit" className="hifi-pill is-big add-food-save" disabled={mealFoods.length === 0 || hasUnpickedFood} aria-busy={isSubmitting} aria-live="polite">
+          {isSaved
+            ? <><Check size={20} aria-hidden="true" /> {t('add.saved', { kcal: mealNutrition.calories.toLocaleString(locale()) })}</>
+            : isSubmitting
+            ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" /> {t('common.saving')}</>
+            : t('add.saveTo', { type: valueLabel(t, 'mealType', mealType).toLowerCase() })}
+        </button>
+        <button type="button" className="hifi-link-button add-food-tip" onClick={handleAddFood} disabled={!pendingFood || isSubmitting}>
+          <Plus size={14} aria-hidden="true" /> {t('add.addAnother')}
         </button>
         <button type="button" className="hifi-link-button add-food-tip" onClick={handleOpenTip}>
           <Wand size={14} aria-hidden="true" /> {t('add.aiTip')}

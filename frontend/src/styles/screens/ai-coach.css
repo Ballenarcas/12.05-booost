@@ -42,7 +42,7 @@
 .coach-input:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .coach-input input { flex: 1; min-width: 0; min-height: 44px; border: 0; outline: 0; color: var(--hifi-ink); background: transparent; font: inherit; font-size: 16px; }
 .coach-input button { display: grid; width: 44px; height: 44px; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--hifi-ink); background: transparent; cursor: pointer; }
-.coach-input button:disabled { color: var(--hifi-faint); cursor: not-allowed; }
+.coach-input button:disabled { color: var(--hifi-off); cursor: not-allowed; }
 .coach-note { margin: 0; color: var(--hifi-muted); font-size: 12px; text-align: center; }
 .coach-error { margin: 0; color: var(--negative); font-size: 14px; text-align: center; }
 .coach-limit { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: var(--radius-card); background: var(--hifi-card); font-size: 14px; }

@@ -232,8 +232,11 @@
 .hifi-screen, .hifi-theme,
 .modal-dialog, .confirmation-modal, .ai-tip-dialog, .quantity-warning-dialog, .routine-save-modal, .date-sheet {
   --hifi-ink: #424242;
-  --hifi-muted: #727272;
-  --hifi-faint: #acacac;
+  /* Both secondary greys sit at the lightest value that still reads on the tinted cards (4.5:1). */
+  --hifi-muted: #6b6b6b;
+  --hifi-faint: #6b6b6b;
+  /* Only for disabled or out-of-range things and thin lines, never for text to read. */
+  --hifi-off: #acacac;
   --hifi-card: #fff;
   --hifi-track: #f9f9f9;
   --hifi-fill: var(--brand-tint);
@@ -253,6 +256,7 @@
   --hifi-ink: #ececec;
   --hifi-muted: #b0b0b0;
   --hifi-faint: #8a8a8a;
+  --hifi-off: #8a8a8a;
   --hifi-card: #1c1f24;
   --hifi-track: #2a2d33;
   --hifi-selected: color-mix(in srgb, var(--brand) 55%, #0f1115);
@@ -275,8 +279,8 @@
   --line: #e3e6ee;
   --control: #cfd5e2;
   --text: #424242;
-  --text-muted: #727272;
-  --text-faint: #acacac;
+  --text-muted: #6b6b6b;
+  --text-faint: #6b6b6b;
   --primary: var(--brand-ink);
   --on-primary: #fff;
   --data: var(--brand-ink);

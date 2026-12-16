@@ -43,7 +43,7 @@
   letter-spacing: 0;
 }
 .hifi-theme .danger-action, :is(.hifi-screen, .hifi-theme) .confirmation-modal .danger-action { color: var(--negative); }
-.hifi-theme :is(.primary-button, .secondary-action, .action-button, .btn-primary-outline, .btn-secondary-outline, .btn-modal-submit, .btn-add-food):disabled { color: var(--hifi-faint); background: var(--hifi-well); box-shadow: none; }
+.hifi-theme :is(.primary-button, .secondary-action, .action-button, .btn-primary-outline, .btn-secondary-outline, .btn-modal-submit, .btn-add-food):disabled { color: var(--hifi-off); background: var(--hifi-well); box-shadow: none; }
 .hifi-theme :is(.primary-button, .secondary-action, .action-button, .danger-action, .btn-primary-outline, .btn-secondary-outline):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* The white pill keeps its colour under the pointer: a tap leaves :hover stuck on phones, and the
    wireframe hover (black fill, screens/auth.css) made the dark label unreadable. Pressing sinks it instead. */
@@ -79,7 +79,7 @@
 .premium-upsell-button:hover { border-color: var(--control); color: var(--text); }
 .premium-upsell-button:active { transform: translateY(1px); }
 .premium-upsell-button.is-compact { width: 2.75rem; padding: 0; }
-.action-button:disabled, .primary-button:disabled { cursor: not-allowed; border-color: var(--line); color: var(--text-faint); background: var(--surface-raised); }
+.action-button:disabled, .primary-button:disabled { cursor: not-allowed; border-color: var(--line); color: var(--hifi-off, var(--text-faint)); background: var(--surface-raised); }
 .action-button:active, .primary-button:active, .secondary-action:active, .danger-action:active, .ai-tip-btn:active { transform: scale(0.98); }
 .primary-button { width: 100%; margin-top: 1rem; border: 0; color: var(--on-primary); background: var(--primary); font-weight: 400; letter-spacing: 0.03em; text-decoration: none;}
 .secondary-action { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.4rem; padding: 0 1rem; border: 1px solid var(--control); border-radius: var(--radius-pill); color: var(--text); background: transparent; cursor: pointer; font-size: 13px; font-weight: 600; transition: transform 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out; }
