@@ -36,6 +36,10 @@
 .coach-composer.is-away:not(:focus-within) { transform: translateY(calc(100% + 1.5rem)); opacity: 0; pointer-events: none; }
 /* Frosted backing so messages passing underneath don't run into the note. The empty screen has none, as in the mockup. */
 .coach-thread + .coach-composer { padding: 8px; border-radius: 28px; background: color-mix(in srgb, var(--background) 82%, transparent); backdrop-filter: blur(12px); }
+/* On a short phone the suggestions do pass underneath, so there it gets the backing too. */
+@media (max-height: 700px) {
+  .coach-composer { padding: 8px; border-radius: 28px; background: color-mix(in srgb, var(--background) 92%, transparent); backdrop-filter: blur(12px); }
+}
 @media (prefers-reduced-motion: reduce) { .coach-header, .coach-composer { transition: none; }
 }
 .coach-input { display: flex; align-items: center; gap: 4px; padding: 2px 8px 2px 16px; border-radius: var(--radius-pill); background: var(--hifi-card); box-shadow: inset 1px 1px 4px var(--hifi-shadow); }

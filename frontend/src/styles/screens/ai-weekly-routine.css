@@ -59,6 +59,7 @@
 }
 
 .ai-weekly-chip {
+  min-width: 44px;
   min-height: 38px;
   padding: 8px 12px;
   border: 1px solid var(--line);
@@ -241,15 +242,20 @@
   background: var(--hifi-card);
 }
 
+@media (max-width: 360px) {
+  .workouts-ai-weekly-banner { flex-direction: column; align-items: flex-start; }
+}
+
 .workouts-ai-weekly-copy {
   display: grid;
   gap: 4px;
 }
 
 .workouts-ai-weekly-title {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   margin: 0;
   font-size: 14px;
   font-weight: 600;

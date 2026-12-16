@@ -6,7 +6,8 @@
   color: var(--hifi-ink);
   font-family: var(--hifi-sans);
 }
-.hifi-screen { display: grid; gap: 16px; }
+/* minmax(0) lets the column shrink to a narrow phone instead of growing with its widest child. */
+.hifi-screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 
 /* Cards are glass: the frosted card material, with the sheen and rim from components/glass.css. */
 .hifi-card { display: grid; gap: 16px; padding: 16px; border-radius: 12px; background: var(--lg-medium-bg); box-shadow: var(--lg-medium-shadow); -webkit-backdrop-filter: var(--lg-medium-blur); backdrop-filter: var(--lg-medium-blur); }

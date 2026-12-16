@@ -30,15 +30,15 @@
 .profile-identity h1 { margin: 0; font-size: 24px; font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; }
 .profile-identity p { margin: 0.15rem 0 0; color: var(--text-muted); font-size: 13px; }
 .profile-avatar { display: grid; flex: none; width: 3.5rem; height: 3.5rem; place-items: center; border-radius: 50%; color: var(--text); background: var(--surface-raised); font-size: 16px; font-weight: 600; }
-.profile-field { display: flex; flex: none; width: 9.5rem; min-height: 2.75rem; align-items: center; gap: 0.35rem; padding: 0 0.75rem; border-radius: var(--radius-control); color: var(--text-muted); background: var(--background); font-size: 16px; }
-.profile-field .settings-input { width: 100%; min-width: 0; min-height: 2.75rem; flex: 1; padding: 0; background: transparent; box-shadow: none; -moz-appearance: textfield; }
+.profile-field { display: flex; flex: none; width: 9.5rem; min-height: 44px; align-items: center; gap: 0.35rem; padding: 0 0.75rem; border-radius: var(--radius-control); color: var(--text-muted); background: var(--background); font-size: 16px; }
+.profile-field .settings-input { width: 100%; min-width: 0; min-height: 44px; flex: 1; padding: 0; background: transparent; box-shadow: none; -moz-appearance: textfield; }
 .profile-field .settings-input::-webkit-inner-spin-button, .profile-field .settings-input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
 .profile-email { min-width: 0; color: var(--text-muted); font-size: 13px; overflow-wrap: anywhere; text-align: right; }
 .profile-save { animation: content-in var(--motion) var(--ease-out); }
 .profile-row-button { display: flex; width: 100%; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 0; border: 0; color: var(--text-muted); background: transparent; cursor: pointer; font-size: 14px; font-weight: 500; text-align: left; }
 .profile-row-button.is-danger { justify-content: flex-start; gap: 0.5rem; color: var(--negative); }
 a.profile-row-button { text-decoration: none; }
-.profile-save { display: flex; width: fit-content; min-height: 2.75rem; margin-left: auto; padding: 0 1.5rem; font-size: 13px; }
+.profile-save { display: flex; width: fit-content; min-height: 44px; margin-left: auto; padding: 0 1.5rem; font-size: 13px; }
 /* Profile, Friends ("8/PERFIL", "9/PERFIL"), and Body Measurements preview screens. */
 
 .profile-screen {
@@ -128,6 +128,7 @@ a.profile-row-button { text-decoration: none; }
 /* Frosted Weight & Main Goal card (Figma 530:1976 + Liquid Glass Regular Medium 2:30) */
 .profile-hero-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   padding: 20px 20px 20px;
   border: 1px solid var(--lg-medium-border);
@@ -931,11 +932,11 @@ a.profile-row-button { text-decoration: none; }
   gap: 4px;
 }
 .measurements-history-actions .icon-button.ghost {
-  min-width: 2.75rem;
-  min-height: 2.75rem;
+  min-width: 44px;
+  min-height: 44px;
 }
 .measurements-confirm-delete {
-  min-height: 2.75rem;
+  min-height: 44px;
   padding: 0 0.9rem;
   font-size: 12px;
 }
@@ -960,7 +961,7 @@ a.profile-row-button { text-decoration: none; }
 }
 .measurements-field {
   display: flex;
-  min-height: 2.75rem;
+  min-height: 44px;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -980,7 +981,7 @@ a.profile-row-button { text-decoration: none; }
 }
 .measurements-field input {
   width: 6.5rem;
-  min-height: 2.75rem;
+  min-height: 44px;
   padding: 0 0.75rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
@@ -998,12 +999,36 @@ a.profile-row-button { text-decoration: none; }
   color: var(--text-faint);
 }
 
+/* A three-digit weight has to fit between its buttons on a 360px phone. */
+@media (max-width: 380px) {
+  .profile-weight-row {
+    gap: 8px;
+  }
+  .profile-weight-readout {
+    padding: 4px 0;
+  }
+  .profile-weight-dec,
+  .profile-weight-unit {
+    font-size: 24px;
+  }
+  .profile-stat-val {
+    font-size: 36px;
+  }
+  .profile-stat-val small {
+    font-size: 16px;
+  }
+}
+
 @media (max-width: 340px) {
   .profile-weight-row {
-    gap: 12px;
+    gap: 4px;
   }
   .profile-weight-int {
     font-size: 52px;
+  }
+  .profile-weight-dec,
+  .profile-weight-unit {
+    font-size: 22px;
   }
   .profile-screen .profile-weight-editor input.profile-weight-input {
     width: 108px;
@@ -1013,7 +1038,10 @@ a.profile-row-button { text-decoration: none; }
     font-size: 24px;
   }
   .profile-stat-val {
-    font-size: 36px;
+    font-size: 32px;
+  }
+  .profile-stat-val small {
+    font-size: 14px;
   }
 }
 

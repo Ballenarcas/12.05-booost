@@ -163,7 +163,7 @@
 .premium-cta {
   display: inline-flex;
   width: 100%;
-  min-height: 2.75rem;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
@@ -246,7 +246,7 @@
 
 .premium-skip {
   width: 100%;
-  min-height: 2.75rem;
+  min-height: 44px;
   margin-top: 0.75rem;
   border: 1px solid var(--control);
   border-radius: var(--radius-pill);

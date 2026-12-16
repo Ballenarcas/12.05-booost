@@ -275,7 +275,7 @@
 .cm-tabs {
   display: flex;
   margin: 2px 12px 12px;
-  padding: 4px;
+  padding: 2px 4px;
   border: 1px solid var(--lg-small-border);
   border-radius: 9999px;
   background: var(--lg-small-bg);
@@ -295,7 +295,7 @@
   position: relative;
   z-index: 1;
   min-width: 0;
-  min-height: 40px;
+  min-height: 44px;
   flex: 1;
   padding: 0 12px;
   border: 0;
@@ -319,6 +319,10 @@
 .cm-tabs:has(> :nth-child(4)) button {
   padding: 0 4px;
   font-size: 13px;
+}
+
+@media (max-width: 360px) {
+  .cm-tabs:has(> :nth-child(4)) button { padding: 0 1px; font-size: 12px; }
 }
 
 .cm-tabs button:hover {
@@ -561,7 +565,7 @@
 .cm-composer-bar {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 10px;
   padding-top: 12px;
   border-top: 1px solid var(--cm-border);
 }
@@ -1688,6 +1692,7 @@
 .cm-author {
   display: flex;
   min-width: 0;
+  min-height: 44px;
   flex: 1;
   align-items: center;
   gap: 12px;

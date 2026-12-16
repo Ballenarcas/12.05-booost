@@ -11,7 +11,7 @@
 /* The language segments reach a 44px touch target without looking taller. */
 .language-switch button { position: relative; }
 .language-switch button::before { content: ""; position: absolute; inset: -6px 0; }
-.search-field { display: flex; min-height: 2.75rem; align-items: center; gap: 0.45rem; padding: 0 0.65rem; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--text-muted); }
+.search-field { display: flex; min-height: 44px; align-items: center; gap: 0.45rem; padding: 0 0.65rem; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--text-muted); }
 .search-field input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--text); background: transparent; font: inherit; }
 .workout-name-field { display: grid; gap: 0.4rem; margin-top: 1rem; }
 .workout-name-field label { color: var(--text-muted); font-size: 12px; font-weight: 600; }
@@ -22,7 +22,7 @@
 .settings-row:last-of-type { border-bottom: 0; }
 .settings-label { color: var(--text); font-size: 14px; font-weight: 500; }
 .settings-label small { display: block; color: var(--text-muted); font-size: 12px; font-weight: 400; }
-.settings-input { flex: none; width: 9.5rem; min-height: 2.75rem; padding: 0 0.75rem; border: 0; border-radius: var(--radius-control); outline: none; color: var(--text); background: var(--background); font-family: inherit; font-size: 16px; text-align: left; }
+.settings-input { flex: none; width: 9.5rem; min-height: 44px; padding: 0 0.75rem; border: 0; border-radius: var(--radius-control); outline: none; color: var(--text); background: var(--background); font-family: inherit; font-size: 16px; text-align: left; }
 .settings-input:focus, .profile-field:focus-within { box-shadow: inset 0 0 0 1.5px var(--text); }
 select.settings-input { appearance: none; padding-right: 2rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6b6b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right 0.7rem center; background-repeat: no-repeat; background-size: 1rem; cursor: pointer; }
 .settings-notice { display: flex; align-items: flex-start; gap: 0.6rem; margin-top: 1rem; padding: 0.75rem 0.85rem; border-radius: var(--radius-control); font-size: 13px; line-height: 1.45; }

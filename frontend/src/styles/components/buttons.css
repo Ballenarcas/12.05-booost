@@ -72,20 +72,20 @@
 .scan-back:active { transform: translateY(1px); }
 .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-top: 0.85rem; }
 .action-button, .primary-button { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; gap: 0.45rem; padding: 0 1.1rem; border-radius: var(--radius-pill); cursor: pointer; font-size: 14px; font-weight: 600; transition: transform 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out; }
-.action-button { min-height: 2.75rem; border: 1px solid var(--control); color: var(--text); background: transparent; font-size: 13px; }
+.action-button { min-height: 44px; border: 1px solid var(--control); color: var(--text); background: transparent; font-size: 13px; }
 .pro-badge { display: inline-flex; align-items: center; min-height: 1.15rem; padding: 0 0.35rem; border-radius: var(--radius-chip); color: var(--text-muted); background: var(--surface-raised); font-size: 12px; font-weight: 600; }
-.premium-upsell-button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 0.35rem; min-height: 2.75rem; padding: 0 0.85rem; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--text-muted); background: transparent; cursor: pointer; font-size: 12px; font-weight: 600; transition: transform 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out; }
+.premium-upsell-button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 0.35rem; min-height: 44px; padding: 0 0.85rem; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--text-muted); background: transparent; cursor: pointer; font-size: 12px; font-weight: 600; transition: transform 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out; }
 .premium-upsell-button svg { flex: 0 0 auto; }
 .premium-upsell-button:hover { border-color: var(--control); color: var(--text); }
 .premium-upsell-button:active { transform: translateY(1px); }
-.premium-upsell-button.is-compact { width: 2.75rem; padding: 0; }
+.premium-upsell-button.is-compact { width: 44px; padding: 0; }
 .action-button:disabled, .primary-button:disabled { cursor: not-allowed; border-color: var(--line); color: var(--hifi-off, var(--text-faint)); background: var(--surface-raised); }
 .action-button:active, .primary-button:active, .secondary-action:active, .danger-action:active, .ai-tip-btn:active { transform: scale(0.98); }
 .primary-button { width: 100%; margin-top: 1rem; border: 0; color: var(--on-primary); background: var(--primary); font-weight: 400; letter-spacing: 0.03em; text-decoration: none;}
-.secondary-action { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.4rem; padding: 0 1rem; border: 1px solid var(--control); border-radius: var(--radius-pill); color: var(--text); background: transparent; cursor: pointer; font-size: 13px; font-weight: 600; transition: transform 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out; }
-.icon-button, .done-button, .remove-set-button, .modal-close { display: inline-grid; min-width: 2.75rem; min-height: 2.75rem; place-items: center; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--text); background: var(--surface); cursor: pointer; }
+.secondary-action { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 0.4rem; padding: 0 1rem; border: 1px solid var(--control); border-radius: var(--radius-pill); color: var(--text); background: transparent; cursor: pointer; font-size: 13px; font-weight: 600; transition: transform 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out; }
+.icon-button, .done-button, .remove-set-button, .modal-close { display: inline-grid; min-width: 44px; min-height: 44px; place-items: center; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--text); background: var(--surface); cursor: pointer; }
 .icon-button.ghost { min-width: 2.2rem; min-height: 2.2rem; border-color: transparent; background: transparent; color: var(--text-muted); }
-.danger-action { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.4rem; padding: 0 1rem; border: 1px solid var(--negative); border-radius: var(--radius-pill); color: var(--negative); background: transparent; cursor: pointer; font-size: 13px; font-weight: 600; transition: transform 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out; }
+.danger-action { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 0.4rem; padding: 0 1rem; border: 1px solid var(--negative); border-radius: var(--radius-pill); color: var(--negative); background: transparent; cursor: pointer; font-size: 13px; font-weight: 600; transition: transform 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out; }
 @media (max-width: 360px) {
   .action-row .action-button { gap: 0.3rem; padding: 0 0.5rem; font-size: 12px; white-space: nowrap; }
 }

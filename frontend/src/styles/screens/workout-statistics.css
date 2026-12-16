@@ -427,7 +427,7 @@
 .stats-cal-nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
 }
 .stats-cal-nav-btn {
   display: grid;
@@ -474,8 +474,8 @@
 .stats-cal-day {
   position: relative;
   display: grid;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   max-width: 100%;
   place-items: center;
   padding: 0;
@@ -658,7 +658,7 @@
   display: grid;
   width: 100%;
   gap: 8px;
-  padding: 2px 0;
+  padding: 4px 0;
   border: 0;
   background: transparent;
   cursor: pointer;
@@ -1447,7 +1447,7 @@
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 14px 8px;
 }
 
 .stats-muscle-map-chip {

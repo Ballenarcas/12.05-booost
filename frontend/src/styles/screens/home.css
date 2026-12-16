@@ -104,7 +104,7 @@
    dock; open, the whole tip rises with a small overshoot and sinks back on the iOS curve. */
 .ai-drawer {
   --drawer-tuck: 29px; /* how far the panel's foot hides behind the dock (half its height) */
-  --drawer-peek: 46px; /* what shows above the dock while folded */
+  --drawer-peek: 50px; /* what shows above the dock while folded */
   position: fixed;
   z-index: 9;
   right: 0;
@@ -136,6 +136,7 @@ body:has(.workout-progress-bar) .ai-drawer { bottom: calc(76px + env(safe-area-i
 }
 .ai-drawer.is-open { transform: translateY(0); }
 .ai-drawer-head { display: flex; align-items: center; justify-content: space-between; min-height: 30px; }
+.ai-drawer-toggle, .ai-drawer .ai-insight-close { position: relative; z-index: 1; }
 .ai-drawer-toggle { flex: 1; min-height: 44px; margin: -7px 0; padding: 0; border: 0; color: inherit; background: transparent; cursor: pointer; text-align: left; }
 .ai-drawer-toggle .hifi-card-label { margin: 0; }
 .ai-drawer-body { display: grid; gap: 8px; transition: opacity 220ms ease-out 80ms; }
@@ -145,8 +146,8 @@ body:has(.workout-progress-bar) .ai-drawer { bottom: calc(76px + env(safe-area-i
 .ai-drawer .ai-insight-actions { padding-top: 4px; }
 /* Room for the peeking drawer: the last card scrolls clear of it and the coach button rides above it. */
 body:has(.ai-drawer) .app-shell .app-main { padding-bottom: calc(13rem + env(safe-area-inset-bottom)); }
-body:has(.ai-drawer) .app-shell .coach-fab { bottom: calc(76px + env(safe-area-inset-bottom) + 0.75rem + 50px); }
-body:has(.ai-drawer) .app-shell:has(.workout-progress-bar) .coach-fab { bottom: calc(76px + env(safe-area-inset-bottom) + 5rem + 50px); }
+body:has(.ai-drawer) .app-shell .coach-fab { bottom: calc(76px + env(safe-area-inset-bottom) + 0.75rem + 54px); }
+body:has(.ai-drawer) .app-shell:has(.workout-progress-bar) .coach-fab { bottom: calc(76px + env(safe-area-inset-bottom) + 5rem + 54px); }
 @media (prefers-reduced-motion: reduce) {
   .ai-drawer, .ai-drawer-body { transition: none; }
 }

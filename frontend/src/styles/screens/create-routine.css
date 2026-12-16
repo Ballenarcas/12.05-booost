@@ -1,4 +1,4 @@
-.picker-header { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; margin-bottom: 1rem; }
+.picker-header { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; margin-bottom: 1rem; }
 .picker-header h1 { margin: 0; font-size: 20px; }
 .picker-search { display: flex; min-height: 2.9rem; align-items: center; gap: 0.55rem; margin-bottom: 1rem; padding: 0 0.85rem; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--text-muted); background: var(--surface); }
 .picker-search input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--text); background: transparent; font: inherit; }
@@ -12,11 +12,11 @@
 .exercise-picker-item span { display: grid; gap: 0.25rem; min-width: 0; }
 .exercise-picker-item strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .exercise-picker-item small { overflow: hidden; color: var(--text-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.routine-builder-header { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; margin-bottom: 1.25rem; }
+.routine-builder-header { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; margin-bottom: 1.25rem; }
 .routine-builder-header h1 { margin: 0; font-size: 20px; }
 .routine-builder-fields { display: grid; gap: 0.8rem; margin-bottom: 1.1rem; padding: 1rem; }
 .routine-builder-fields label, .routine-exercise-config label { display: grid; gap: 0.4rem; color: var(--text-muted); font-size: 12px; font-weight: 600; }
-.routine-builder-fields input, .routine-exercise-config input { width: 100%; min-height: 2.75rem; padding: 0 0.7rem; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--text); background: var(--well); font: inherit; }
+.routine-builder-fields input, .routine-exercise-config input { width: 100%; min-height: 44px; padding: 0 0.7rem; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--text); background: var(--well); font: inherit; }
 .routine-builder-fields .routine-name-input.is-invalid { border-color: var(--negative); box-shadow: 0 0 0 1px rgba(255, 107, 107, 0.24); }
 .routine-builder-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 0.7rem; margin: 0 0 0.65rem; }
 .routine-builder-section-heading h2 { margin: 0; font-size: 14px; }

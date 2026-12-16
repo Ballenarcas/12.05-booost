@@ -1,0 +1,20 @@
+/* Small controls keep their look and get an invisible 44px touch area around them.
+   Wrapping rows need a gap of at least the extra height, or neighbours would overlap. */
+:is(.add-food-type, .add-food-presets button, .ai-weekly-chip, .ai-weekly-help-button,
+  .stats-switcher-tab, .stats-cal-nav-btn, .stats-muscle-map-side-btn, .stats-muscle-map-chip, .adv-stats-more,
+  .cm-post-avatar, .cm-btn-outline, .profile-chip-btn, .profile-step-btn) { position: relative; }
+:is(.add-food-type, .add-food-presets button, .ai-weekly-chip, .ai-weekly-help-button,
+  .stats-switcher-tab, .stats-cal-nav-btn, .stats-muscle-map-side-btn, .stats-muscle-map-chip, .adv-stats-more,
+  .cm-post-avatar, .cm-btn-outline, .profile-chip-btn, .profile-step-btn)::before {
+  content: "";
+  position: absolute;
+  inset: var(--touch-y, -4px) var(--touch-x, 0);
+}
+.add-food-type { --touch-y: -6px; }
+.stats-muscle-map-chip { --touch-y: -7px; }
+.cm-btn-outline { --touch-y: -5px; }
+.cm-btn-sm { --touch-y: -7px; }
+.add-food-presets button { --touch-y: -8px; }
+.ai-weekly-help-button { --touch-y: -11px; --touch-x: -11px; }
+.stats-cal-nav-btn { --touch-x: -3px; }
+.cm-post-avatar, .profile-step-btn { --touch-y: -2px; --touch-x: -2px; }

@@ -12,7 +12,7 @@ body:has(.add-food-screen), .add-food-screen { background: #f9f9f9; }
 .add-food-form { display: grid; gap: 20px; }
 
 /* Meal type chips: white pills; the chosen one is pressed in and tinted. */
-.add-food-types { display: flex; flex-wrap: wrap; gap: 8px; }
+.add-food-types { display: flex; flex-wrap: wrap; gap: 12px 8px; }
 .add-food-type {
   min-height: 32px;
   padding: 4px 12px;
@@ -32,7 +32,7 @@ body:has(.add-food-screen), .add-food-screen { background: #f9f9f9; }
 .add-food-field {
   position: relative;
   display: grid;
-  gap: 4px;
+  gap: 0;
   padding: 8px 12px 12px;
   border-radius: 10px;
   background: var(--hifi-card);
@@ -40,8 +40,8 @@ body:has(.add-food-screen), .add-food-screen { background: #f9f9f9; }
 .add-food-field > label { font-size: 20px; line-height: 1.2; }
 .hifi-theme .add-food-field input {
   width: 100%;
-  min-height: 32px;
-  padding: 0 0 4px;
+  min-height: 44px;
+  padding: 0;
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
@@ -55,7 +55,7 @@ body:has(.add-food-screen), .add-food-screen { background: #f9f9f9; }
 :root[data-theme="dark"] .add-food-field input { color: var(--hifi-ink); }
 .add-food-quantity { display: flex; align-items: baseline; gap: 4px; color: var(--hifi-muted); font-family: var(--hifi-mono); font-size: 14px; }
 .add-food-spinner { position: absolute; top: 44px; right: 12px; color: var(--hifi-muted); }
-.add-food-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.add-food-presets { display: flex; flex-wrap: wrap; gap: 16px 8px; margin-top: 12px; }
 .add-food-presets button {
   min-height: 28px;
   padding: 0 12px;

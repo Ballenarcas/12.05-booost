@@ -62,19 +62,19 @@
   .app-main { padding-inline: 1.5rem; }
 }
 
-.text-action { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.3rem; padding: 0; border: 0; color: var(--text); background: transparent; cursor: pointer; font-size: 0.875rem; font-weight: 600; }
+.text-action { display: inline-flex; min-height: 44px; align-items: center; gap: 0.3rem; padding: 0; border: 0; color: var(--text); background: transparent; cursor: pointer; font-size: 0.875rem; font-weight: 600; }
 .preview-rows { display: grid; margin: 0; padding: 0; list-style: none; }
 .preview-rows li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.25rem; border-top: 1px solid var(--line); font-size: 13px; }
 .preview-rows li > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .preview-rows li > span:last-child { flex: none; color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .card-action { width: 100%; margin-top: 0.25rem; }
-.subpage-header { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+.subpage-header { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
 .subpage-header h1 { margin: 0; font-size: 18px; font-weight: 500; text-align: center; }
-.subpage-button { position: relative; display: grid; width: 2.75rem; height: 2.75rem; place-items: center; padding: 0; border: 0; border-radius: var(--radius-control); color: var(--text); background: transparent; cursor: pointer; }
+.subpage-button { position: relative; display: grid; width: 44px; height: 44px; place-items: center; padding: 0; border: 0; border-radius: var(--radius-control); color: var(--text); background: transparent; cursor: pointer; }
 .subpage-button input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; color-scheme: light; }
 .inline-error { margin: 0 0 1rem; color: var(--negative); font-size: 13px; }
 .state-line { padding: 2.5rem 0; color: var(--text-muted); font-size: 13px; text-align: center; }
 
 /* Wireframe blocks: section headings with a small action, the daily intake ring and the 7-day activity bars. */
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-.text-link { min-height: 2.75rem; padding: 0; border: 0; color: var(--text); background: transparent; cursor: pointer; font-size: 0.8rem;text-decoration: underline; text-underline-offset: 0.2em; }
+.text-link { min-height: 44px; padding: 0; border: 0; color: var(--text); background: transparent; cursor: pointer; font-size: 0.8rem;text-decoration: underline; text-underline-offset: 0.2em; }

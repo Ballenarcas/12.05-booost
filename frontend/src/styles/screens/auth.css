@@ -461,7 +461,7 @@
 
 .login-forgot-link {
   display: inline-flex;
-  min-height: 2.75rem;
+  min-height: 44px;
   align-items: center;
   align-self: flex-end;
   color: var(--accent-text);
