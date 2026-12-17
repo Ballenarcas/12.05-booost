@@ -3,8 +3,11 @@ import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route,
 import MainLayout from './components/layout/MainLayout'
 import { getCurrentUser, prefetchMainPages } from './services/api'
 import { hasNutrition, hasWorkouts } from './utils/appMode'
+import { fitTabletViewport } from './utils/tabletViewport'
 import { useAppMode } from './utils/useAppMode'
 import { useT } from './i18n'
+
+fitTabletViewport()
 
 const pages = {
   Home: () => import('./pages/Home'),

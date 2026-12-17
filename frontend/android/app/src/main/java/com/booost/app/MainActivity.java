@@ -10,5 +10,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        // Without this a WebView ignores the page width that tabletViewport.ts sets to fill a tablet.
+        getBridge().getWebView().getSettings().setUseWideViewPort(true);
     }
 }
