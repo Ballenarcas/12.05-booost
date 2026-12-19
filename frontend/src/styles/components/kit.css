@@ -9,8 +9,8 @@
 /* minmax(0) lets the column shrink to a narrow phone instead of growing with its widest child. */
 .hifi-screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 
-/* Cards are glass: the frosted card material, with the sheen and rim from components/glass.css. */
-.hifi-card { display: grid; gap: 16px; padding: 16px; border-radius: 12px; background: var(--lg-medium-bg); box-shadow: var(--lg-medium-shadow); -webkit-backdrop-filter: var(--lg-medium-blur); backdrop-filter: var(--lg-medium-blur); }
+/* Cards are flat and opaque; only the dock and the Coach button are glass. */
+.hifi-card { display: grid; gap: 16px; padding: 16px; border-radius: 12px; background: var(--lg-medium-bg); box-shadow: var(--lg-medium-shadow); }
 .hifi-card-label { margin: 0; font-size: 16px; font-weight: 300; line-height: 12px;}
 .hifi-card-footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 /* Each caption line stays whole; when it cannot fit beside the actions, the actions move below. */

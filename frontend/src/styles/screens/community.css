@@ -527,8 +527,6 @@
   border: 1px solid var(--lg-medium-border);
   border-radius: 22px;
   background: var(--lg-medium-bg);
-  -webkit-backdrop-filter: var(--lg-medium-blur);
-  backdrop-filter: var(--lg-medium-blur);
   box-shadow: var(--lg-medium-shadow);
 }
 
@@ -839,8 +837,6 @@
   border: 1px solid var(--lg-medium-border);
   border-radius: 22px;
   background: var(--lg-medium-bg);
-  -webkit-backdrop-filter: var(--lg-medium-blur);
-  backdrop-filter: var(--lg-medium-blur);
   box-shadow: var(--lg-medium-shadow);
   overflow: clip;
 }
@@ -1367,8 +1363,6 @@
   border: 1px solid var(--lg-medium-border);
   border-radius: 22px;
   background: var(--lg-medium-bg);
-  -webkit-backdrop-filter: var(--lg-medium-blur);
-  backdrop-filter: var(--lg-medium-blur);
   box-shadow: var(--lg-medium-shadow);
 }
 
@@ -1465,8 +1459,6 @@
   border: 1px solid var(--lg-medium-border);
   border-radius: 22px;
   background: var(--lg-medium-bg);
-  -webkit-backdrop-filter: var(--lg-medium-blur);
-  backdrop-filter: var(--lg-medium-blur);
   box-shadow: var(--lg-medium-shadow);
 }
 
@@ -1497,8 +1489,6 @@
   border: 1px solid var(--lg-medium-border);
   border-radius: 20px;
   background: var(--lg-medium-bg);
-  -webkit-backdrop-filter: var(--lg-medium-blur);
-  backdrop-filter: var(--lg-medium-blur);
   box-shadow: var(--lg-medium-shadow);
 }
 
@@ -1550,8 +1540,6 @@
   border: 1px solid var(--lg-medium-border);
   border-radius: 24px;
   background: var(--lg-medium-bg);
-  -webkit-backdrop-filter: var(--lg-medium-blur);
-  backdrop-filter: var(--lg-medium-blur);
   box-shadow: var(--lg-medium-shadow);
 }
 
@@ -1676,8 +1664,6 @@
   border: 1px solid var(--lg-medium-border);
   border-radius: 20px;
   background: var(--lg-medium-bg);
-  -webkit-backdrop-filter: var(--lg-medium-blur);
-  backdrop-filter: var(--lg-medium-blur);
   box-shadow: var(--lg-medium-shadow);
   transition: transform 150ms var(--ease-out), background-color 150ms ease;
 }
@@ -1745,8 +1731,6 @@
   border-radius: 22px;
   color: var(--hifi-muted);
   background: var(--lg-medium-bg);
-  -webkit-backdrop-filter: var(--lg-medium-blur);
-  backdrop-filter: var(--lg-medium-blur);
   box-shadow: var(--lg-medium-shadow);
   text-align: center;
 }
@@ -1791,8 +1775,6 @@
   border: 1px solid var(--lg-medium-border);
   border-radius: 24px;
   background: var(--lg-medium-bg);
-  -webkit-backdrop-filter: var(--lg-medium-blur);
-  backdrop-filter: var(--lg-medium-blur);
   box-shadow: var(--lg-medium-shadow);
 }
 .cm-join h2 {
@@ -1982,8 +1964,6 @@ button.cm-photo-badge::after {
   border: 1px solid var(--lg-medium-border);
   border-radius: 22px;
   background: var(--lg-medium-bg);
-  -webkit-backdrop-filter: var(--lg-medium-blur);
-  backdrop-filter: var(--lg-medium-blur);
   box-shadow: var(--lg-medium-shadow);
 }
 
@@ -2000,8 +1980,6 @@ button.cm-photo-badge::after {
   border: 1px solid var(--lg-medium-border);
   border-radius: 20px;
   background: var(--lg-medium-bg);
-  -webkit-backdrop-filter: var(--lg-medium-blur);
-  backdrop-filter: var(--lg-medium-blur);
   box-shadow: var(--lg-medium-shadow);
 }
 

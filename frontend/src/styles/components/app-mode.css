@@ -97,7 +97,6 @@
 
 .app-mode-radio:checked + .app-mode-card .app-mode-desc {
   color: inherit;
-  opacity: 0.8;
 }
 
 /* Only the chosen option shows a check; the fill already says which one it is. */

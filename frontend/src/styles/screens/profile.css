@@ -134,8 +134,6 @@ a.profile-row-button { text-decoration: none; }
   border: 1px solid var(--lg-medium-border);
   border-radius: 20px;
   background: var(--lg-medium-bg);
-  -webkit-backdrop-filter: var(--lg-medium-blur);
-  backdrop-filter: var(--lg-medium-blur);
   box-shadow: var(--lg-medium-shadow);
 }
 .profile-hero-card-top {
@@ -379,8 +377,6 @@ a.profile-row-button { text-decoration: none; }
   color: inherit;
   background: var(--lg-medium-bg);
   box-shadow: var(--lg-medium-shadow);
-  -webkit-backdrop-filter: var(--lg-medium-blur);
-  backdrop-filter: var(--lg-medium-blur);
   cursor: pointer;
   text-align: left;
   transition: transform var(--motion-fast) var(--ease-out);
@@ -440,8 +436,6 @@ a.profile-row-button { text-decoration: none; }
   border-radius: 14px;
   background: var(--lg-medium-bg);
   box-shadow: var(--lg-medium-shadow);
-  -webkit-backdrop-filter: var(--lg-medium-blur);
-  backdrop-filter: var(--lg-medium-blur);
 }
 :root[data-theme="dark"] .profile-preview-card {
   box-shadow: var(--lg-medium-shadow);
@@ -479,8 +473,6 @@ a.profile-row-button { text-decoration: none; }
   border: 1px solid var(--lg-medium-border);
   border-radius: 20px;
   background: var(--lg-medium-bg);
-  -webkit-backdrop-filter: var(--lg-medium-blur);
-  backdrop-filter: var(--lg-medium-blur);
   box-shadow: var(--lg-medium-shadow);
 }
 .profile-settings-stack .settings-card,
