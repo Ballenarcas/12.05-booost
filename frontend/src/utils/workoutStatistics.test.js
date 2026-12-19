@@ -13,6 +13,9 @@ import {
   formatVolumeKg,
   formatWorkoutCount,
 } from './workoutStatistics.ts'
+import { loadLanguage } from '../i18n/index.ts'
+
+await loadLanguage('en')
 
 test('statistics range defaults to one month and exposes 1W, 1M and 3M', () => {
   assert.equal(DEFAULT_STATISTICS_RANGE, '1M')

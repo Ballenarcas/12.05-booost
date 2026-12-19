@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { en } from './en.ts'
 import { es } from './es.ts'
-import { locale, translate } from './index.ts'
+import { loadLanguage, locale, translate } from './index.ts'
 
 function placeholders(text) {
   return [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]))].sort()
@@ -30,7 +30,8 @@ test('every dictionary entry is non-empty and keeps matching placeholders', () =
   }
 })
 
-test('translate interpolates placeholders and locale maps each language', () => {
+test('translate interpolates placeholders and locale maps each language', async () => {
+  await Promise.all([loadLanguage('en'), loadLanguage('es')])
   assert.equal(translate('en', 'common.save'), 'Save')
   assert.equal(translate('es', 'common.save'), 'Guardar')
   assert.equal(locale('en'), 'en-US')

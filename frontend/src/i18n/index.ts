@@ -1,6 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react'
-import { en, type MessageKey } from './en.ts'
-import { es } from './es.ts'
+import type { MessageKey } from './en.ts'
 
 export type Language = 'en' | 'es'
 export type { MessageKey }
@@ -13,7 +12,8 @@ export const LANGUAGES: { id: Language; label: string }[] = [
 ]
 
 const KEY = 'booost-language'
-const dictionaries: Record<Language, Record<MessageKey, string>> = { en, es }
+// Only the language in use is downloaded.
+const dictionaries: Partial<Record<Language, Record<MessageKey, string>>> = {}
 const listeners = new Set<() => void>()
 
 function detectLanguage(): Language {
@@ -32,9 +32,15 @@ export function getLanguage(): Language {
   return current
 }
 
+/** Must finish before the first render; main.tsx waits for it. */
+export async function loadLanguage(language: Language = current): Promise<void> {
+  dictionaries[language] ??= language === 'es' ? (await import('./es.ts')).es : (await import('./en.ts')).en
+}
+
 /** Switches the whole app; screens using useT() re-render, and onLanguageChange listeners run. */
-export function setLanguage(language: Language): void {
+export async function setLanguage(language: Language): Promise<void> {
   if (language === current) return
+  await loadLanguage(language)
   current = language
   try { localStorage.setItem(KEY, language) } catch { /* private mode: lasts this visit only */ }
   document.documentElement.lang = language
@@ -47,7 +53,7 @@ export function onLanguageChange(listener: () => void): () => void {
 }
 
 export function translate(language: Language, key: MessageKey, vars?: TranslationVars): string {
-  const text = dictionaries[language][key] ?? en[key] ?? key
+  const text = dictionaries[language]?.[key] ?? key
   return vars ? text.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match)) : text
 }
 
@@ -57,7 +63,7 @@ export const t: Translate = (key, vars) => translate(current, key, vars)
 /** Label for a value the app stores in English (a goal, a meal type…): its translation, or the value itself when it has none. */
 export function valueLabel(translateFn: Translate, group: string, value: string): string {
   const key = `${group}.${value}`
-  return key in en ? translateFn(key as MessageKey) : value
+  return key in (dictionaries[current] ?? {}) ? translateFn(key as MessageKey) : value
 }
 
 /** BCP 47 locale for dates and numbers in the current language. */

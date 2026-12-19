@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/main.css'
 import App from './App.tsx'
+import { loadLanguage } from './i18n'
 import { applyLiteMode } from './utils/liteMode'
 import { applyTheme, getTheme } from './utils/theme'
 
@@ -18,8 +19,13 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload()
 })
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// The texts load first. If they cannot, reload once as for any missing file; otherwise start anyway.
+void loadLanguage().catch(() => {
+  window.dispatchEvent(new Event('vite:preloadError', { cancelable: true }))
+}).then(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+})

@@ -12,7 +12,8 @@ export default function LanguageSwitch() {
           type="button"
           lang={option.id}
           aria-pressed={language === option.id}
-          onClick={() => setLanguage(option.id)}
+          // Offline the other language may fail to download; the app then stays as it is.
+          onClick={() => { void setLanguage(option.id).catch(() => undefined) }}
         >
           {option.label}
         </button>
