@@ -217,8 +217,8 @@ export default function FavoriteMealsModal({ favorites, isLoading, loadError, on
               {isLoading ? (
                 <p className="calc-disclaimer" role="status">{t('fav.loading')}</p>
               ) : favorites.length === 0 ? (
-                <p className="calc-disclaimer" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  {t('fav.emptyBefore')} <Heart size={14} aria-label={t('fav.heart')} /> {t('fav.emptyAfter')}
+                <p className="calc-disclaimer">
+                  {t('fav.emptyBefore')} <Heart size={14} style={{ display: 'inline', verticalAlign: '-2px' }} aria-label={t('fav.heart')} /> {t('fav.emptyAfter')}
                 </p>
               ) : shown.length === 0 ? (
                 <p className="calc-disclaimer">{t('fav.noMatch', { query: query.trim() })}</p>

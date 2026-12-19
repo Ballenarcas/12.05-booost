@@ -450,7 +450,7 @@ function Workouts() {
                   {plan.routine_id === null ? (
                     <span className="hifi-badge">{t('home.aiGenerated')}</span>
                   ) : plan.ai_adjusted && <span className="hifi-badge">{t('home.aiAdjusted')}</span>}
-                  <div className="hifi-card-footer">
+                  <div className="hifi-card-footer is-wrapping">
                     <p className="hifi-caption">
                       {planDuration ? <span>{t('home.minutes', { value: planDuration })}</span> : null}
                       <span>{t(plan.exercises.length === 1 ? 'workouts.exerciseOne' : 'workouts.exerciseCount', { count: plan.exercises.length })}</span>

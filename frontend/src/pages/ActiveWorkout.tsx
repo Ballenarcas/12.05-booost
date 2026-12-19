@@ -36,7 +36,7 @@ const DEFAULT_REST_SECONDS = 90
 const REST_STEP_SECONDS = 15
 // "off", then every 5 seconds up to 10 minutes.
 const restOptions = (): WheelOption<number | null>[] => [
-  { value: null, label: tr('aw.restOff') },
+  { value: null, label: tr('aw.off') },
   ...Array.from({ length: 120 }, (_, index) => {
     const seconds = (index + 1) * 5
     const minutes = Math.floor(seconds / 60)
@@ -1372,7 +1372,7 @@ function ActiveWorkout() {
                 <MoreVertical size={19} aria-hidden="true" />
               </button>
               {menuOpen === exerciseIndex && <div className="exercise-menu">
-                <button type="button" onClick={() => navigate(`/exercises/${encodeURIComponent(exercise.exercise_id)}/guide`, { state: { fromWorkout: true } })}><Info size={15} aria-hidden="true" />{t('aw.howTo')}</button>
+                <button className="exercise-order-action" type="button" onClick={() => navigate(`/exercises/${encodeURIComponent(exercise.exercise_id)}/guide`, { state: { fromWorkout: true } })}><Info size={15} aria-hidden="true" />{t('aw.howTo')}</button>
                 <button className="exercise-order-action" type="button" onClick={() => moveExercise(exerciseIndex, -1)} disabled={exerciseIndex === 0}><ArrowUp size={15} aria-hidden="true" />{t('aw.moveUp')}</button>
                 <button className="exercise-order-action" type="button" onClick={() => moveExercise(exerciseIndex, 1)} disabled={exerciseIndex === session.exercises.length - 1}><ArrowDown size={15} aria-hidden="true" />{t('aw.moveDown')}</button>
                 <button className="replace-exercise-action" type="button" onClick={() => replaceExercise(exerciseIndex)}><Repeat2 size={15} aria-hidden="true" />{t('aw.replaceExercise')}</button>
@@ -1530,7 +1530,7 @@ function ActiveWorkout() {
                         <div className={`aw-set is-open${set.is_completed ? ' is-done' : ''}${isNextSet ? ' is-next' : ''}`}>
                           <div className="aw-set-top">
                             <span className={`aw-set-title set-kind-${kind}`}>
-                              Set {set.set_number}
+                              {t('aw.setN', { n: set.set_number })}
                               {kindBadge}
                               <select className="set-kind-select" value={kind} onChange={(event) => {
                                 updateSetKind(exerciseIndex, set.set_number, event.target.value as SetKind)
@@ -1574,11 +1574,11 @@ function ActiveWorkout() {
                       ) : (
                         <div className={`aw-set${set.is_completed ? ' is-done' : ''}${isNextSet ? ' is-next' : ''}`}>
                           <button className="aw-set-open" type="button" data-swipe-through aria-expanded="false" aria-label={t('aw.editSet', { n: set.set_number })} onClick={() => setFocus({ exerciseIndex, setIndex })}>
-                            <span className="aw-set-name">Set {set.set_number}{kindBadge}</span>
+                            <span className="aw-set-name">{t('aw.setN', { n: set.set_number })}{kindBadge}</span>
                             <span className="aw-set-values">
-                              <span>{exercise.is_bodyweight ? t('aw.bw') : set.weight_kg ? `${set.weight_kg}kg` : '—kg'}</span>
-                              <span>{set.reps ? `${set.reps}reps` : '—reps'}</span>
-                              {rpe !== null && <span>{rpe}RPE</span>}
+                              <span>{exercise.is_bodyweight ? t('aw.bw') : `${set.weight_kg ? set.weight_kg.toLocaleString(locale()) : '—'} kg`}</span>
+                              <span>{t('workouts.reps', { reps: set.reps || '—' })}</span>
+                              {rpe !== null && <span>RPE {rpe}</span>}
                             </span>
                           </button>
                           {doneButton}
@@ -1642,7 +1642,7 @@ function ActiveWorkout() {
         const rpe = rpeValues[`${rpePicker.exerciseIndex}:${set.set_number}`] ?? set.rpe ?? null
         return (
           <RpeSheet
-            subtitle={`${exercise.name} · ${t('aw.setN', { n: set.set_number })}${set.weight_kg ? `: ${set.weight_kg}kg` : ''}${set.reps ? ` × ${set.reps}` : ''}`}
+            subtitle={`${exercise.name} · ${t('aw.setN', { n: set.set_number })}${set.weight_kg ? `: ${set.weight_kg.toLocaleString(locale())} kg` : ''}${set.reps ? ` × ${set.reps}` : ''}`}
             rpe={rpe}
             onDone={(value) => chooseRpe(rpePicker.exerciseIndex, rpePicker.setIndex, value)}
             onClose={() => setRpePicker(null)}

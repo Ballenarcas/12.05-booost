@@ -52,8 +52,8 @@
 .coach-limit { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: var(--radius-card); background: var(--hifi-card); font-size: 14px; }
 .coach-limit p { margin: 0; }
 
-.coach-history { display: grid; gap: 12px; max-height: 80svh; overflow-y: auto; }
-.coach-history ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.coach-history { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-height: 80svh; overflow-y: auto; }
+.coach-history ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .coach-history li button { width: 100%; min-height: 44px; padding: 8px 12px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-control); color: inherit; background: transparent; cursor: pointer; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
 .coach-history li button[aria-current="true"] { border-color: var(--primary); }
 

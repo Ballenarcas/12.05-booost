@@ -64,12 +64,16 @@ export default function GlassDock() {
     )),
     [appMode],
   )
-  // Meal pages live outside /nutrition but belong to its tab; /statistics aliases /workouts/statistics.
+  // Pages that live outside their tab's path; /statistics aliases /workouts/statistics.
   const pathname = /^\/(scan-meal|log-meals|hydration)(\/|$)/.test(currentPath)
     ? '/nutrition'
-    : currentPath === '/statistics'
-      ? '/workouts/statistics'
-      : currentPath
+    : /^\/(exercises|overtraining-alerts)(\/|$)/.test(currentPath)
+      ? '/workouts'
+      : currentPath === '/faq'
+        ? '/profile'
+        : currentPath === '/statistics'
+          ? '/workouts/statistics'
+          : currentPath
   // The longest matching path wins, so /workouts/statistics marks Statistics, not Workouts.
   const active = items.reduce((best, { path }, index) => {
     const matches = path === '/' ? pathname === '/' : pathname === path || pathname.startsWith(`${path}/`)

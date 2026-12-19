@@ -84,7 +84,7 @@ export default function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
   const doc = kind === 'terms' ? terms(es) : privacy(es)
 
   return (
-    <div className="screen hifi-theme faq-screen">
+    <div className="screen hifi-theme faq-screen legal-screen">
       <header className="active-workout-header">
         <button className="icon-button" type="button" onClick={goBack} aria-label={t('common.back')}>
           <ChevronLeft size={22} aria-hidden="true" />

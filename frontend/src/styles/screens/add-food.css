@@ -5,8 +5,8 @@
 body:has(.add-food-screen), .add-food-screen { background: #f9f9f9; }
 :root[data-theme="dark"] :is(body:has(.add-food-screen), .add-food-screen) { background: #0f1115; }
 
-.add-food-header { display: grid; }
-.add-food-header .hifi-page-header { margin-top: -4px; align-items: center; }
+.add-food-header { display: grid; gap: 8px; }
+.add-food-header .hifi-page-header { align-items: center; }
 .add-food-scan { display: inline-flex; align-items: center; gap: 12px; }
 
 .add-food-form { display: grid; gap: 20px; }
@@ -53,7 +53,10 @@ body:has(.add-food-screen), .add-food-screen { background: #f9f9f9; }
 }
 .hifi-theme .add-food-field input:focus { border-bottom-color: var(--focus-ring); }
 :root[data-theme="dark"] .add-food-field input { color: var(--hifi-ink); }
-.add-food-quantity { display: flex; align-items: baseline; gap: 4px; color: var(--hifi-muted); font-family: var(--hifi-mono); font-size: 14px; }
+/* The line runs under the unit too. */
+.add-food-quantity { display: flex; align-items: baseline; gap: 4px; border-bottom: 1px solid var(--line); color: var(--hifi-muted); font-family: var(--hifi-mono); font-size: 14px; }
+.add-food-quantity:focus-within { border-bottom-color: var(--focus-ring); }
+.hifi-theme .add-food-field .add-food-quantity input { border-bottom: 0; }
 .add-food-spinner { position: absolute; top: 44px; right: 12px; color: var(--hifi-muted); }
 .add-food-presets { display: flex; flex-wrap: wrap; gap: 16px 8px; margin-top: 12px; }
 .add-food-presets button {
@@ -104,6 +107,7 @@ body:has(.add-food-screen), .add-food-screen { background: #f9f9f9; }
   text-align: left;
 }
 .add-food-suggestions button:hover, .add-food-suggestions button:focus-visible { background: var(--hifi-well); outline: none; }
+.add-food-suggestions span { min-width: 0; overflow-wrap: anywhere; }
 .add-food-suggestions small { flex: none; color: var(--hifi-faint); font-family: var(--hifi-mono); font-size: 12px; }
 
 /* Macros of the portion being added: label left, grams right, thin bar below. */

@@ -200,7 +200,7 @@
 .ot-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--green); }
 .ot-dot.is-watch { background: var(--warning); }
 .ot-dot.is-high { background: var(--negative); }
-.ot-signal-value { color: var(--hifi-ink); font-family: var(--hifi-mono); font-size: 13px; }
+.ot-signal-value { color: var(--hifi-ink); font-family: var(--hifi-mono); font-size: 13px; text-align: right; }
 .ot-signal-detail { margin: 0; color: var(--hifi-muted); font-size: 13px; line-height: 1.4; }
 
 .ot-muscles-wrap {
@@ -209,18 +209,19 @@
   align-items: center;
   gap: 16px;
 }
-.ot-muscle-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ot-muscle-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ot-muscle-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: 2px 8px;
+  padding: 8px 10px;
   border-radius: 8px;
   background: var(--hifi-well);
   font-size: 13px;
 }
-.ot-muscle-meta { color: var(--hifi-muted); font-family: var(--hifi-mono); font-size: 12px; white-space: nowrap; }
+.ot-muscle-meta { color: var(--hifi-muted); font-family: var(--hifi-mono); font-size: 11px; white-space: nowrap; }
 
 .ot-recommendations { display: grid; gap: 8px; margin: 0; padding-left: 20px; color: var(--hifi-muted); font-size: 14px; line-height: 1.45; }
 .ot-actions { display: grid; gap: 12px; }

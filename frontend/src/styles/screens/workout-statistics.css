@@ -923,12 +923,10 @@
   gap: 4px;
 }
 .adv-stats-row-name {
-  overflow: hidden;
   color: var(--hifi-ink);
   font-size: 14px;
   line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .adv-stats-row-sub {
   color: var(--hifi-muted);

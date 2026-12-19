@@ -368,7 +368,7 @@ function Onboarding() {
                       {PRIVACY_URL && <>
                         {' '}{t('signup.andThe')}{' '}
                         <a className="terms-link" href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">{t('premiumPage.privacy')}</a>
-                      </>}{' '}
+                      </>}{'\u00a0'}
                       <span className="required-star" aria-hidden="true">*</span>
                     </span>
                   </label>

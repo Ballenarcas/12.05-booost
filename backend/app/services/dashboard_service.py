@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from datetime import datetime
 from statistics import mean
 from uuid import UUID
@@ -156,7 +157,7 @@ def get_dashboard_summary(user_id: UUID, day: LocalDay | None = None) -> Dashboa
         user_future = executor.submit(_query_user, user_id)
         meals_future = executor.submit(_query_today_meals, user_id, day)
         workout_future = executor.submit(_query_workout, user_id)
-        plan_future = executor.submit(_query_todays_plan, user_id, day)
+        plan_future = executor.submit(copy_context().run, _query_todays_plan, user_id, day)  # carries the language
         completed_future = executor.submit(_query_completed_workout_today, user_id, day)
         activity_future = executor.submit(get_activity_summary, user_id)
         user = user_future.result()

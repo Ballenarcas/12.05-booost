@@ -761,6 +761,8 @@
 
 .plate-food-row span {
   display: flex;
+  min-width: 0;
+  overflow-wrap: anywhere;
   flex-direction: column;
   gap: 0.1rem;
 }
@@ -1199,4 +1201,9 @@
   .meals-card-chevron { transition: none; }
   .meals-card-details { animation: none; }
   .meals-card-heart.is-pop svg, .meals-card-heart.is-unpop svg, .meals-card-heart.is-pop::after { animation: none; }
+}
+
+/* Too narrow for the amount, its unit and the button side by side. */
+@media (max-width: 360px) {
+  .modal-dialog .inputs-row { grid-template-columns: minmax(0, 1fr); flex-direction: column; align-items: stretch; }
 }

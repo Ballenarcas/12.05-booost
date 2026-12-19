@@ -16,6 +16,8 @@
 .exercise-guide-section h2 { line-height: 1.2; }
 .exercise-guide-section p { margin: 0; line-height: 1.45; }
 .exercise-guide-steps { display: grid; gap: 8px; margin: 0; padding-left: 1.3rem; line-height: 1.45; }
+/* Mono step numbers are wider than bullets; this keeps them inside the card. */
+ol.exercise-guide-steps { padding-left: 2rem; }
 .exercise-guide-steps li::marker { color: var(--hifi-muted); font-family: var(--hifi-mono); }
 .exercise-guide-empty { margin: 0; color: var(--hifi-muted); }
 

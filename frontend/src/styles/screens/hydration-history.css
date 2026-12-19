@@ -289,7 +289,7 @@
 .hydration-today-tag {
   padding: 0.02rem 0.28rem;
   border-radius: 0.3rem;
-  color: #071c0e;
+  color: var(--on-green);
   background: var(--green);
   font-size: 11px;
   font-weight: 600;

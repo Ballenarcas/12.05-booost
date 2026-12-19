@@ -855,11 +855,12 @@ a.profile-row-button { text-decoration: none; }
 }
 .measurements-trend-row {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   font-family: var(--hifi-mono);
   font-size: 13px;
+  white-space: nowrap;
 }
 .measurements-trend-bars {
   display: grid;
@@ -991,6 +992,16 @@ a.profile-row-button { text-decoration: none; }
   color: var(--text-faint);
 }
 
+/* A signed figure and its unit have to fit inside half a phone. */
+@media (max-width: 430px) {
+  .profile-stat-val {
+    font-size: 36px;
+  }
+  .profile-stat-val small {
+    font-size: 14px;
+  }
+}
+
 /* A three-digit weight has to fit between its buttons on a 360px phone. */
 @media (max-width: 380px) {
   .profile-weight-row {
@@ -1004,10 +1015,14 @@ a.profile-row-button { text-decoration: none; }
     font-size: 24px;
   }
   .profile-stat-val {
-    font-size: 36px;
+    font-size: 32px;
   }
-  .profile-stat-val small {
-    font-size: 16px;
+  /* Centred, the title does not fit beside the unit toggle. */
+  .measurements-screen .friends-header {
+    grid-template-columns: 44px minmax(0, 1fr) 92px;
+  }
+  .measurements-screen .friends-header h1 {
+    font-size: 19px;
   }
 }
 
@@ -1030,10 +1045,7 @@ a.profile-row-button { text-decoration: none; }
     font-size: 24px;
   }
   .profile-stat-val {
-    font-size: 32px;
-  }
-  .profile-stat-val small {
-    font-size: 14px;
+    font-size: 28px;
   }
 }
 

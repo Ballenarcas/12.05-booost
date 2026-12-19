@@ -77,7 +77,7 @@ def _health(metrics: dict[str, Any]) -> HealthActivitySummary:
 def _activity_phrase(health: HealthActivitySummary, is_es: bool = False) -> str:
     parts = []
     if health.steps_avg_7d > 0:
-        parts.append(f"{health.steps_avg_7d:,} pasos" if is_es else f"{health.steps_avg_7d:,} steps")
+        parts.append(f"{health.steps_avg_7d:,} pasos".replace(",", ".") if is_es else f"{health.steps_avg_7d:,} steps")
     if health.active_calories_avg_7d > 0:
         parts.append(
             f"{health.active_calories_avg_7d} kcal activas"

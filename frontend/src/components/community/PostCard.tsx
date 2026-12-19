@@ -43,8 +43,9 @@ function ResultCard({ post }: { post: Post }) {
               t('community.minutes', { minutes: Math.round(card.duration_seconds / 60) }),
               t('community.exercises', { count: card.exercise_count }),
               t('community.sets', { count: card.completed_sets }),
-              t('community.volume', { kg: card.total_volume_kg.toLocaleString(locale()) }),
-            ].join(' · ')}
+              // Cardio and bodyweight sessions lift nothing: "0 kg" would read as an error.
+              card.total_volume_kg > 0 && t('community.volume', { kg: card.total_volume_kg.toLocaleString(locale()) }),
+            ].filter((part) => part !== false).map((part) => part.replaceAll(' ', '\u00a0')).join(' · ')}
           </span>
         </div>
       </div>
@@ -302,7 +303,7 @@ export default function PostCard({
             <Avatar name={name} url={post.author.avatar_url} priority={priority} />
             <span className="cm-detail-author-text">
               <span className="cm-detail-author-name">
-                {name}
+                <strong>{name}</strong>
                 {post.author.is_private && <Lock size={13} className="cm-post-lock" aria-hidden="true" />}
               </span>
               <span className="cm-detail-author-handle">@{post.author.username}</span>

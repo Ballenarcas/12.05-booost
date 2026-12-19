@@ -186,6 +186,7 @@
   font-size: 20px;
   font-weight: 400;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 .aw-clock { color: var(--hifi-muted); font-family: var(--hifi-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
 .aw-subtitle { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 2px; color: var(--hifi-muted); }
@@ -216,7 +217,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 4px 12px 12px;
+  padding: 12px 4px;
   border: 0;
   border-radius: 12px;
   color: var(--hifi-ink);
@@ -446,7 +447,6 @@
   height: 44px;
   flex: none;
   place-items: center;
-  margin-left: -8px;
   padding: 0;
   border: 0;
   color: var(--hifi-faint, var(--text-faint));

@@ -89,6 +89,7 @@
 .exercise-picker-copy { display: grid; flex: 1; gap: 4px; min-width: 0; }
 .exercise-picker-name {
   display: -webkit-box;
+  overflow-wrap: anywhere;
   overflow: hidden;
   font-size: 16px;
   font-weight: 500;

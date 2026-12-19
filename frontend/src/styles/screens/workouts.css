@@ -79,7 +79,8 @@
 .workouts-item.is-history .workouts-item-text { gap: 8px; }
 .workouts-item-name { overflow-wrap: anywhere; font-size: 20px; line-height: 1.2; }
 .workouts-item-meta { display: flex; flex-wrap: wrap; gap: 0 12px; font-family: var(--hifi-mono); font-size: 14px; line-height: 1; }
-.workouts-item-meta.is-muted { gap: 0 8px; color: var(--hifi-muted); }
+.workouts-item-meta.is-muted { gap: 4px 8px; color: var(--hifi-muted); }
+.workouts-item-meta.is-muted span + span::before { content: "· "; }
 .workouts-item-chevron { flex: none; color: var(--hifi-faint); transition: transform var(--motion) var(--ease-out); }
 .workouts-item-toggle[aria-expanded="true"] .workouts-item-chevron { transform: rotate(180deg); }
 .workouts-item-date { flex: none; padding: 4px 0; color: var(--hifi-muted); font-size: 14px;}

@@ -77,7 +77,7 @@ export default function IntakeCard({ label, consumed, goal, macros, pending, foo
           ))}
         </ul>
       </div>
-      <div className="hifi-card-footer">{footer}</div>
+      <div className="hifi-card-footer is-wrapping">{footer}</div>
     </section>
   )
 }

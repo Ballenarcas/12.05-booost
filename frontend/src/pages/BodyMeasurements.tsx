@@ -385,7 +385,7 @@ export default function BodyMeasurements() {
                   <li className="measurements-tape-row measurements-history-row" key={entry.id}>
                     <span className="measurements-history-copy">
                       <span className="measurements-tape-name">{formatDay(entry.measured_on)}</span>
-                      <span className="hifi-caption">{parts.join(' · ')}</span>
+                      <span className="hifi-caption">{parts.map((part) => part!.replaceAll(' ', '\u00a0')).join(' · ')}</span>
                     </span>
                     <span className="measurements-history-actions">
                       <button type="button" className="icon-button ghost" aria-label={t('body.editEntry', { date: formatDay(entry.measured_on) })} onClick={() => openForm(entry.measured_on)}>

@@ -41,12 +41,8 @@ function addDays(value: Date, days: number): Date {
 }
 
 function formatWeekRange(startKey: string, endKey: string): string {
-  const start = parseDateKey(startKey)
-  const end = parseDateKey(endKey)
-  const sameMonth = start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()
-  const startText = start.toLocaleDateString(locale(), { month: 'short', day: 'numeric' })
-  const endText = end.toLocaleDateString(locale(), sameMonth ? { day: 'numeric' } : { month: 'short', day: 'numeric' })
-  return `${startText} – ${endText}, ${end.getFullYear()}`
+  return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric' })
+    .formatRange(parseDateKey(startKey), parseDateKey(endKey))
 }
 
 interface MetricCardProps {

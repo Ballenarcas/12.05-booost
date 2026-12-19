@@ -16,7 +16,10 @@
 }
 
 /* Terms and Privacy: long text that stays readable on a phone. */
-.legal-content { max-width: 42rem; padding-bottom: 3rem; }
+.legal-screen { min-height: 100svh; background: var(--background); }
+/* Outside the app shell there is no page padding for the header to cancel. */
+.legal-screen .active-workout-header { margin: 0; padding-inline: max(1.25rem, calc((100% - 42rem) / 2)); }
+.legal-content { max-width: 42rem; margin: 0 auto; padding-bottom: 3rem; }
 .legal-content h2 { margin: 0 0 0.5rem; font-size: 16px; }
 .legal-content p { margin: 0 0 0.6rem; color: var(--text-muted); font-size: 14px; line-height: 1.6; }
 .legal-content .legal-updated { margin: 0; font-size: 12px; }

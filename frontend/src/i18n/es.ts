@@ -867,7 +867,7 @@ export const es: Record<MessageKey, string> = {
 
   // Advanced workout statistics (Premium)
   'advStats.heading1': 'Estadísticas',
-  'advStats.heading2': 'Avanzadas',
+  'advStats.heading2': 'avanzadas',
   'advStats.premiumTag': 'Premium',
   'advStats.lockedTitle': 'Las estadísticas de entreno avanzadas son una función Premium',
   'advStats.locked': 'Las estadísticas de entreno avanzadas son una función Premium.',
@@ -1147,11 +1147,11 @@ export const es: Record<MessageKey, string> = {
   'custom.name': 'Nombre del ejercicio',
   'custom.namePlaceholder': 'p. ej. Sentadilla con cinturón en máquina',
   'custom.mainGroup': 'Grupo muscular principal',
-  'custom.equipment': 'MATERIAL (OPCIONAL)',
+  'custom.equipment': 'Material (opcional)',
   'custom.equipmentPlaceholder': 'p. ej. Máquina, polea...',
-  'custom.secondary': 'MÚSCULOS SECUNDARIOS (OPCIONAL)',
+  'custom.secondary': 'Músculos secundarios (opcional)',
   'custom.secondaryPlaceholder': 'p. ej. Glúteos, gemelos...',
-  'custom.notes': 'NOTAS (OPCIONAL)',
+  'custom.notes': 'Notas (opcional)',
   'custom.notesPlaceholder': 'Ajustes de la máquina, altura del asiento...',
   'custom.removeQuestion': '¿Quitar este ejercicio?',
   'custom.removeBody': 'Se quitará de tu lista de ejercicios, pero tus entrenos y estadísticas anteriores no cambiarán.',
