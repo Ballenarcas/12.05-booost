@@ -1,4 +1,5 @@
-import { animate, motion, useMotionValue, useSpring, useTransform, type AnimationPlaybackControls } from 'framer-motion'
+// Only the spring parts of framer-motion: this bar is on the first screen, and motion.* or animate() would bring the whole library.
+import { animateValue, useMotionValue, useSpring, useTransform, type MotionValue } from 'framer-motion'
 import { Dumbbell, House, TrendingUp, UserRound, UsersRound, type LucideProps } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -18,6 +19,16 @@ const LEAD_SPRING = { type: 'spring' as const, stiffness: 460, damping: 29, mass
 const TRAIL_SPRING = { type: 'spring' as const, stiffness: 215, damping: 24, mass: 0.96 }
 const SETTLE_SPRING = { type: 'spring' as const, stiffness: 360, damping: 28, mass: 0.8 }
 const DRAG_THRESHOLD = 8
+
+/** Moves a value to its target, keeping the speed it already has. */
+function springTo(value: MotionValue<number>, target: number, spring: typeof SETTLE_SPRING) {
+  return animateValue({
+    ...spring,
+    keyframes: [value.get(), target],
+    velocity: value.getVelocity(),
+    onUpdate: (next) => value.set(next),
+  })
+}
 
 const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value))
 
@@ -66,12 +77,13 @@ export default function GlassDock() {
   }, 0)
 
   const navRef = useRef<HTMLElement | null>(null)
+  const pillRef = useRef<HTMLSpanElement | null>(null)
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([])
   const restWidthRef = useRef(56)
   const activeRef = useRef(active)
   const prevActiveRef = useRef(active)
   const hasMeasuredRef = useRef(false)
-  const animsRef = useRef<AnimationPlaybackControls[]>([])
+  const animsRef = useRef<ReturnType<typeof springTo>[]>([])
   const suppressClickRef = useRef(false)
   const dragRef = useRef<{ id: number; startX: number; lastX: number; dragged: boolean; target: number } | null>(null)
 
@@ -90,6 +102,18 @@ export default function GlassDock() {
     const squash = 1 - (1 - ratio) * 0.22
     return squash * s
   })
+
+  useLayoutEffect(() => {
+    const draw = () => {
+      const pill = pillRef.current
+      if (!pill) return
+      pill.style.transform = `translateX(${leftMV.get()}px) scaleY(${scaleYMV.get()})`
+      pill.style.width = `${widthMV.get()}px`
+    }
+    draw()
+    const stops = [leftMV, widthMV, scaleYMV].map((value) => value.on('change', draw))
+    return () => stops.forEach((stop) => stop())
+  }, [leftMV, widthMV, scaleYMV])
 
   const stopAnimations = useCallback(() => {
     for (const ctrl of animsRef.current) ctrl.stop()
@@ -113,8 +137,8 @@ export default function GlassDock() {
       return
     }
     animsRef.current = [
-      animate(leftMV, slot.left, SETTLE_SPRING),
-      animate(rightMV, slot.right, SETTLE_SPRING),
+      springTo(leftMV, slot.left, SETTLE_SPRING),
+      springTo(rightMV, slot.right, SETTLE_SPRING),
     ]
   }, [leftMV, measureSlot, rightMV, stopAnimations])
 
@@ -167,8 +191,8 @@ export default function GlassDock() {
 
     const goingRight = active > prev
     animsRef.current = [
-      animate(leftMV, slot.left, goingRight ? TRAIL_SPRING : LEAD_SPRING),
-      animate(rightMV, slot.right, goingRight ? LEAD_SPRING : TRAIL_SPRING),
+      springTo(leftMV, slot.left, goingRight ? TRAIL_SPRING : LEAD_SPRING),
+      springTo(rightMV, slot.right, goingRight ? LEAD_SPRING : TRAIL_SPRING),
     ]
   }, [active, leftMV, measureSlot, rightMV, stopAnimations])
 
@@ -278,15 +302,11 @@ export default function GlassDock() {
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
       >
-        <motion.span
+        <span
+          ref={pillRef}
           className={`gdock-pill${dragging ? ' is-dragging' : ''}`}
           aria-hidden="true"
-          style={{
-            x: leftMV,
-            width: widthMV,
-            scaleY: scaleYMV,
-            opacity: measured ? 1 : 0,
-          }}
+          style={{ opacity: measured ? 1 : 0 }}
         />
         {items.map(({ path, label, Icon }, index) => {
           const isActive = active === index
