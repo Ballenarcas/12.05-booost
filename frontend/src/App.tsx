@@ -6,40 +6,10 @@ import { hasNutrition, hasWorkouts } from './utils/appMode'
 import { fitTabletViewport } from './utils/tabletViewport'
 import { useAppMode } from './utils/useAppMode'
 import { useT } from './i18n'
+import { pages } from './pages'
 import { isLiteMode } from './utils/liteMode'
 
 fitTabletViewport()
-
-const pages = {
-  Home: () => import('./pages/Home'),
-  ActiveWorkout: () => import('./pages/ActiveWorkout'),
-  AiCoach: () => import('./pages/AiCoach'),
-  Community: () => import('./pages/Community'),
-  CommunityPost: () => import('./pages/CommunityPost'),
-  CommunityProfile: () => import('./pages/CommunityProfile'),
-  AiWeeklyRoutine: () => import('./pages/AiWeeklyRoutine'),
-  CreateRoutine: () => import('./pages/CreateRoutine'),
-  CustomExercise: () => import('./pages/CustomExercise'),
-  HydrationHistory: () => import('./pages/HydrationHistory'),
-  Login: () => import('./pages/Login'),
-  ForgotPassword: () => import('./pages/ForgotPassword'),
-  ResetPassword: () => import('./pages/ResetPassword'),
-  LogMeals: () => import('./pages/LogMeals'),
-  Nutrition: () => import('./pages/Nutrition'),
-  Onboarding: () => import('./pages/Onboarding'),
-  Premium: () => import('./pages/Premium'),
-  Profile: () => import('./pages/Profile'),
-  ProfileFriends: () => import('./pages/ProfileFriends'),
-  BodyMeasurements: () => import('./pages/BodyMeasurements'),
-  ExerciseGuide: () => import('./pages/ExerciseGuide'),
-  OvertrainingAlerts: () => import('./pages/OvertrainingAlerts'),
-  ScanMeal: () => import('./pages/ScanMeal'),
-  Faq: () => import('./pages/Faq'),
-  Legal: () => import('./pages/Legal'),
-  Welcome: () => import('./pages/Welcome'),
-  Workouts: () => import('./pages/Workouts'),
-  WorkoutStatistics: () => import('./pages/WorkoutStatistics'),
-}
 
 // Load the other pages in the background, so switching pages never waits on a download. It starts
 // a few seconds after the app has loaded, so it never competes with the first page's own data.

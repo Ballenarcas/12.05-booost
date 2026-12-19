@@ -1,8 +1,6 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
 import './styles/main.css'
-import App from './App.tsx'
 import { loadLanguage } from './i18n'
+import { loadFirstPage } from './pages'
 import { applyLiteMode } from './utils/liteMode'
 import { applyTheme, getTheme } from './utils/theme'
 
@@ -19,13 +17,11 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload()
 })
 
-// The texts load first. If they cannot, reload once as for any missing file; otherwise start anyway.
-void loadLanguage().catch(() => {
+// This file stays tiny so it runs early: the app, its texts and the page being opened then download
+// together instead of one after another. vite.config.ts preloads the app itself from index.html.
+const language = loadLanguage().catch(() => {
+  // Reloads once, as for any missing file. Otherwise the app still opens, showing text keys.
   window.dispatchEvent(new Event('vite:preloadError', { cancelable: true }))
-}).then(() => {
-  createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
-  )
 })
+loadFirstPage()
+void Promise.all([import('./render'), language]).then(([{ render }]) => render())
