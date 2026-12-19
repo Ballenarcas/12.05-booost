@@ -190,13 +190,19 @@ export function clearSession({ keepWorkouts = false } = {}): void {
  * Single entry point for every authenticated request. Adds the bearer token
  * and drops the local session as soon as the server rejects it.
  */
+let inFlight = 0
+
+/** Requests still waiting for an answer; the start screen stays until there are none. */
+export const pendingRequests = () => inFlight
+
 async function apiFetch(input: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers)
   const token = getAccessToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
   // The server answers messages, tips and plans in the app language.
   headers.set('Accept-Language', getLanguage())
-  const response = await fetch(input, { ...init, headers })
+  inFlight += 1
+  const response = await fetch(input, { ...init, headers }).finally(() => { inFlight -= 1 })
   // The server renews a session in use. Ignored if the user signed out or switched meanwhile.
   const renewed = response.headers.get('X-Session-Token')
   if (renewed && token && getAccessToken() === token) {

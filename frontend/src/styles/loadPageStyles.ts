@@ -22,10 +22,11 @@ function loadScreen(name: ScreenStyle): Promise<void> {
       window.dispatchEvent(new Event('vite:preloadError', { cancelable: true }))
       reject(new Error(`Could not load ${name}.css`))
     }
+    // In the body because the main stylesheet is there too (vite.config.ts) and must come first.
     // Kept in the cascade's order, so a page looks the same whichever screens were opened before it.
-    const next = [...document.head.querySelectorAll<HTMLLinkElement>('link[data-screen-order]')]
+    const next = [...document.body.querySelectorAll<HTMLLinkElement>('link[data-screen-order]')]
       .find((other) => Number(other.dataset.screenOrder) > order)
-    document.head.insertBefore(link, next ?? null)
+    document.body.insertBefore(link, next ?? null)
   })
   loading.set(name, request)
   return request
