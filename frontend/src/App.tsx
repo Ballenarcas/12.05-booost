@@ -6,6 +6,7 @@ import { hasNutrition, hasWorkouts } from './utils/appMode'
 import { fitTabletViewport } from './utils/tabletViewport'
 import { useAppMode } from './utils/useAppMode'
 import { useT } from './i18n'
+import { isLiteMode } from './utils/liteMode'
 
 fitTabletViewport()
 
@@ -42,8 +43,10 @@ const pages = {
 
 // Load the other pages in the background, so switching pages never waits on a download. It starts
 // a few seconds after the app has loaded, so it never competes with the first page's own data.
+// Light mode skips it: each page then downloads when it is opened.
 if (typeof window !== 'undefined') {
   const preload = () => {
+    if (isLiteMode()) return
     Object.values(pages).forEach((load) => { void load().catch(() => undefined) })
     prefetchMainPages()
   }

@@ -18,6 +18,7 @@ import { describeError } from '../utils/errors.js'
 import { PRIVACY_URL, TERMS_URL } from '../utils/legal'
 import { MAX_BODY_WEIGHT_KG, MIN_BODY_WEIGHT_KG } from '../utils/bodyLimits'
 import { useDialogBehavior } from '../utils/useDialogBehavior'
+import { setLiteMode, useLiteMode } from '../utils/liteMode'
 import { applyTheme, getTheme } from '../utils/theme'
 import type { WorkoutStatistics } from '../types/workout'
 import { formatWorkoutCount } from '../utils/workoutStatistics'
@@ -65,6 +66,7 @@ function Profile() {
   const navigate = usePageNavigate()
   const [socialMe, setSocialMe] = useSocialMe()
   const location = useLocation()
+  const isLite = useLiteMode()
   const [isDark, setIsDark] = useState(getTheme() === 'dark')
   const toggleDark = (dark: boolean) => { setIsDark(dark); applyTheme(dark ? 'dark' : 'light') }
 
@@ -719,6 +721,13 @@ function Profile() {
             <div className="settings-row">
               <span className="settings-label">{t('profile.darkMode')}</span>
               <LiquidToggle checked={isDark} onChange={toggleDark} label={t('profile.darkMode')} />
+            </div>
+            <div className="settings-row">
+              <span className="settings-label">
+                {t('profile.liteMode')}
+                <small>{t('profile.liteModeHint')}</small>
+              </span>
+              <LiquidToggle checked={isLite} onChange={setLiteMode} label={t('profile.liteMode')} />
             </div>
             <div className="settings-row">
               <span className="settings-label">{t('language.label')}</span>

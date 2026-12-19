@@ -1,10 +1,13 @@
 import { useEffect, useId, useRef, useState, type RefObject } from 'react'
+import { useLiteMode } from '../../utils/liteMode'
 
 /**
- * Liquid glass refraction for an existing element (the dock, the Coach button): an SVG displacement
+ * Liquid glass refraction for an existing element (the dock): an SVG displacement
  * filter bends what is behind the element near its edges and splits the colour channels slightly, the
  * way thick glass does. The element keeps its own markup; this only adds the filter and marks it
  * `.is-refracting`, which switches its CSS from the frosted material to the clear one (components/glass.css).
+ *
+ * Light mode (utils/liteMode) bends all colours together, one pass instead of three.
  *
  * Only Chromium applies SVG filters in backdrop-filter. Safari (iOS) and Firefox keep the frosted material.
  */
@@ -68,6 +71,7 @@ export default function GlassRefraction({
   const id = `glass-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const imageRef = useRef<SVGFEImageElement>(null)
   const [enabled] = useState(supportsRefraction)
+  const lite = useLiteMode()
 
   useEffect(() => {
     const element = target.current
@@ -106,12 +110,14 @@ export default function GlassRefraction({
       <defs>
         <filter id={id} colorInterpolationFilters="sRGB" x="0%" y="0%" width="100%" height="100%">
           <feImage ref={imageRef} x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map" />
+          {lite ? <feDisplacementMap in="SourceGraphic" in2="map" scale={distortionScale} xChannelSelector="R" yChannelSelector="G" /> : <>
           {channel(distortionScale + redOffset, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', 'red')}
           {channel(distortionScale + greenOffset, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', 'green')}
           {channel(distortionScale + blueOffset, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0', 'blue')}
           <feBlend in="red" in2="green" mode="screen" result="rg" />
           <feBlend in="rg" in2="blue" mode="screen" result="output" />
           <feGaussianBlur in="output" stdDeviation={displace} />
+          </>}
         </filter>
       </defs>
     </svg>

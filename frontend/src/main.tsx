@@ -2,9 +2,11 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/main.css'
 import App from './App.tsx'
+import { applyLiteMode } from './utils/liteMode'
 import { applyTheme, getTheme } from './utils/theme'
 
 applyTheme(getTheme())
+applyLiteMode()
 
 // After a redeploy an open tab still asks for the old page files, which no longer exist. Reload once
 // to pick up the new build; the 10 s guard stops a reload loop if the server itself is down.

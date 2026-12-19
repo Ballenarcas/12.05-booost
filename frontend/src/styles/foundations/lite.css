@@ -1,0 +1,26 @@
+/* Light mode (utils/liteMode): no live blur except the dock's, which bends the page in a single pass.
+   Surfaces that relied on the blur turn opaque, so nothing shows through them. */
+:root[data-lite] {
+  --lg-small-bg: #fbfcfe;
+  --lg-large-bg: #f9fafd;
+  --lg-button-bg: #fff;
+  --lg-edge-hard-bg: #f6f8fd;
+}
+:root[data-lite][data-theme="dark"] {
+  --lg-small-bg: #22262d;
+  --lg-large-bg: #20242b;
+  --lg-button-bg: #262b34;
+  --lg-edge-hard-bg: #0f1115;
+}
+:root[data-lite] :not(.gdock),
+:root[data-lite] ::before,
+:root[data-lite] ::after,
+:root[data-lite] ::backdrop {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root[data-lite] .gdock.is-refracting {
+  -webkit-backdrop-filter: var(--glass-refraction) blur(3px) saturate(1.5);
+  backdrop-filter: var(--glass-refraction) blur(3px) saturate(1.5);
+}
+:root[data-lite] :is(.coach-header:has(~ .coach-thread), .coach-thread + .coach-composer) { background: var(--background); }

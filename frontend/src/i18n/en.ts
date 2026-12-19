@@ -104,6 +104,8 @@ export const en = {
   'profile.freePlan': "You're on the free plan",
   'profile.account': 'Account',
   'profile.darkMode': 'Dark mode',
+  'profile.liteMode': 'Performance mode',
+  'profile.liteModeHint': 'Simpler effects and fewer downloads',
   'profile.email': 'Email',
   'profile.faq': 'FAQ & support',
   'profile.logOut': 'Log out',

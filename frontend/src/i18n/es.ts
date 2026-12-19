@@ -105,6 +105,8 @@ export const es: Record<MessageKey, string> = {
   'profile.freePlan': 'Estás en el plan gratuito',
   'profile.account': 'Cuenta',
   'profile.darkMode': 'Modo oscuro',
+  'profile.liteMode': 'Modo ligero',
+  'profile.liteModeHint': 'Efectos más simples y menos descargas',
   'profile.email': 'Correo',
   'profile.faq': 'Preguntas frecuentes y ayuda',
   'profile.logOut': 'Cerrar sesión',
